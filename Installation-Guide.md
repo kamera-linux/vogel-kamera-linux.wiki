@@ -1,0 +1,176 @@
+# 🛠️ Installation Guide
+
+Komplette Anleitung zur Installation von Vogel-Kamera-Linux auf Ihrem System.
+
+## 📋 Voraussetzungen
+
+### Hardware
+- **Raspberry Pi 5** (empfohlen) oder Pi 4
+- **Kamera-Modul** (Pi Camera oder USB-Kamera)
+- **USB-Mikrofon** für Audioaufnahmen
+- **MicroSD-Karte** (min. 32GB, Klasse 10)
+- **Stabile Netzwerkverbindung** (Ethernet oder WLAN)
+
+### Software
+- **Raspberry Pi OS** (aktuelle Version)
+- **Python 3.8+** (meist vorinstalliert)
+- **SSH aktiviert** auf dem Raspberry Pi
+- **Git** für das Klonen des Repositories
+
+## 🚀 Schritt-für-Schritt Installation
+
+### 1. Repository klonen
+```bash
+git clone https://github.com/roimme65/vogel-kamera-linux.git
+cd vogel-kamera-linux
+```
+
+### 2. Python-Abhängigkeiten installieren
+```bash
+# Alle Pakete auf einmal installieren
+pip install -r requirements.txt
+
+# Oder manuell einzeln:
+pip install paramiko scp tqdm python-dotenv qrcode[pil]
+```
+
+### 3. Konfiguration erstellen
+```bash
+# Kopiere die Beispiel-Konfiguration
+cp python-skripte/.env.example python-skripte/.env
+
+# Bearbeite die Konfiguration mit deinen Daten
+nano python-skripte/.env
+```
+
+### 4. Konfiguration testen
+```bash
+python python-skripte/config.py
+```
+
+**Erfolgreiche Ausgabe:**
+```
+✅ Konfiguration erfolgreich geladen
+✅ SSH-Verbindung erfolgreich getestet
+✅ Remote-Pfade existieren
+```
+
+## ⚙️ Raspberry Pi Setup
+
+### SSH aktivieren
+```bash
+# Auf dem Raspberry Pi:
+sudo systemctl enable ssh
+sudo systemctl start ssh
+```
+
+### Kamera aktivieren
+```bash
+# Kamera-Interface aktivieren
+sudo raspi-config
+# → Interface Options → Camera → Enable
+```
+
+### Verzeichnisse erstellen
+```bash
+# Auf dem Raspberry Pi:
+mkdir -p ~/Videos/Vogelhaus/AI-HAD
+mkdir -p ~/Videos/Vogelhaus/Zeitlupe
+mkdir -p ~/Audio/Kamerawagen
+```
+
+## 🔑 SSH-Schlüssel Setup
+
+### 1. SSH-Schlüssel generieren
+```bash
+# Auf dem lokalen Computer:
+ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa_rpi
+```
+
+### 2. Öffentlichen Schlüssel übertragen
+```bash
+# Schlüssel auf Raspberry Pi kopieren:
+ssh-copy-id -i ~/.ssh/id_rsa_rpi.pub pi@your-raspberry-pi-hostname
+```
+
+### 3. Verbindung testen
+```bash
+ssh -i ~/.ssh/id_rsa_rpi pi@your-raspberry-pi-hostname
+```
+
+## 🧪 Erste Testaufnahme
+
+### Audio-Test (1 Minute)
+```bash
+python python-skripte/ai-had-audio-remote-param-vogel-libcamera-single.py --duration 1
+```
+
+### Video-Test mit KI (1 Minute, HD)
+```bash
+python python-skripte/ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py \
+    --duration 1 \
+    --width 1920 \
+    --height 1080
+```
+
+### Version prüfen
+```bash
+python python-skripte/ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py --version
+# Ausgabe: Vogel-Kamera-Linux v1.1.1
+```
+
+## ✅ Installation verifizieren
+
+### Checkliste
+- [ ] Repository erfolgreich geklont
+- [ ] Alle Python-Abhängigkeiten installiert
+- [ ] .env-Datei konfiguriert
+- [ ] SSH-Verbindung funktioniert
+- [ ] Kamera-Test erfolgreich
+- [ ] Audio-Test erfolgreich
+
+## 🐛 Häufige Installationsprobleme
+
+### Python-Pakete fehlen
+```bash
+# Python-Version prüfen
+python3 --version
+
+# pip aktualisieren
+pip install --upgrade pip
+
+# Einzelne Pakete installieren
+pip install paramiko scp tqdm python-dotenv qrcode[pil]
+```
+
+### SSH-Verbindung schlägt fehl
+```bash
+# SSH-Service prüfen
+sudo systemctl status ssh
+
+# Firewall prüfen
+sudo ufw status
+
+# IP-Adresse prüfen
+ip addr show
+```
+
+### Kamera nicht gefunden
+```bash
+# Kamera-Status prüfen
+rpicam-hello --list-cameras
+
+# Kamera-Interface aktivieren
+sudo raspi-config
+```
+
+## 📚 Weiterführende Links
+
+- **[[Configuration]]** - Detaillierte Konfiguration
+- **[[Hardware Setup]]** - Hardware-spezifische Einrichtung
+- **[[Troubleshooting]]** - Problemlösungen
+- **[[Usage Examples]]** - Erste Schritte nach der Installation
+
+---
+
+💡 **Tipp:** Bei Problemen schauen Sie zuerst in die [[Troubleshooting]]-Seite!
