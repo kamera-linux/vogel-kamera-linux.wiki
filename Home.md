@@ -1,0 +1,70 @@
+# 🐦 Vogel-Kamera-Linux Wiki
+
+Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für ferngesteuerte Kameraüberwachung von Vogelhäusern mit KI-gestützter Objekterkennung.
+
+## 🚀 Schnellstart
+
+| Schritt | Beschreibung | Wiki-Seite |
+|---------|--------------|-------------|
+| 1️⃣ | **Installation** | [[Installation Guide]] |
+| 2️⃣ | **Konfiguration** | [[Configuration]] |
+| 3️⃣ | **Erste Aufnahme** | [[Usage Examples]] |
+| 4️⃣ | **Probleme lösen** | [[Troubleshooting]] |
+
+## 📖 Wiki-Navigation
+
+### 🛠️ Setup & Installation
+- **[[Installation Guide]]** - Komplette Einrichtung Schritt-für-Schritt
+- **[[Hardware Setup]]** - Raspberry Pi und Kamera-Hardware
+- **[[Configuration]]** - .env-Dateien und SSH-Konfiguration
+- **[[Dependencies]]** - Python-Pakete und Systemvoraussetzungen
+
+### 🎥 Verwendung
+- **[[Usage Examples]]** - Praktische Anwendungsbeispiele
+- **[[Command Reference]]** - Alle Parameter und Optionen
+- **[[Recording Modes]]** - Video, Audio und Zeitlupe-Aufnahmen
+- **[[File Organization]]** - Automatische Dateiorganisation
+
+### 🤖 KI & Technik
+- **[[AI Configuration]]** - YOLOv8 Objekterkennung einrichten
+- **[[Performance Tuning]]** - Optimierung für Raspberry Pi
+- **[[Advanced Features]]** - Erweiterte Funktionen
+- **[[API Reference]]** - Technische Details
+
+### 🔧 Problemlösung
+- **[[Troubleshooting]]** - Häufige Probleme und Lösungen
+- **[[FAQ]]** - Frequently Asked Questions
+- **[[Known Issues]]** - Bekannte Probleme und Workarounds
+- **[[Debug Guide]]** - Debugging und Logs
+
+### 🎬 Community
+- **[[Contributing]]** - Zum Projekt beitragen
+- **[[Feature Requests]]** - Neue Features vorschlagen
+- **[[YouTube Channel]]** - Video-Tutorials und Beispiele
+- **[[Changelog]]** - Versionshistorie
+
+## 📊 Projekt-Status
+
+- **Aktuelle Version:** v1.1.1
+- **Python:** 3.8+
+- **Unterstützte OS:** Linux, Raspberry Pi OS
+- **Lizenz:** MIT
+
+## 🎯 Highlights
+
+- ✅ **Fernsteuerung** über SSH
+- ✅ **KI-Objekterkennung** mit YOLOv8
+- ✅ **4K Video-Aufnahmen** bis 60fps
+- ✅ **Zeitlupe-Modus** mit 120fps
+- ✅ **Automatische Dateiorganisation**
+- ✅ **YouTube-Integration** mit QR-Codes
+
+## 📞 Support
+
+- **Issues:** [GitHub Issues](https://github.com/roimme65/vogel-kamera-linux/issues)
+- **Discussions:** [GitHub Discussions](https://github.com/roimme65/vogel-kamera-linux/discussions)
+- **YouTube:** [@vogel-kamera-linux](https://www.youtube.com/@vogel-kamera-linux)
+
+---
+
+💡 **Tipp:** Nutzen Sie die Suchfunktion oben rechts, um schnell Informationen zu finden!
