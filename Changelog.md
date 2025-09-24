@@ -12,7 +12,44 @@ Diese Seite dokumentiert:
 
 ---
 
-## 🔄 Version 1.1.1 *(Latest)* - 2024-12-19
+## 🔄 Version 1.1.3 *(Latest)* - 2025-09-24
+
+### 🎉 Neue Features
+- 💬 **GitHub Discussions Integration:** Community-Diskussionsbereich aktiviert
+- 🤝 **Community & Diskussionen Sektion:** Neue README-Bereich für Nutzer-Interaktion
+- 📋 **Erweiterte Support-Optionen:** Klare Trennung zwischen Discussions und Issues
+- 🎯 **Strukturierte Community-Bereiche:** Q&A, Ideen, Hardware-Tipps, Aufnahmen teilen
+
+### 🔧 Verbesserungen
+- 📞 **Support-Bereich reorganisiert:** Bessere Nutzerführung zu richtigen Kanälen
+- 🔗 **Navigation:** Direkte Links zu Community-Features
+- 🏷️ **Badge-System:** GitHub Discussions Badge hinzugefügt
+- 📖 **Wiki-Dokumentation:** GitHub Discussions Seite hinzugefügt
+
+### 🌍 Lokalisierung
+- 📝 **Deutsche Discussions-Templates:** Vollständig übersetzte Willkommensnachricht
+- 🎯 **Community-Richtlinien:** Deutsche Anleitungen für Discussions-Nutzung
+
+---
+
+## 🔄 Version 1.1.2 - 2025-09-23
+
+### 🎉 Neue Features
+- 🔧 **GitHub Issue Templates:** Deutsche Bug Report und Feature Request Templates
+- 📋 **Repository-spezifische Anpassungen:** Hardware-spezifische Abschnitte für Pi/Kamera
+- 🤝 **Community-Engagement:** Strukturierte Nutzen-Bewertung und Akzeptanzkriterien
+- 🛡️ **Security Policy:** Umfassende SECURITY.md mit Vulnerability-Reporting
+- 📊 **Version-Tracking:** Programmatische Versionsinformationen (version.py)
+
+### 🔧 Verbesserungen
+- 📝 **Issue Template Struktur:** Emoji-Icons und bessere Kategorisierung
+- 🎯 **Feature Request Process:** Priorisierung und Implementierungs-Bereitschaft
+- 🐛 **Bug Report Qualität:** Detaillierte System-Informationen und Reproduktionsschritte
+- 🌍 **Lokalisierung:** Vollständige deutsche Übersetzung aller Templates
+
+---
+
+## 🔄 Version 1.1.1 - 2025-09-23
 
 ### 🎉 Neue Features
 - ✨ **Wiki-Dokumentation** vollständig überarbeitet und erweitert
