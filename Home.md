@@ -40,12 +40,13 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 ### 🎬 Community
 - **[[Contributing]]** - Zum Projekt beitragen
 - **[[Feature Requests]]** - Neue Features vorschlagen
+- **[[GitHub Discussions]]** - Community-Diskussionen und Q&A
 - **[[YouTube Channel]]** - Video-Tutorials und Beispiele
 - **[[Changelog]]** - Versionshistorie
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v1.1.1
+- **Aktuelle Version:** v1.1.3
 - **Python:** 3.8+
 - **Unterstützte OS:** Linux, Raspberry Pi OS
 - **Lizenz:** MIT
@@ -58,6 +59,7 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 - ✅ **Zeitlupe-Modus** mit 120fps
 - ✅ **Automatische Dateiorganisation**
 - ✅ **YouTube-Integration** mit QR-Codes
+- 🆕 **GitHub Discussions** für Community-Interaktion
 
 ## 📞 Support
 
