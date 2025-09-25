@@ -38,7 +38,8 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 - **[[Known Issues]]** - Bekannte Probleme und Workarounds
 - **[[Debug Guide]]** - Debugging und Logs
 
-### 🎬 Community
+### � Events & Community
+- **[[Event Management]]** - Vorträge und Präsentationen (NEU!)
 - **[[Contributing]]** - Zum Projekt beitragen
 - **[[Feature Requests]]** - Neue Features vorschlagen
 - **[[GitHub Discussions]]** - Community-Diskussionen und Q&A
@@ -47,7 +48,7 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v1.1.4
+- **Aktuelle Version:** v1.1.5 🎤
 - **Python:** 3.8+
 - **Unterstützte OS:** Linux, Raspberry Pi OS
 - **Lizenz:** MIT
@@ -60,8 +61,10 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 - ✅ **Zeitlupe-Modus** mit 120fps
 - ✅ **Automatische Dateiorganisation**
 - ✅ **YouTube-Integration** mit QR-Codes
-- 🆕 **Sichere Git-Automatisierung** mit verschlüsselten SSH-Credentials
-- 🆕 **GitHub Discussions** für Community-Interaktion
+- ✅ **Sichere Git-Automatisierung** mit verschlüsselten SSH-Credentials
+- 🆕 **Event-Management** für Vorträge und Präsentationen
+- 🆕 **LinuxDay.at 2025** - Erstes öffentliches Event am 27.09.2025
+- 🆕 **QR-Code Generator** für Veranstaltungslinks
 
 ## 📞 Support
 
