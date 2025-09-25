@@ -12,7 +12,31 @@ Diese Seite dokumentiert:
 
 ---
 
-## 🔄 Version 1.1.4 *(Latest)* - 2025-09-25
+## 🔄 Version 1.1.5 *(Latest)* - 2025-09-25
+
+### 🎤 Neue Features
+- 🗓️ **Veranstaltungsmanagement:** Neuer `veranstaltungen/` Ordner für Events und Präsentationen
+- 🐧 **LinuxDay.at Integration:** Vollständige Vorbereitung für LinuxDay.at 2025 Vortrag
+- 📱 **QR-Code Generator:** Automatische Erstellung von QR-Codes für Veranstaltungslinks
+- 📋 **Präsentationsstruktur:** Organisierte Ordner für slides/ und resources/
+- 📄 **Event-Dokumentation:** README-Dateien mit eingebetteten QR-Codes und Links
+- 🗂️ **Event-Tracking:** Strukturiertes System für vergangene und zukünftige Veranstaltungen
+
+### 🔧 Verbesserungen
+- 📂 **Repository-Organisation:** Bessere Strukturierung für öffentliche Präsentationen
+- 🔗 **Externe Integration:** Direkte Links zu Veranstaltungswebsites
+- 📖 **Dokumentation:** Erweiterte Anleitungen für Vortragsvorbereitung
+- 🎯 **Community Building:** Vorbereitung für öffentliche Auftritte und Networking
+
+### 🎤 LinuxDay.at Details
+- **Datum:** 27. September 2025
+- **Vortrag:** Automatisierte Vogelbeobachtung mit Raspberry Pi, Python und KI
+- **Website:** https://www.linuxday.at/
+- **QR-Codes:** Automatisch generiert für Website und Vortrag-Link
+
+---
+
+## 🔄 Version 1.1.4 - 2025-09-24
 
 ### 🎉 Neue Features
 - 🔐 **Sichere Git-Automatisierung:** Vollständig automatisierte Git-Operationen
