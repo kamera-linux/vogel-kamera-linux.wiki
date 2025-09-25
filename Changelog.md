@@ -12,7 +12,38 @@ Diese Seite dokumentiert:
 
 ---
 
-## 🔄 Version 1.1.3 *(Latest)* - 2025-09-24
+## 🔄 Version 1.1.4 *(Latest)* - 2025-09-25
+
+### 🎉 Neue Features
+- 🔐 **Sichere Git-Automatisierung:** Vollständig automatisierte Git-Operationen
+- 🗂️ **Modulare Struktur:** Git-Automation in separaten `git-automation/` Ordner
+- 🔑 **SSH-Credential-Management:** AES-256-CBC verschlüsselte SSH-Passphrases
+- 🚀 **Automatischer SSH-Agent:** Keine manuelle Passphrase-Eingabe mehr erforderlich
+- 🛡️ **Master-Password-Schutz:** PBKDF2 Key-Derivation mit 100.000 Iterationen
+- 🧪 **Umfassende Test-Suite:** Automatisierte Tests für SSH-Agent und Git-Integration
+- 📚 **Detaillierte Dokumentation:** Setup-Anleitungen und Sicherheitsrichtlinien
+
+### 🔧 Verbesserungen
+- 🏗️ **Repository-Organisation:** Bessere Trennung von Features und Development-Tools
+- 🔒 **Sicherheitsstandards:** Eliminierung von Klartext-Credentials
+- ⚡ **Developer Experience:** Einmalige Einrichtung für dauerhaft automatisierte Workflows
+- 📁 **Projektstruktur:** Klare Separation zwischen Hauptfunktionen und Automation
+
+### 🔒 Sicherheit
+- ❌ **Entfernt:** Unsichere `.git_secrets.json` mit Klartext-Passphrases
+- ✅ **Hinzugefügt:** AES-verschlüsselte Credential-Speicherung
+- 🛡️ **Verbessert:** `.gitignore` für neue Git-Automation Struktur aktualisiert
+- 🔐 **Implementiert:** Sichere Memory-Bereinigung nach Operationen
+
+### 📖 Dokumentation
+- 🆕 **[[Git Automation]]** Wiki-Seite mit vollständiger Anleitung
+- 📋 **README-Erweiterung:** Git-Automatisierung Sektion hinzugefügt
+- 🔧 **Setup-Guides:** Schritt-für-Schritt SSH-Credential-Einrichtung
+- 🧪 **Test-Dokumentation:** Umfassende Test-Anleitungen
+
+---
+
+## 🔄 Version 1.1.3 - 2025-09-24
 
 ### 🎉 Neue Features
 - 💬 **GitHub Discussions Integration:** Community-Diskussionsbereich aktiviert
