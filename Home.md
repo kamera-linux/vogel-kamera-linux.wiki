@@ -18,6 +18,7 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 - **[[Hardware Setup]]** - Raspberry Pi und Kamera-Hardware
 - **[[Configuration]]** - .env-Dateien und SSH-Konfiguration
 - **[[Dependencies]]** - Python-Pakete und Systemvoraussetzungen
+- **🔐 [[Git Automation]]** - Sichere automatisierte Git-Operationen
 
 ### 🎥 Verwendung
 - **[[Usage Examples]]** - Praktische Anwendungsbeispiele
@@ -46,7 +47,7 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v1.1.3
+- **Aktuelle Version:** v1.1.4
 - **Python:** 3.8+
 - **Unterstützte OS:** Linux, Raspberry Pi OS
 - **Lizenz:** MIT
@@ -59,6 +60,7 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 - ✅ **Zeitlupe-Modus** mit 120fps
 - ✅ **Automatische Dateiorganisation**
 - ✅ **YouTube-Integration** mit QR-Codes
+- 🆕 **Sichere Git-Automatisierung** mit verschlüsselten SSH-Credentials
 - 🆕 **GitHub Discussions** für Community-Interaktion
 
 ## 📞 Support
