@@ -162,10 +162,13 @@ Diese Seite dokumentiert:
 cp .env.example .env
 nano .env  # Ihre Einstellungen eintragen
 
-# 2. Neue Dependencies installieren
+# 2. Virtual Environment aktivieren (empfohlen)
+source venv/bin/activate  # falls nicht schon aktiv
+
+# 3. Neue Dependencies installieren
 pip install -r requirements.txt
 
-# 3. SSH-Schlüssel auf Ed25519 updaten (optional aber empfohlen)
+# 4. SSH-Schlüssel auf Ed25519 updaten (optional aber empfohlen)
 ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519
 ssh-copy-id -i ~/.ssh/id_ed25519.pub pi@192.168.1.100
 
@@ -280,6 +283,10 @@ rm config_old.py  # Falls vorhanden
 git clone https://github.com/roimme65/vogel-kamera-linux.git
 cd vogel-kamera-linux
 
+# Virtual Environment erstellen
+python3 -m venv venv
+source venv/bin/activate
+
 # Dependencies installieren
 pip install -r requirements.txt
 
@@ -375,10 +382,13 @@ nano .env
 # OUTPUT_DIR=./videos
 # LOG_DIR=./logs
 
-# 4. Neue Dependencies installieren
+# 4. Virtual Environment aktivieren (falls vorhanden)
+source venv/bin/activate  # Linux/macOS
+
+# 5. Neue Dependencies installieren
 pip install --upgrade -r requirements.txt
 
-# 5. Verzeichnisse erstellen
+# 6. Verzeichnisse erstellen
 mkdir -p videos logs audio slow_motion
 
 # 6. Erste Testaufnahme

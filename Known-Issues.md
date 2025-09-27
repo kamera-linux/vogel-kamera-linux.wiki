@@ -96,6 +96,9 @@ QR-Code wird nicht generiert, Aufnahme läuft aber weiter.
 
 **Workaround:**
 ```bash
+# Virtual Environment aktivieren
+source venv/bin/activate
+
 # PIL explizit installieren
 pip install Pillow
 

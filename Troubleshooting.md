@@ -70,6 +70,11 @@ sudo ufw allow ssh
 
 **Lösung:**
 ```bash
+# Virtuelle Umgebung erstellen (empfohlen)
+python3 -m venv venv
+source venv/bin/activate  # Linux/macOS
+# oder: venv\Scripts\activate  # Windows
+
 # Alle Abhängigkeiten installieren
 pip install -r requirements.txt
 

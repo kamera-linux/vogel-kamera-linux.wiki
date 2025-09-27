@@ -329,10 +329,14 @@ echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/scaling_governo
 ### ❓ Skript startet nicht?
 **Häufige Fehler:**
 ```bash
-# 1. Virtual Environment aktivieren
-source venv/bin/activate
+# 1. Virtual Environment erstellen (falls noch nicht vorhanden)
+python3 -m venv venv
 
-# 2. Dependencies installieren
+# 2. Virtual Environment aktivieren
+source venv/bin/activate  # Linux/macOS
+# oder: venv\Scripts\activate  # Windows
+
+# 3. Dependencies installieren
 pip install -r requirements.txt
 
 # 3. .env-Datei prüfen

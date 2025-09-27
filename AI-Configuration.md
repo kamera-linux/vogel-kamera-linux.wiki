@@ -30,8 +30,12 @@ pip install ultralytics opencv-python torch torchvision numpy pillow
 
 ### 1️⃣ YOLOv8 installieren
 ```bash
+# Virtual Environment erstellen (falls noch nicht vorhanden)
+python3 -m venv venv
+
 # Virtual Environment aktivieren
-source venv/bin/activate
+source venv/bin/activate  # Linux/macOS
+# oder: venv\Scripts\activate  # Windows
 
 # Ultralytics installieren (enthält YOLOv8)
 pip install ultralytics

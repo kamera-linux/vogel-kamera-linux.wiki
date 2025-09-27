@@ -26,6 +26,12 @@ git-automation/
 ### 1. Setup
 ```bash
 cd git-automation/
+
+# Virtual Environment erstellen (empfohlen)
+python3 -m venv venv
+source venv/bin/activate  # Linux/macOS
+# oder: venv\Scripts\activate  # Windows
+
 pip install -r git_automation_requirements.txt
 ```
 

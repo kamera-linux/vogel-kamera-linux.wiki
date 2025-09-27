@@ -25,7 +25,17 @@ git clone https://github.com/roimme65/vogel-kamera-linux.git
 cd vogel-kamera-linux
 ```
 
-### 2. Python-Abhängigkeiten installieren
+### 2. Virtuelle Umgebung erstellen (empfohlen)
+```bash
+# Virtuelle Umgebung erstellen
+python3 -m venv venv
+
+# Virtuelle Umgebung aktivieren
+source venv/bin/activate  # Linux/macOS
+# oder: venv\Scripts\activate  # Windows
+```
+
+### 3. Python-Abhängigkeiten installieren
 ```bash
 # Alle Pakete auf einmal installieren
 pip install -r requirements.txt
@@ -34,7 +44,7 @@ pip install -r requirements.txt
 pip install paramiko scp tqdm python-dotenv qrcode[pil]
 ```
 
-### 3. Konfiguration erstellen
+### 4. Konfiguration erstellen
 ```bash
 # Kopiere die Beispiel-Konfiguration
 cp python-skripte/.env.example python-skripte/.env
@@ -43,7 +53,7 @@ cp python-skripte/.env.example python-skripte/.env
 nano python-skripte/.env
 ```
 
-### 4. Konfiguration testen
+### 5. Konfiguration testen
 ```bash
 python python-skripte/config.py
 ```
