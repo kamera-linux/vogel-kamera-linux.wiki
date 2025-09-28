@@ -11,6 +11,7 @@ Diese Seite behandelt fortgeschrittene Features für erfahrene Nutzer:
 - 🌐 **Remote-Monitoring** und APIs
 - 📊 **Datenanalyse** und Statistiken
 - 🔧 **Custom-Modifikationen**
+- 🏗️ **3D-Hardware-Integration** ⭐ **Neu in v1.1.7**
 
 ## 🤖 Smart-Recording mit KI
 
@@ -625,9 +626,71 @@ class MQTTBridge:
 - [ ] Performance-Tracking
 - [ ] Optimierungsempfehlungen
 
+## 🏗️ 3D-Hardware-Integration ⭐ **Neu in v1.1.7**
+
+### 📐 Professionelle Gehäuse-Konstruktionen
+Das Vogel-Kamera-Linux Projekt bietet jetzt vollständige CAD-Dateien für 3D-gedruckte Hardware-Komponenten:
+
+#### 🏠 Verfügbare Konstruktionen
+- **Vogelhaus mit Kamera + Raspi** (All-in-One, 30,7 MB)
+  - Integrierte Raspberry Pi Halterung
+  - Wetterschutz für alle elektronischen Komponenten
+  - Optimiert für Dauerbetrieb im Außenbereich
+  
+- **Vogelhaus mit Kamera** (Modulare Lösung, 4,3 MB)  
+  - Separate Kamera-Integration
+  - Externe Raspberry Pi Platzierung möglich
+  - Kompakte und flexible Bauweise
+
+#### 🔧 3D-Druck Integration
+```python
+# hardware_check.py - Hardware-Validation für 3D-Komponenten
+def validate_3d_hardware():
+    """Überprüft die korrekte Installation der 3D-gedruckten Komponenten"""
+    checks = {
+        'camera_mount': check_camera_positioning(),
+        'weather_seal': check_weather_protection(), 
+        'cable_management': check_cable_routing(),
+        'ventilation': check_airflow()
+    }
+    return all(checks.values())
+
+def optimize_for_hardware(config):
+    """Optimiert Software-Einstellungen für 3D-Hardware"""
+    if config['hardware_type'] == '3d_printed':
+        config['camera']['rotation'] = adjust_for_mount_angle()
+        config['recording']['outdoor_mode'] = True
+        config['monitoring']['weather_compensation'] = True
+    return config
+```
+
+#### 📋 Hardware-Features
+- **Material:** PETG/ABS für UV-Beständigkeit
+- **Präzision:** CAD-genau für perfekte Passung
+- **Modularität:** Erweiterbar für zukünftige Komponenten
+- **Wartung:** Einfach zugängliche Elektronik
+
+### 🛠️ Installation & Setup
+```bash
+# 3D-Hardware spezifische Konfiguration
+cd vogel-kamera-linux
+cp config/3d-hardware.env.example .env
+
+# Hardware-spezifische Kalibrierung
+python3 python-skripte/calibrate_3d_hardware.py --mount-type all-in-one
+```
+
+#### 🎯 Erweiterte Integration
+- **Sensoren:** Integration zusätzlicher Umweltsensoren möglich
+- **Beleuchtung:** IR-LED Integration für Nachtaufnahmen  
+- **Heizung:** Kondensations-Schutz für Winter-Betrieb
+- **Wartung:** Tool-freie Öffnung für Batteriewechsel
+
 ---
 
 **📖 Siehe auch:**
+- [[3D Konstruktion]] - Vollständige CAD-Dokumentation und Downloads
+- [[Hardware Setup]] - 3D-Komponenten in der Hardware-Einrichtung
 - [[AI Configuration]] - KI-Setup für Smart-Features
 - [[Performance Tuning]] - Optimierung für Advanced Features
 - [[API Reference]] - Technische API-Details

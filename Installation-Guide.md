@@ -10,6 +10,7 @@ Komplette Anleitung zur Installation von Vogel-Kamera-Linux auf Ihrem System.
 - **USB-Mikrofon** für Audioaufnahmen
 - **MicroSD-Karte** (min. 32GB, Klasse 10)
 - **Stabile Netzwerkverbindung** (Ethernet oder WLAN)
+- **🆕 3D-gedruckte Gehäuse** (optional) - Siehe [[3D Konstruktion]] für CAD-Dateien
 
 ### Software
 - **Raspberry Pi OS** (aktuelle Version)

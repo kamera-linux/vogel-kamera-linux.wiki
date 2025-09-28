@@ -16,6 +16,7 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 ### 🛠️ Setup & Installation
 - **[[Installation Guide]]** - Komplette Einrichtung Schritt-für-Schritt
 - **[[Hardware Setup]]** - Raspberry Pi und Kamera-Hardware
+- **[[3D Konstruktion]]** - CAD-Dateien und 3D-Druck Anleitungen ⭐ **Neu in v1.1.7**
 - **[[Configuration]]** - .env-Dateien und SSH-Konfiguration
 - **[[Dependencies]]** - Python-Pakete und Systemvoraussetzungen
 - **🔐 [[Git Automation]]** - Sichere automatisierte Git-Operationen
@@ -39,12 +40,17 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 - **[[Debug Guide]]** - Debugging und Logs
 
 ### � Events & Community
-- **[[Event Management]]** - Vorträge und Präsentationen (NEU!)
+- **[[Event Management]]** - Vorträge und Präsentationen
 - **[[Contributing]]** - Zum Projekt beitragen
 - **[[Feature Requests]]** - Neue Features vorschlagen
 - **[[GitHub Discussions]]** - Community-Diskussionen und Q&A
 - **[[YouTube Channel]]** - Video-Tutorials und Beispiele
 - **[[Changelog]]** - Versionshistorie
+
+## 🆕 Neue Features v1.1.7
+- **🔧 3D-Konstruktion:** Vollständige CAD-Dateien für Hardware-Komponenten verfügbar
+- **📚 Wiki-Sidebar:** Verbesserte Navigation mit strukturierten Kategorien
+- **🏗️ Hardware-Integration:** STP-Dateien für Vogelhaus mit Kamera-System
 
 ## 📊 Projekt-Status
 
@@ -62,10 +68,12 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 - ✅ **Automatische Dateiorganisation**
 - ✅ **YouTube-Integration** mit QR-Codes
 - ✅ **Sichere Git-Automatisierung** mit verschlüsselten SSH-Credentials
-- 🆕 **Wiki-Sync-Tool** für automatische Wiki-Synchronisation
-- 🆕 **Event-Management** für Vorträge und Präsentationen
-- 🆕 **LinuxDay.at 2025** - Erstes öffentliches Event am 27.09.2025
-- 🆕 **QR-Code Generator** für Veranstaltungslinks
+- ✅ **Wiki-Sync-Tool** für automatische Wiki-Synchronisation
+- ✅ **Event-Management** für Vorträge und Präsentationen
+- ✅ **LinuxDay.at 2025** - Erfolgreiches Event am 27.09.2025
+- 🆕 **3D-Konstruktion v1.1.7** - Vollständige CAD-Dateien für Hardware-Komponenten
+- 🆕 **Wiki-Sidebar Navigation** - Strukturierte 7-Kategorien Navigation
+- 🆕 **Hardware-Integration** - STP-Dateien für Vogelhaus mit Kamera-System
 
 ## 📞 Support
 
