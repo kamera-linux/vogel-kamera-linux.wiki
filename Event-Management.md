@@ -23,7 +23,9 @@ veranstaltungen/
 ## 🐧 LinuxDay.at 2025
 
 ### Event-Details
-- **Datum:** 27. September 2025
+- **Datum:** 28. September 2025
+- **Ort:** Dornbirn, Österreich
+- **Status:** Erfolgreich durchgeführt ✅
 - **Veranstaltung:** [LinuxDay.at](https://www.linuxday.at/)
 - **Vortrag:** [Automatisierte Vogelbeobachtung mit Raspberry Pi, Python und KI](https://www.linuxday.at/automatisierte-vogelbeobachtung-mit-raspberry-pi-python-und-ki)
 
