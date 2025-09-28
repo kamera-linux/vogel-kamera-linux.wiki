@@ -32,6 +32,10 @@
 - **[[Debug Guide]]** - Debugging
 - **[[Feature Requests]]** - Neue Features
 
+## 🔧 3D-Konstruktion
+- **[3D-Dateien](https://github.com/roimme65/vogel-kamera-linux/tree/main/3d-konstruktion)** - CAD-Konstruktionen
+- **[STP-Downloads](https://github.com/roimme65/vogel-kamera-linux/tree/main/3d-konstruktion/2025-09-28/stp-dateien)** - STEP-Dateien
+
 ## 🎤 Events & Community
 - **[[Event Management]]** - Veranstaltungen
 - **[[YouTube Channel]]** - Video-Beispiele

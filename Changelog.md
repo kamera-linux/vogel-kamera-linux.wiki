@@ -12,7 +12,25 @@ Diese Seite dokumentiert:
 
 ---
 
-## 🔄 Version 1.1.6 *(Latest)* - 2025-09-27
+## 🔄 Version 1.1.7 *(Latest)* - 2025-09-28
+
+### 🔧 3D-Konstruktion & Wiki-Sidebar
+- 🏗️ **3D-Konstruktions-System:** Neues `3d-konstruktion/` Verzeichnis mit versionierten CAD-Dateien
+  - STP-Dateien für "Vogelhaus mit Kamera + Raspi" (All-in-One, 30,7 MB)
+  - STP-Dateien für "Vogelhaus mit Kamera" (Modulare Lösung, 4,3 MB)
+  - Umfassende Dokumentation mit 3D-Druck Parametern (PETG/PLA+)
+  - Versionierte Struktur (YYYY-MM-DD) für zukünftige Updates
+- 📚 **Wiki-Sidebar Navigation:** Benutzerdefinierte `_Sidebar.md` für alle Wiki-Seiten
+  - 7 strukturierte Kategorien (Schnellstart, Setup, Features, Support, Docs, Development, Community)
+  - 25+ Dokumentationsseiten kategorisiert und verlinkt
+  - Externe Links zu Repository, YouTube und GitHub Discussions
+  - Mobile-responsive Navigation für bessere Benutzerfreundlichkeit
+- 📖 **Hardware-Dokumentation:** 
+  - Material-Empfehlungen für Outdoor-Einsatz (PETG/ABS)
+  - Detaillierte Druck-Parameter und CAD-Software Kompatibilität
+  - Professionelle Konstruktions-Anleitungen für Maker-Community
+
+## 🔄 Version 1.1.6 - 2025-09-27
 
 ### 📚 Wiki-Sync-Reorganisation
 - 🗂️ **Wiki-Sync-Verzeichnis:** Neues dediziertes `wiki-sync/` Verzeichnis für alle Wiki-Tools
