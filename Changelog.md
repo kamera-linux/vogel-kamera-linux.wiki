@@ -12,7 +12,28 @@ Diese Seite dokumentiert:
 
 ---
 
-## 🔄 Version 1.1.5 *(Latest)* - 2025-09-25
+## 🔄 Version 1.1.6 *(Latest)* - 2025-09-27
+
+### 📚 Wiki-Sync-Reorganisation
+- 🗂️ **Wiki-Sync-Verzeichnis:** Neues dediziertes `wiki-sync/` Verzeichnis für alle Wiki-Tools
+- 🔧 **Reorganisiertes Skript:** Überarbeitetes `wiki_sync.py` mit verbesserter Pfad-Behandlung
+- 📖 **Erweiterte Dokumentation:** Umfassende README für Wiki-Synchronisations-Workflow
+- 💻 **Verbesserte CLI:** Enhanced Command-Line-Interface mit besserer Fehlerbehandlung
+
+### 🐍 Standardisierte Installation
+- 🏠 **Virtual Environment Integration:** Alle Wiki-Dokumentation mit standardisierten venv-Setup-Anweisungen
+- 🎯 **Einheitliche Python-Umgebung:** Vereinheitlichter Installations-Workflow in der gesamten Dokumentation
+- ✨ **Enhanced User Experience:** Klarere, professionellere Installations-Anleitungen
+
+### 📋 Dokumentations-Verbesserungen
+- **Installation-Guide.md** - Umfassende venv-Setup-Anweisungen hinzugefügt
+- **AI-Configuration.md** - Virtual Environment Workflow integriert
+- **FAQ.md** - Enhanced Troubleshooting mit venv-Überlegungen
+- **Git-Automation.md** - Aktualisiert mit modernen Python-Umgebungs-Praktiken
+
+---
+
+## 🔄 Version 1.1.5 - 2025-09-25
 
 ### 🎤 Neue Features
 - 🗓️ **Veranstaltungsmanagement:** Neuer `veranstaltungen/` Ordner für Events und Präsentationen
