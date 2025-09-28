@@ -48,7 +48,7 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v1.1.5 🎤
+- **Aktuelle Version:** v1.1.6 📚
 - **Python:** 3.8+
 - **Unterstützte OS:** Linux, Raspberry Pi OS
 - **Lizenz:** MIT
@@ -62,6 +62,7 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 - ✅ **Automatische Dateiorganisation**
 - ✅ **YouTube-Integration** mit QR-Codes
 - ✅ **Sichere Git-Automatisierung** mit verschlüsselten SSH-Credentials
+- 🆕 **Wiki-Sync-Tool** für automatische Wiki-Synchronisation
 - 🆕 **Event-Management** für Vorträge und Präsentationen
 - 🆕 **LinuxDay.at 2025** - Erstes öffentliches Event am 27.09.2025
 - 🆕 **QR-Code Generator** für Veranstaltungslinks
