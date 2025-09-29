@@ -1,6 +1,6 @@
 # 🐦 Vogel-Kamera-Linux Wiki
 
-Willkommen im umfassenden W## 🆕 Neue Fea## 📊 Projekt-Status
+Willkommen im umfassenden W## 🆕 Neue Fea## 📊 P- **Aktuelle Version:** v1.1.8 🚀ojekt-Status
 
 - **Aktuelle Version:** v1.1.8 🚀
 - **Python:** 3.8+
