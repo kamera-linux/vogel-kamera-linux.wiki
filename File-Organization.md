@@ -2,6 +2,8 @@
 
 Automatische Dateiorganisation und Strukturierung des Vogel-Kamera-Systems.
 
+> **🆕 Version 1.1.8:** Projekt wurde komplett reorganisiert! Siehe [Projekt-Reorganisation](../PROJEKT-REORGANISATION.md) für Details.
+
 ## 🗂️ Ordnerstruktur
 
 Das System organisiert alle Aufnahmen automatisch in einer logischen, zeitbasierten Struktur:
