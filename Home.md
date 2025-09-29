@@ -1,6 +1,19 @@
 # 🐦 Vogel-Kamera-Linux Wiki
 
-Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für ferngesteuerte Kameraüberwachung von Vogelhäusern mit KI-gestützter Objekterkennung.
+Willkommen im umfassenden W## 🆕 Neue Fea## 📊 Projekt-Status
+
+- **Aktuelle Version:** v1.1.8 🚀
+- **Python:** 3.8+
+- **Unterstützte OS:** Linux, Raspberry Pi OS
+- **Lizenz:** MITv1.1.8
+- **🏗️ Projekt-Reorganisation:** Professionelle Verzeichnisstruktur (config/, docs/, scripts/, tools/)
+- **🤖 Erweiterte AI-Features:** Eigene Vogelarten-Modelle trainierbar mit kompletter Toolkit
+- **📚 AI-Training-Tools:** 4 professionelle Tools für Video→Dataset→Training→Integration
+- **📖 Umfassende Dokumentation:** 300+ Zeilen AI-Training-Anleitung für deutsche Gartenvögel
+
+## 📊 Projekt-Status
+
+- **Aktuelle Version:** v1.1.8 🚀*Vogel-Kamera-Linux** - Ihr System für ferngesteuerte Kameraüberwachung von Vogelhäusern mit KI-gestützter Objekterkennung.
 
 > **🎉 Version 1.1.8 verfügbar!** 
 > - 🏗️ **Projekt-Reorganisation** - Professionelle Verzeichnisstruktur
