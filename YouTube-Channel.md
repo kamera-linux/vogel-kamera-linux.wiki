@@ -251,7 +251,7 @@ python ai-had-audio-remote-param-vogel-libcamera-single.py \
 ### 🤝 Zusammenarbeit
 Interessiert an Video-Kollaborationen?
 - **GitHub Discussions:** Ideen vorschlagen
-- **Email:** Kontakt über GitHub-Profil
+- **Email:** kamerawagen.linux@gmail.com
 - **Community:** Teil der Video-Community werden
 
 ### 📺 Kanal-Updates
