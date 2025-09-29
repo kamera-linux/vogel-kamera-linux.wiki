@@ -51,13 +51,16 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 - **🔧 3D-Konstruktion:** Vollständige CAD-Dateien für Hardware-Komponenten verfügbar
 - **📚 Wiki-Sidebar:** Verbesserte Navigation mit strukturierten Kategorien
 - **🏗️ Hardware-Integration:** STP-Dateien für Vogelhaus mit Kamera-System
+- **⚙️ AI-Modul-Parameter:** Neue `--ai-modul on/off` Option für flexible KI-Aktivierung
+- **📸 Kamera-Auswahl:** Einheitliche `--cam` Option in allen Aufnahme-Skripten
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v1.1.6 📚
+- **Aktuelle Version:** v1.1.7 🆕
 - **Python:** 3.8+
 - **Unterstützte OS:** Linux, Raspberry Pi OS
 - **Lizenz:** MIT
+- **Letztes Update:** 29.09.2025
 
 ## 🎯 Highlights
 
@@ -70,10 +73,12 @@ Willkommen im umfassenden Wiki für **Vogel-Kamera-Linux** - Ihr System für fer
 - ✅ **Sichere Git-Automatisierung** mit verschlüsselten SSH-Credentials
 - ✅ **Wiki-Sync-Tool** für automatische Wiki-Synchronisation
 - ✅ **Event-Management** für Vorträge und Präsentationen
-- ✅ **LinuxDay.at 2025** - Erfolgreiches Event am 27.09.2025
+- ✅ **LinuxDay.at 2025** - Erfolgreiches Event am 28.09.2025 in Dornbirn
 - 🆕 **3D-Konstruktion v1.1.7** - Vollständige CAD-Dateien für Hardware-Komponenten
 - 🆕 **Wiki-Sidebar Navigation** - Strukturierte 7-Kategorien Navigation
 - 🆕 **Hardware-Integration** - STP-Dateien für Vogelhaus mit Kamera-System
+- 🆕 **AI-Modul-Steuerung** - Flexible KI-Aktivierung mit `--ai-modul on/off`
+- 🆕 **Einheitliche Kamera-Auswahl** - `--cam` Parameter in allen Skripten
 
 ## 📞 Support
 
