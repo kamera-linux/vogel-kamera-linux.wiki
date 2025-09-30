@@ -12,7 +12,36 @@ Diese Seite dokumentiert:
 
 ---
 
-## 🔄 Version 1.1.7 *(Latest)* - 2025-09-28
+## 🔄 Version 1.1.9 *(Latest)* - 2025-09-30
+
+### 📊 System-Monitoring und Performance-Optimierung
+- **📊 System-Monitoring:** Umfassende Überwachung für alle Kamera-Skripte
+  - CPU-Temperatur-Überwachung mit Warnstufen (>60°C Warnung, >70°C Kritisch)
+  - Festplatten-Auslastung mit automatischen Warnungen (>80% Warnung, >90% Kritisch)
+  - Arbeitsspeicher-Anzeige (verwendet/gesamt/verfügbar)
+  - CPU-Load Average mit Performance-Auswirkungen
+- **⚡ Performance-Optimierung:** Load-Balancing für verschiedene Aufnahmemodi
+  - Standard AI-Modus: Load > 2.0 = Warnung, Load > 1.0 = Beobachtung
+  - Zeitlupe-Modus: Load > 1.0 = Kritisch (strengere Anforderungen für 120fps)
+  - Audio-Modus: Load-Monitoring für optimale Audioqualität
+- **🔧 Monitoring-Tools:** Neue Tools für System-Überwachung
+  - `remote_system_monitor.py` - Umfassendes System-Monitoring mit JSON-Export
+  - `quick_system_check.py` - Schnelle System-Checks mit Watch-Modus
+- **🚨 Benutzer-Interaktion:** Automatische Bestätigungsabfragen bei kritischen Systemwerten
+
+---
+
+## 🔄 Version 1.1.8 - 2025-09-29
+
+### 🏗️ Projekt-Reorganisation und AI-Erweiterungen
+- **🏗️ Projekt-Reorganisation:** Professionelle Verzeichnisstruktur (config/, docs/, scripts/, tools/)
+- **🤖 Erweiterte AI-Features:** Eigene Vogelarten-Modelle trainierbar mit kompletter Toolkit
+- **📚 AI-Training-Tools:** 4 professionelle Tools für Video→Dataset→Training→Integration
+- **📖 Umfassende Dokumentation:** 300+ Zeilen AI-Training-Anleitung für deutsche Gartenvögel
+
+---
+
+## 🔄 Version 1.1.7 - 2025-09-28
 
 ### 🔧 3D-Konstruktion & Wiki-Sidebar
 - 🏗️ **3D-Konstruktions-System:** Neues `3d-konstruktion/` Verzeichnis mit versionierten CAD-Dateien

@@ -26,7 +26,13 @@ git clone https://github.com/roimme65/vogel-kamera-linux.git
 cd vogel-kamera-linux
 ```
 
-### 2. Virtuelle Umgebung erstellen (empfohlen)
+### 2. Version prüfen
+```bash
+python python-skripte/ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py --version
+# Ausgabe: Vogel-Kamera-Linux v1.1.9
+```
+
+### 3. Virtuelle Umgebung erstellen (empfohlen)
 ```bash
 # Virtuelle Umgebung erstellen
 python3 -m venv venv

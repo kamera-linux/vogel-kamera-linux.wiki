@@ -5,13 +5,49 @@ Erweiterte Funktionen und Konfigurationen für das Vogel-Kamera-Linux System.
 ## 🎯 Übersicht
 
 Diese Seite behandelt fortgeschrittene Features für erfahrene Nutzer:
+- 📊 **System-Monitoring** mit Performance-Optimierung ⭐ **Neu in v1.1.9**
 - 🤖 **Smart-Recording** mit KI-Triggern
 - 🔄 **Multi-Kamera-Setups**
 - ⏰ **Zeitgesteuerte Automatisierung**
 - 🌐 **Remote-Monitoring** und APIs
 - 📊 **Datenanalyse** und Statistiken
 - 🔧 **Custom-Modifikationen**
-- 🏗️ **3D-Hardware-Integration** ⭐ **Neu in v1.1.7**
+- 🏗️ **3D-Hardware-Integration**
+
+## 📊 System-Monitoring (v1.1.9)
+
+### 🆕 Automatische Performance-Überwachung
+Alle Kamera-Skripte verfügen jetzt über integrierte System-Überwachung:
+
+```bash
+# Beispiel System-Status vor Aufnahme:
+📊 System-Status für pi@vogelkamera:
+==================================================
+🌡️ CPU-Temperatur: 58.4°C 🟢 OK
+💾 Festplatte: 45G verwendet von 59G (79%) 🟢 OK
+🧠 Arbeitsspeicher: 2.1G verwendet von 7.8G (5.6G verfügbar)
+⚡ CPU-Load (1min): 0.8 🟢 NIEDRIG
+==================================================
+```
+
+### 🛠️ Monitoring-Tools
+
+#### 1. **remote_system_monitor.py** - Umfassendes Monitoring
+```bash
+python python-skripte/remote_system_monitor.py
+# Vollständige System-Analyse mit JSON-Export
+```
+
+#### 2. **quick_system_check.py** - Schnelle Checks
+```bash
+python python-skripte/quick_system_check.py --watch
+# Kontinuierliche System-Überwachung
+```
+
+### ⚡ Load-Balancing
+- **Standard-Modus**: Optimal für Load < 1.0
+- **Zeitlupe-Modus**: Kritisch bei Load > 1.0 (120fps-Anforderungen)
+- **Audio-Modus**: Performance-Monitoring für Audio-Qualität
 
 ## 🤖 Smart-Recording mit KI
 
