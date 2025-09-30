@@ -10,6 +10,41 @@ Das Vogel-Kamera-System kann optional mit YOLOv8 (You Only Look Once) erweitert 
 - 🎯 **Smart-Aufnahme** (nur bei erkannten Vögeln)
 - 📈 **Aktivitäts-Monitoring**
 
+## 🔄 Automatische bird-species Modellerstellung (v1.1.8+)
+
+**Neue Funktion**: Das System erstellt automatisch ein optimiertes bird-species Modell, falls es nicht vorhanden ist!
+
+### Verwendung
+```bash
+# Bird-species Modell verwenden (wird automatisch erstellt)
+python ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py \
+  --duration 5 --ai-modul on --ai-model bird-species
+```
+
+### Was passiert automatisch:
+1. **Verfügbarkeitsprüfung**: System prüft `/usr/share/rpi-camera-assets/hailo_bird_species_inference.json`
+2. **Automatische Erstellung**: Falls nicht vorhanden, wird das Modell generiert
+3. **Optimiert für Vögel**: 
+   - Niedrigere Schwelle (0.3) für bessere Sensitivität
+   - Fokus nur auf COCO-Klasse 14 ("bird")
+   - Temporaler Filter für stabile Erkennungen
+
+### Generierte Konfiguration
+```json
+{
+    "hailo_yolo_inference": {
+        "threshold": 0.3,
+        "class_filter": [14],
+        "temporal_filter": {
+            "tolerance": 0.15,
+            "factor": 0.8,
+            "visible_frames": 8,
+            "hidden_frames": 2
+        }
+    }
+}
+```
+
 ## 📋 Voraussetzungen
 
 ### 🖥️ Hardware-Anforderungen
