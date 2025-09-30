@@ -148,7 +148,7 @@ Interessiert an einem Vortrag über Vogel-Kamera-Linux?
 
 - **GitHub Issues:** Vortragsamfrage stellen
 - **Discussions:** Community-Feedback und Planung
-- **Email-Kontakt:** Direkte Kommunikation für Details
+- **Email-Kontakt:** kamerawagen.linux@gmail.com
 - **Template-Materialien:** Anpassbare Präsentationsinhalte
 
 ### Verfügbare Vortragsvarianten

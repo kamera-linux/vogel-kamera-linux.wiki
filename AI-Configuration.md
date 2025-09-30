@@ -2,13 +2,22 @@
 
 Konfiguration und Setup der YOLOv8 Objekterkennung für das Vogel-Kamera-System.
 
+> **🆕 Version 1.1.8 - Erweiterte AI-Features:**
+> - **Flexible Modell-Auswahl** (YOLOv8, eigene Vogelarten-Modelle)
+> - **Komplettes Training-Toolkit** für eigene Modelle
+> - **Umfassende Dokumentation** für AI-Training
+> 
+> 📖 **Neu:** [Anleitung eigenes AI-Modell](../docs/ANLEITUNG-EIGENES-AI-MODELL.md)  
+> 🛠️ **Neu:** [AI-Training-Tools](../ai-training-tools/)
+
 ## 🎯 Übersicht
 
-Das Vogel-Kamera-System kann optional mit YOLOv8 (You Only Look Once) erweitert werden für:
-- 🐦 **Automatische Vogelerkennung**
-- 📊 **Objektklassifizierung**
+Das Vogel-Kamera-System kann mit verschiedenen AI-Modellen erweitert werden für:
+- 🐦 **Standard Vogelerkennung** (YOLOv8)
+- 🎯 **Vogelarten-spezifische Erkennung** (eigene Modelle)
+- 📊 **Objektklassifizierung** mit Confidence-Scores
 - 🎯 **Smart-Aufnahme** (nur bei erkannten Vögeln)
-- 📈 **Aktivitäts-Monitoring**
+- 📈 **Aktivitäts-Monitoring** verschiedener Arten
 
 ## 🔄 Automatische bird-species Modellerstellung (v1.1.8+)
 
