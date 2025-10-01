@@ -2,7 +2,7 @@
 
 Optimierung des Vogel-Kamera-Systems für maximale Performance auf verschiedenen Hardware-Konfigurationen.
 
-## � System-Monitoring (v1.1.9)
+## 📊 System-Monitoring (v1.1.9)
 
 **Automatische Performance-Überwachung** - Alle Kamera-Skripte überwachen jetzt automatisch:
 - 🌡️ **CPU-Temperatur** mit Warnstufen (>60°C Warnung, >70°C Kritisch)
@@ -15,7 +15,7 @@ Optimierung des Vogel-Kamera-Systems für maximale Performance auf verschiedenen
 - **Zeitlupe-Modus**: Load > 1.0 = KRITISCH (120fps-Anforderungen)
 - **Audio-Modus**: Load-Monitoring für Audio-Qualität
 
-## �🎯 Performance-Ziele
+## ❓🎯 Performance-Ziele
 
 | Hardware | Ziel-Performance | Optimaler Einsatz |
 |----------|------------------|-------------------|

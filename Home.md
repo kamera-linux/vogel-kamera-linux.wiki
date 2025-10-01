@@ -15,13 +15,13 @@ Willkommen im umfassenden Wiki für das vogel-kamera-linux Projekt!
 - **⚡ Performance-Optimierung:** Load-Balancing für verschiedene Aufnahmemodi
 - **🚨 Bereitschaftschecks:** Kritische System-Validierung vor Aufnahmestart
 - **🌡️ Temperatur-Überwachung:** Warnstufen für thermische Performance
-- **� Speicher-Management:** Festplatten-Auslastung mit automatischen Warnungen
-- **� Load-Awareness:** Spezielle Schwellenwerte für Standard-, Zeitlupe- und Audio-Modi
+- **💾 Speicher-Management:** Festplatten-Auslastung mit automatischen Warnungen
+- **📈 Load-Awareness:** Spezielle Schwellenwerte für Standard-, Zeitlupe- und Audio-Modi
 
 > **🎉 Version 1.1.9 verfügbar!** 
 > - 📊 **System-Monitoring** - Umfassende Performance-Überwachung
 > - ⚡ **Load-Balancing** - Optimiert für verschiedene Aufnahmemodi  
-> - � **Bereitschaftschecks** - Proaktive System-Validierung
+> - 🚨 **Bereitschaftschecks** - Proaktive System-Validierung
 > 
 > 📖 **[Release Notes v1.1.9](../RELEASE_NOTES_v1.1.9.md)**
 
