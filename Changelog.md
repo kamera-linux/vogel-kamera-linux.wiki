@@ -12,7 +12,63 @@ Diese Seite dokumentiert:
 
 ---
 
-## 🔄 Version 1.1.9 *(Latest)* - 2025-09-30
+## 🔄 Version 1.2.0 *(Latest)* - 2025-10-03
+
+### 🎯 Auto-Trigger System & Performance-Optimierung
+- **🎯 Auto-Trigger System:** Vollautomatische Vogelerkennung mit KI-gestützter Aufnahmesteuerung
+  - 2-Sekunden-Konsistenz-Check: Vogel muss 2 Sekunden lang sichtbar sein
+  - 65% Detection Rate: Mindestens 65% der Frames müssen Vogel zeigen
+  - Intelligente Schwellenwerte mit CPU-Optimierung (0.40 default)
+  - Wrapper-Skript `start-vogel-beobachtung.sh` für einfachen Start
+- **📡 Preview-Stream Management:** RTSP-Stream für Echtzeit-Überwachung
+  - Auflösung: 400x300 @ 4fps (CPU-optimiert)
+  - H.264 TCP auf Port 8554
+  - Automatischer Stream-Restart nach HD-Aufnahmen
+  - Watchdog für Stream-Stabilität
+- **⚡ Performance-Optimierung:** CPU-Last drastisch reduziert
+  - Von 82.6% auf 50-60% CPU-Last optimiert
+  - 4 FPS × 2s = 8 Frames (optimal für Erkennung)
+  - 400×300 = 120.000 Pixel/Frame (Balance)
+  - Mathematische Analyse und Dokumentation
+- **🔧 Stream-Restart Control:** Neuer `--no-stream-restart` Parameter
+  - Für On-Demand-Aufnahmen: Spart 2 Sekunden
+  - Auto-Trigger managed Stream selbst
+  - Vollständige Dokumentation in docs/
+- **📺 YouTube Automation:** Automatische Statistik-Updates
+  - GitHub Actions für tägliche Updates (06:00 UTC)
+  - YouTube Data API v3 Integration
+  - Automatische README.md Updates mit Video-Statistiken
+- **🌐 Netzwerk-Diagnostics:** Umfassende Test-Tools
+  - `test-network-quality.py`: Ping, SSH, Bandbreite Tests
+  - Farbcodierte Status-Anzeigen
+  - Handlungsempfehlungen bei Problemen
+- **🛠️ Neue Tools & Skripte:**
+  - `start-vogel-beobachtung.sh`: Komfort-Starter für Auto-Trigger
+  - `guided-test.sh`: Interaktive Test-Suite
+  - `test-network-quality.py`: Netzwerk-Diagnostics
+  - `update_youtube_stats.py`: YouTube API Integration
+
+### 📝 Neue Dokumentation
+- **AUTO-TRIGGER-PERFORMANCE-OPTIMIZATION.md** - Vollständige Performance-Analyse
+- **PARAMETER-NO-STREAM-RESTART.md** - Stream-Management Details
+- **AUTO-TRIGGER-STREAM-RESTART.md** - Auto-Trigger Verhalten
+- **DOKUMENTATION-UEBERSICHT.md** - Vollständige Dokumentations-Übersicht
+- **Komplette Auto-Trigger Dokumentation** im kamera-auto-trigger/docs/
+
+### ⚠️ Breaking Changes
+- Python 3.11+ erforderlich (war 3.8+)
+- Neue Dependencies: opencv-python, ultralytics
+- YOLO Model jetzt in config/models/
+- GitHub Actions nur auf main Branch sichtbar
+
+### 🔧 Migration von v1.1.9
+1. `pip install -r requirements.txt` (neue Dependencies)
+2. YOLO Model wird automatisch aus config/models/ verwendet
+3. Neue Parameter optional nutzen (`--no-stream-restart`)
+
+---
+
+## 🔄 Version 1.1.9 - 2025-09-30
 
 ### 📊 System-Monitoring und Performance-Optimierung
 - **📊 System-Monitoring:** Umfassende Überwachung für alle Kamera-Skripte

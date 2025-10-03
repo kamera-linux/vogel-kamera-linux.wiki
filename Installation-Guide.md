@@ -29,7 +29,7 @@ cd vogel-kamera-linux
 ### 2. Version prüfen
 ```bash
 python python-skripte/ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py --version
-# Ausgabe: Vogel-Kamera-Linux v1.1.9
+# Ausgabe: Vogel-Kamera-Linux v1.2.0
 ```
 
 ### 3. Virtuelle Umgebung erstellen (empfohlen)
