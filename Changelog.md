@@ -12,23 +12,25 @@ Diese Seite dokumentiert:
 
 ---
 
-## 🔄 Version 1.2.0 *(Latest)* - 2025-10-03
+## 🔄 Version 1.2.0 *(Latest)* - 2025-10-06
 
 ### 🎯 Auto-Trigger System & Performance-Optimierung
-- **🎯 Auto-Trigger System:** Vollautomatische Vogelerkennung mit KI-gestützter Aufnahmesteuerung
-  - 2-Sekunden-Konsistenz-Check: Vogel muss 2 Sekunden lang sichtbar sein
-  - 65% Detection Rate: Mindestens 65% der Frames müssen Vogel zeigen
-  - Intelligente Schwellenwerte mit CPU-Optimierung (0.40 default)
+- **🎯 Auto-Trigger System:** Vollautomatische Vogelerkennung mit optimierter Reaktionszeit
+  - **1-Sekunden-Trigger:** Vogel muss nur noch 1 Sekunde sichtbar sein (vorher 2s) ⚡
+  - 55% Detection Rate: Mindestens 55% der Frames müssen Vogel zeigen (optimiert von 65%)
+  - **Threshold 0.50:** Höhere Genauigkeit, weniger Fehlalarme (vorher 0.40)
+  - **Cooldown 15s:** Schnellere Reaktion auf neue Vögel (vorher 30s)
   - Wrapper-Skript `start-vogel-beobachtung.sh` für einfachen Start
 - **📡 Preview-Stream Management:** RTSP-Stream für Echtzeit-Überwachung
-  - Auflösung: 400x300 @ 4fps (CPU-optimiert)
+  - **Auflösung: 640x480 @ 5fps** - Verbesserte Bildqualität (vorher 400x300@4fps) 📺
   - H.264 TCP auf Port 8554
   - Automatischer Stream-Restart nach HD-Aufnahmen
   - Watchdog für Stream-Stabilität
 - **⚡ Performance-Optimierung:** CPU-Last drastisch reduziert
-  - Von 82.6% auf 50-60% CPU-Last optimiert
-  - 4 FPS × 2s = 8 Frames (optimal für Erkennung)
-  - 400×300 = 120.000 Pixel/Frame (Balance)
+  - Von 82.6% auf 50-60% CPU-Last optimiert 📉
+  - **5 FPS × 1s = 5 Frames** (optimiert von 8 Frames)
+  - **640×480 = 307.200 Pixel/Frame** (verbessert von 120.000)
+  - **max-cpu-load: 5.0** (tolerantere Grenze, vorher 4.0)
   - Mathematische Analyse und Dokumentation
 - **🔧 Stream-Restart Control:** Neuer `--no-stream-restart` Parameter
   - Für On-Demand-Aufnahmen: Spart 2 Sekunden
@@ -38,6 +40,8 @@ Diese Seite dokumentiert:
   - GitHub Actions für tägliche Updates (06:00 UTC)
   - YouTube Data API v3 Integration
   - Automatische README.md Updates mit Video-Statistiken
+  - **🕐 Deutsche Zeitzone:** Automatische Sommer-/Winterzeit-Erkennung (NEU)
+  - Format: `DD.MM.YYYY HH:MM Uhr (Sommerzeit/Winterzeit)`
 - **🌐 Netzwerk-Diagnostics:** Umfassende Test-Tools
   - `test-network-quality.py`: Ping, SSH, Bandbreite Tests
   - Farbcodierte Status-Anzeigen
@@ -55,16 +59,26 @@ Diese Seite dokumentiert:
 - **DOKUMENTATION-UEBERSICHT.md** - Vollständige Dokumentations-Übersicht
 - **Komplette Auto-Trigger Dokumentation** im kamera-auto-trigger/docs/
 
+### 🎯 Optimierte Parameter (Update 06.10.2025)
+- **trigger-duration:** 2.0s → **1.0s** (schnellere Reaktion)
+- **trigger-threshold:** 0.40 → **0.50** (höhere Genauigkeit)
+- **cooldown:** 30s → **15s** (häufigere Aufnahmen)
+- **preview-fps:** 4 → **5** (flüssigere Vorschau)
+- **preview-width/height:** 400x300 → **640x480** (bessere Auflösung)
+- **max-cpu-load:** 4.0 → **5.0** (tolerantere CPU-Grenze)
+- **detection-rate:** 65% → **55%** (optimierte Konsistenz)
+
 ### ⚠️ Breaking Changes
 - Python 3.11+ erforderlich (war 3.8+)
-- Neue Dependencies: opencv-python, ultralytics
+- Neue Dependencies: opencv-python, ultralytics, zoneinfo
 - YOLO Model jetzt in config/models/
 - GitHub Actions nur auf main Branch sichtbar
 
 ### 🔧 Migration von v1.1.9
-1. `pip install -r requirements.txt` (neue Dependencies)
+1. `pip install -r requirements.txt` (neue Dependencies inkl. zoneinfo)
 2. YOLO Model wird automatisch aus config/models/ verwendet
 3. Neue Parameter optional nutzen (`--no-stream-restart`)
+4. Optimierte Werte werden automatisch verwendet (können überschrieben werden)
 
 ---
 
@@ -586,7 +600,7 @@ Wir folgen dem [Semantic Versioning](https://semver.org/) Standard:
 
 ---
 
-**📅 Letzte Aktualisierung:** 19. Dezember 2024  
+**📅 Letzte Aktualisierung:** 06. Oktober 2025  
 **🔗 Vollständige Versionshistorie:** [GitHub Releases](https://github.com/roimme65/vogel-kamera-linux/releases)  
 **🐛 Issues melden:** [GitHub Issues](https://github.com/roimme65/vogel-kamera-linux/issues)  
 **💬 Diskussionen:** [GitHub Discussions](https://github.com/roimme65/vogel-kamera-linux/discussions)

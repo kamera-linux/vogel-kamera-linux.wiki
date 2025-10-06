@@ -14,7 +14,7 @@ Komplette Anleitung zur Installation von Vogel-Kamera-Linux auf Ihrem System.
 
 ### Software
 - **Raspberry Pi OS** (aktuelle Version)
-- **Python 3.8+** (meist vorinstalliert)
+- **Python 3.11+** (erforderlich für zoneinfo-Modul)
 - **SSH aktiviert** auf dem Raspberry Pi
 - **Git** für das Klonen des Repositories
 
@@ -29,7 +29,7 @@ cd vogel-kamera-linux
 ### 2. Version prüfen
 ```bash
 python python-skripte/ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py --version
-# Ausgabe: Vogel-Kamera-Linux v1.2.0
+# Ausgabe: Vogel-Kamera-Linux v1.2.0 (06.10.2025)
 ```
 
 ### 3. Virtuelle Umgebung erstellen (empfohlen)
@@ -44,11 +44,15 @@ source venv/bin/activate  # Linux/macOS
 
 ### 3. Python-Abhängigkeiten installieren
 ```bash
-# Alle Pakete auf einmal installieren
+# Alle Pakete auf einmal installieren (empfohlen)
 pip install -r requirements.txt
 
-# Oder manuell einzeln:
+# Oder manuell einzeln (v1.2.0 Dependencies):
 pip install paramiko scp tqdm python-dotenv qrcode[pil]
+pip install opencv-python ultralytics  # Für Auto-Trigger System
+pip install google-api-python-client  # Für YouTube-Stats (optional)
+
+# Python 3.11+ beinhaltet zoneinfo bereits (Standard-Bibliothek)
 ```
 
 ### 4. Konfiguration erstellen
@@ -133,7 +137,7 @@ python python-skripte/ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul
 ### Version prüfen
 ```bash
 python python-skripte/ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py --version
-# Ausgabe: Vogel-Kamera-Linux v1.1.1
+# Ausgabe: Vogel-Kamera-Linux v1.2.0 (06.10.2025)
 ```
 
 ## ✅ Installation verifizieren
@@ -150,7 +154,7 @@ python python-skripte/ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul
 
 ### Python-Pakete fehlen
 ```bash
-# Python-Version prüfen
+# Python-Version prüfen (min. 3.11 erforderlich)
 python3 --version
 
 # pip aktualisieren
@@ -158,6 +162,8 @@ pip install --upgrade pip
 
 # Einzelne Pakete installieren
 pip install paramiko scp tqdm python-dotenv qrcode[pil]
+pip install opencv-python ultralytics  # Für Auto-Trigger
+pip install google-api-python-client  # Für YouTube-Stats
 ```
 
 ### SSH-Verbindung schlägt fehl

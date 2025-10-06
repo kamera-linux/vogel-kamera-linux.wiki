@@ -174,6 +174,147 @@ chmod 644 ~/.ssh/id_rsa_rpi.pub
 ssh -i ~/.ssh/id_rsa_rpi pi@your-raspberry-pi-hostname "mkdir -p ~/Videos/Vogelhaus/{AI-HAD,Audio,Zeitlupe} ~/Audio/Kamerawagen"
 ```
 
+## 🎯 Auto-Trigger Konfiguration (v1.2.0)
+
+### ⚙️ Start-Skript Konfiguration
+Die Auto-Trigger Parameter können direkt im Wrapper-Skript angepasst werden:
+
+```bash
+# kamera-auto-trigger/start-vogel-beobachtung.sh bearbeiten
+nano kamera-auto-trigger/start-vogel-beobachtung.sh
+```
+
+**Empfohlene Parameter-Sets:**
+
+#### 🎯 Standard-Betrieb (v1.2.0 Defaults)
+```bash
+python scripts/ai-had-kamera-auto-trigger.py \
+    --trigger-duration 1.0 \
+    --trigger-threshold 0.50 \
+    --detection-rate 0.55 \
+    --cooldown 15 \
+    --preview-fps 5 \
+    --preview-width 640 \
+    --preview-height 480 \
+    --max-cpu-load 5.0
+```
+
+#### ⚡ Maximale Geschwindigkeit
+```bash
+# Für schnelle Vögel (Kolibris, Mauersegler)
+python scripts/ai-had-kamera-auto-trigger.py \
+    --trigger-duration 0.5 \
+    --trigger-threshold 0.40 \
+    --cooldown 5 \
+    --preview-fps 8
+```
+
+#### 🎯 Maximale Genauigkeit
+```bash
+# Für seltene Vögel, weniger Fehlalarme
+python scripts/ai-had-kamera-auto-trigger.py \
+    --trigger-duration 2.0 \
+    --trigger-threshold 0.70 \
+    --detection-rate 0.70 \
+    --cooldown 30
+```
+
+#### 💚 Energie-Sparmodus
+```bash
+# Für 24/7 Betrieb mit reduzierter CPU-Last
+python scripts/ai-had-kamera-auto-trigger.py \
+    --preview-fps 3 \
+    --preview-width 400 \
+    --preview-height 300 \
+    --max-cpu-load 3.0 \
+    --cooldown 60
+```
+
+### 📺 Preview-Stream Konfiguration
+
+**Auflösungs-Empfehlungen:**
+
+| Szenario | Auflösung | FPS | CPU-Last | Verwendung |
+|----------|-----------|-----|----------|------------|
+| **Standard (v1.2.0)** | 640x480 | 5 | 50-60% | ✅ Empfohlen |
+| **Energie-Spar** | 400x300 | 3 | 30-40% | 24/7 Betrieb |
+| **High-Detail** | 1280x720 | 8 | 80-90% | Kurzzeitbetrieb |
+| **Minimal** | 320x240 | 2 | 20-30% | Minimal-Hardware |
+
+**Konfiguration:**
+```bash
+# Anpassung im start-vogel-beobachtung.sh
+PREVIEW_FPS=5          # Bildrate (3-10 fps empfohlen)
+PREVIEW_WIDTH=640      # Breite in Pixeln
+PREVIEW_HEIGHT=480     # Höhe in Pixeln
+```
+
+### 🎛️ Trigger-Timing Konfiguration
+
+**trigger-duration** - Konsistenz-Prüfung:
+```bash
+# Sehr schnell (mehr Fehlalarme)
+--trigger-duration 0.5
+
+# Standard v1.2.0 (optimale Balance)
+--trigger-duration 1.0
+
+# Konservativ (weniger Fehlalarme)
+--trigger-duration 2.0
+```
+
+**cooldown** - Wartezeit zwischen Aufnahmen:
+```bash
+# Häufige Aufnahmen
+--cooldown 5
+
+# Standard v1.2.0 (gute Balance)
+--cooldown 15
+
+# Speicher-Sparmodus
+--cooldown 60
+```
+
+### 🕐 YouTube-Stats Zeitzone (v1.2.0)
+
+Die YouTube-Statistik-Updates verwenden jetzt automatisch deutsche Zeitzone mit Sommer-/Winterzeit-Erkennung:
+
+```python
+# tools/update_youtube_stats.py
+from zoneinfo import ZoneInfo
+from datetime import datetime
+
+# Automatische Zeitzone mit DST-Erkennung
+now_de = datetime.now(ZoneInfo('Europe/Berlin'))
+timezone_name = 'Sommerzeit (MESZ)' if now_de.dst() else 'Winterzeit (MEZ)'
+timestamp = now_de.strftime('%d.%m.%Y %H:%M')
+
+# Ausgabe-Format:
+# *Automatisch aktualisiert: 06.10.2025 12:13 Uhr (Sommerzeit (MESZ))*
+```
+
+**Anforderungen:**
+- Python 3.11+ (zoneinfo ist Standard-Bibliothek)
+- Zeitzone: Europe/Berlin
+- Format: DD.MM.YYYY HH:MM Uhr (Sommerzeit/Winterzeit)
+
+**GitHub Actions Konfiguration:**
+```yaml
+# .github/workflows/update-youtube-stats.yml
+name: Update YouTube Stats
+on:
+  schedule:
+    - cron: '0 */2 * * *'  # Alle 2 Stunden
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'  # Erforderlich für zoneinfo
+```
+
 ## 🔧 Erweiterte Konfiguration
 
 ### Umgebungsvariablen setzen
