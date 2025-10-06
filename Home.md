@@ -1,13 +1,4 @@
-# 🐦 Vogel-Kamera-L- **> **🎉 Version 1.2.0 verfügbar!** 
-> - 🎯 **Auto-Trigger** - Vogelerkennung in 1 Sekunde (vorher 2s)
-> - 📡 **RTSP Preview-Stream** - Verbessert auf 640x480 @ 5fps
-> - ⚡ **CPU-Optimiert** - Reduzierte Last von 82.6% auf 50-60%
-> - 🔄 **Stream-Restart Control** - Flexible Stream-Verwaltung
-> - 🕐 **Deutsche Zeitzone** - Sommer-/Winterzeit automatisch
-> 
-> 📖 **[Release Notes v1.2.0](https://github.com/roimme65/vogel-kamera-linux/releases/tag/v1.2.0)**erk-Diagnostics:** Umfassende Test-Tools für Verbindungsqualität
-- **⚙️ Optimierte Parameter:** trigger-duration 1.0s, threshold 0.50, preview 640x480@5fps, cooldown 15s
-- **🕐 Deutsche Zeitzone:** Automatische Sommer-/Winterzeit-Erkennung in YouTube-Statsux Wiki
+# 🐦 Vogel-Kamera-Linux Wiki
 
 Willkommen im umfassenden Wiki für das vogel-kamera-linux Projekt!
 
