@@ -13,7 +13,7 @@ Hier können Sie:
 ## 📋 Feature-Request Template
 
 ### 🆕 Neuen Feature-Request erstellen
-Nutzen Sie [GitHub Issues](https://github.com/roimme65/vogel-kamera-linux/issues/new) mit diesem Template:
+Nutzen Sie [GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues/new) mit diesem Template:
 
 ```markdown
 ## 💡 Feature-Beschreibung
@@ -533,7 +533,7 @@ CMD ["python", "main.py"]
 ### 🗳️ Für Features abstimmen
 
 **Option 1: GitHub Issues**
-- Öffnen Sie das entsprechende [GitHub Issue](https://github.com/roimme65/vogel-kamera-linux/issues)
+- Öffnen Sie das entsprechende [GitHub Issue](https://github.com/kamera-linux/vogel-kamera-linux/issues)
 - Geben Sie einen 👍 (Thumbs Up) für das Feature
 - Kommentieren Sie mit Ihren Anwendungsfällen
 
@@ -553,7 +553,7 @@ CMD ["python", "main.py"]
 ### 💻 Code-Beiträge
 ```bash
 # Entwicklungsumgebung einrichten
-git clone https://github.com/roimme65/vogel-kamera-linux.git
+git clone https://github.com/kamera-linux/vogel-kamera-linux.git
 cd vogel-kamera-linux
 
 # Feature-Branch erstellen
@@ -621,7 +621,7 @@ Denken Sie über innovative Einsatzmöglichkeiten nach:
 ---
 
 **💬 Diskussion & Feedback:**
-- [GitHub Discussions](https://github.com/roimme65/vogel-kamera-linux/discussions) - Allgemeine Diskussionen
-- [GitHub Issues](https://github.com/roimme65/vogel-kamera-linux/issues) - Konkrete Feature-Requests
+- [GitHub Discussions](https://github.com/kamera-linux/vogel-kamera-linux/discussions) - Allgemeine Diskussionen
+- [GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues) - Konkrete Feature-Requests
 - [[FAQ]] - Häufige Fragen zu Features
 - [[Contributing]] - Beitrag-Richtlinien

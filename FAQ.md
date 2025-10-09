@@ -434,6 +434,6 @@ Das Projekt ist primär deutschsprachig:
 ---
 
 **💡 Ihre Frage nicht dabei?**
-- [GitHub Issues](https://github.com/roimme65/vogel-kamera-linux/issues) - Neue Frage stellen
-- [GitHub Discussions](https://github.com/roimme65/vogel-kamera-linux/discussions) - Community fragen
+- [GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues) - Neue Frage stellen
+- [GitHub Discussions](https://github.com/kamera-linux/vogel-kamera-linux/discussions) - Community fragen
 - [[Troubleshooting]] - Problemlösungen durchgehen

@@ -22,7 +22,7 @@ Komplette Anleitung zur Installation von Vogel-Kamera-Linux auf Ihrem System.
 
 ### 1. Repository klonen
 ```bash
-git clone https://github.com/roimme65/vogel-kamera-linux.git
+git clone https://github.com/kamera-linux/vogel-kamera-linux.git
 cd vogel-kamera-linux
 ```
 

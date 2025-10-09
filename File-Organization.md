@@ -229,7 +229,7 @@ Jede Aufnahme erhält automatisch einen QR-Code mit:
 ⏱️ Dauer: 5 Minuten
 
 🌐 YouTube: https://www.youtube.com/@vogel-kamera-linux
-📱 GitHub: https://github.com/roimme65/vogel-kamera-linux
+📱 GitHub: https://github.com/kamera-linux/vogel-kamera-linux
 ```
 
 ### 🖼️ QR-Code Datei
@@ -267,7 +267,7 @@ System-Info:
 - Raspberry Pi: 5 Model B
 
 YouTube-Kanal: https://www.youtube.com/@vogel-kamera-linux
-GitHub-Repository: https://github.com/roimme65/vogel-kamera-linux
+GitHub-Repository: https://github.com/kamera-linux/vogel-kamera-linux
 ```
 
 ## 🧹 Wartung & Cleanup

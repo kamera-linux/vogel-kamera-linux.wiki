@@ -456,7 +456,7 @@ echo "✅ Problem-Scan abgeschlossen"
 ## 📋 Meldung neuer Issues
 
 ### 🐛 Issue-Report Template
-Neue Probleme können Sie über [GitHub Issues](https://github.com/roimme65/vogel-kamera-linux/issues) melden:
+Neue Probleme können Sie über [GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues) melden:
 
 ```markdown
 ## 🐛 Problem-Beschreibung
@@ -503,4 +503,4 @@ Neue Probleme können Sie über [GitHub Issues](https://github.com/roimme65/voge
 **💡 Hilfe benötigt?**
 - [[Troubleshooting]] - Allgemeine Problemlösung
 - [[FAQ]] - Häufige Fragen
-- [GitHub Issues](https://github.com/roimme65/vogel-kamera-linux/issues) - Neue Probleme melden
+- [GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues) - Neue Probleme melden

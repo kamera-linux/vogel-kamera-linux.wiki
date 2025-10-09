@@ -36,7 +36,7 @@ git clone https://github.com/IHR_USERNAME/vogel-kamera-linux.git
 cd vogel-kamera-linux
 
 # 3. Original-Repository als upstream hinzufügen
-git remote add upstream https://github.com/roimme65/vogel-kamera-linux.git
+git remote add upstream https://github.com/kamera-linux/vogel-kamera-linux.git
 ```
 
 ### 2️⃣ Development Environment

@@ -15,11 +15,11 @@ GitHub Discussions bietet einen strukturierten Raum für:
 
 | Kategorie | Link | Beschreibung |
 |-----------|------|--------------|
-| 🙋 **Q&A** | [Fragen stellen](https://github.com/roimme65/vogel-kamera-linux/discussions/categories/q-a) | Installation, Konfiguration, Problemlösung |
-| 💡 **Ideas** | [Ideen teilen](https://github.com/roimme65/vogel-kamera-linux/discussions/categories/ideas) | Feature-Requests und Verbesserungsvorschläge |
-| 📸 **Show and Tell** | [Aufnahmen zeigen](https://github.com/roimme65/vogel-kamera-linux/discussions/categories/show-and-tell) | Ihre besten Vogel-Videos teilen |
-| 🔧 **Hardware** | [Hardware-Tipps](https://github.com/roimme65/vogel-kamera-linux/discussions/categories/hardware) | Raspberry Pi Setup und Optimierung |
-| 📱 **YouTube** | [Video-Feedback](https://github.com/roimme65/vogel-kamera-linux/discussions/categories/youtube) | Kommentare zu Kanal und Videos |
+| 🙋 **Q&A** | [Fragen stellen](https://github.com/kamera-linux/vogel-kamera-linux/discussions/categories/q-a) | Installation, Konfiguration, Problemlösung |
+| 💡 **Ideas** | [Ideen teilen](https://github.com/kamera-linux/vogel-kamera-linux/discussions/categories/ideas) | Feature-Requests und Verbesserungsvorschläge |
+| 📸 **Show and Tell** | [Aufnahmen zeigen](https://github.com/kamera-linux/vogel-kamera-linux/discussions/categories/show-and-tell) | Ihre besten Vogel-Videos teilen |
+| 🔧 **Hardware** | [Hardware-Tipps](https://github.com/kamera-linux/vogel-kamera-linux/discussions/categories/hardware) | Raspberry Pi Setup und Optimierung |
+| 📱 **YouTube** | [Video-Feedback](https://github.com/kamera-linux/vogel-kamera-linux/discussions/categories/youtube) | Kommentare zu Kanal und Videos |
 
 ## 📋 Discussions vs Issues
 
@@ -59,7 +59,7 @@ GitHub Discussions bietet einen strukturierten Raum für:
 
 ### 2. **Diskussion starten**
 ```markdown
-1. Gehen Sie zu: https://github.com/roimme65/vogel-kamera-linux/discussions
+1. Gehen Sie zu: https://github.com/kamera-linux/vogel-kamera-linux/discussions
 2. Klicken Sie auf "New discussion"
 3. Wählen Sie die passende Kategorie
 4. Titel und Beschreibung ausfüllen

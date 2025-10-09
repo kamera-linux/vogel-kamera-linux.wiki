@@ -34,7 +34,7 @@
 
 ## 🔧 3D-Konstruktion
 - **[[3D Konstruktion]]** - Hardware-Konstruktionen
-- **[CAD-Downloads](https://github.com/roimme65/vogel-kamera-linux/tree/main/3d-konstruktion)** - Repository-Dateien
+- **[CAD-Downloads](https://github.com/kamera-linux/vogel-kamera-linux/tree/main/3d-konstruktion)** - Repository-Dateien
 
 ## 🎤 Events & Community
 - **[[Event Management]]** - Veranstaltungen
@@ -47,7 +47,7 @@
 ---
 
 ## 🔗 Externe Links
-- **[🏠 Repository](https://github.com/roimme65/vogel-kamera-linux)**
+- **[🏠 Repository](https://github.com/kamera-linux/vogel-kamera-linux)**
 - **[📺 YouTube](https://www.youtube.com/@vogel-kamera-linux)**
-- **[💬 Discussions](https://github.com/roimme65/vogel-kamera-linux/discussions)**
-- **[🐛 Issues](https://github.com/roimme65/vogel-kamera-linux/issues)**
+- **[💬 Discussions](https://github.com/kamera-linux/vogel-kamera-linux/discussions)**
+- **[🐛 Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues)**

@@ -26,7 +26,7 @@ Willkommen im umfassenden Wiki für das vogel-kamera-linux Projekt!
 > - ⚡ **CPU-Optimiert** - Reduzierte Last von 82.6% auf 50-60%
 > - ⚙️ **Stream-Restart Control** - Flexible Stream-Verwaltung
 > 
-> 📖 **[Release Notes v1.2.0](https://github.com/roimme65/vogel-kamera-linux/releases/tag/v1.2.0)**
+> 📖 **[Release Notes v1.2.0](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v1.2.0)**
 
 ## 🚀 Schnellstart
 
@@ -96,8 +96,8 @@ Willkommen im umfassenden Wiki für das vogel-kamera-linux Projekt!
 
 ## 📞 Support
 
-- **Issues:** [GitHub Issues](https://github.com/roimme65/vogel-kamera-linux/issues)
-- **Discussions:** [GitHub Discussions](https://github.com/roimme65/vogel-kamera-linux/discussions)
+- **Issues:** [GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues)
+- **Discussions:** [GitHub Discussions](https://github.com/kamera-linux/vogel-kamera-linux/discussions)
 - **YouTube:** [@vogel-kamera-linux](https://www.youtube.com/@vogel-kamera-linux)
 
 ---

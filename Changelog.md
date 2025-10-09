@@ -418,7 +418,7 @@ rm config_old.py  # Falls vorhanden
 ### 🏁 Erste Schritte
 ```bash
 # Repository klonen
-git clone https://github.com/roimme65/vogel-kamera-linux.git
+git clone https://github.com/kamera-linux/vogel-kamera-linux.git
 cd vogel-kamera-linux
 
 # Virtual Environment erstellen
@@ -601,6 +601,6 @@ Wir folgen dem [Semantic Versioning](https://semver.org/) Standard:
 ---
 
 **📅 Letzte Aktualisierung:** 06. Oktober 2025  
-**🔗 Vollständige Versionshistorie:** [GitHub Releases](https://github.com/roimme65/vogel-kamera-linux/releases)  
-**🐛 Issues melden:** [GitHub Issues](https://github.com/roimme65/vogel-kamera-linux/issues)  
-**💬 Diskussionen:** [GitHub Discussions](https://github.com/roimme65/vogel-kamera-linux/discussions)
+**🔗 Vollständige Versionshistorie:** [GitHub Releases](https://github.com/kamera-linux/vogel-kamera-linux/releases)  
+**🐛 Issues melden:** [GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues)  
+**💬 Diskussionen:** [GitHub Discussions](https://github.com/kamera-linux/vogel-kamera-linux/discussions)

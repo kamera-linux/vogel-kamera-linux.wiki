@@ -350,8 +350,8 @@ df -h
 - **[[Installation Guide]]** - Neuinstallation
 - **[[Configuration]]** - Konfiguration überprüfen
 - **[[FAQ]]** - Frequently Asked Questions
-- **[[GitHub Issues]](https://github.com/roimme65/vogel-kamera-linux/issues)** - Community-Support
+- **[[GitHub Issues]](https://github.com/kamera-linux/vogel-kamera-linux/issues)** - Community-Support
 
 ---
 
-💡 **Tipp:** Bei hartnäckigen Problemen erstellen Sie ein [GitHub Issue](https://github.com/roimme65/vogel-kamera-linux/issues) mit den Debug-Informationen!
+💡 **Tipp:** Bei hartnäckigen Problemen erstellen Sie ein [GitHub Issue](https://github.com/kamera-linux/vogel-kamera-linux/issues) mit den Debug-Informationen!

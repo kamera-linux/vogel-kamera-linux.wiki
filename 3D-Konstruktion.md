@@ -82,7 +82,7 @@ Die 3D-Konstruktions-Dateien ermöglichen es der Community, professionelle Hardw
 
 ### 1. Repository klonen
 ```bash
-git clone https://github.com/roimme65/vogel-kamera-linux.git
+git clone https://github.com/kamera-linux/vogel-kamera-linux.git
 cd vogel-kamera-linux/3d-konstruktion/2025-09-28/stp-dateien/
 ```
 
@@ -146,8 +146,8 @@ Neue Konstruktions-Updates werden in separaten Ordnern mit Datums-Schema organis
 - **Issues** für Hardware-spezifische Probleme
 
 ### Support-Kanäle
-- 🐛 **[GitHub Issues](https://github.com/roimme65/vogel-kamera-linux/issues)** für Konstruktions-Probleme
-- 💬 **[GitHub Discussions](https://github.com/roimme65/vogel-kamera-linux/discussions)** für Hardware-Diskussionen
+- 🐛 **[GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues)** für Konstruktions-Probleme
+- 💬 **[GitHub Discussions](https://github.com/kamera-linux/vogel-kamera-linux/discussions)** für Hardware-Diskussionen
 - 📺 **[YouTube-Kanal](https://www.youtube.com/@vogel-kamera-linux)** für Video-Anleitungen
 
 ### Lizenz
@@ -155,4 +155,4 @@ Die 3D-Konstruktions-Dateien stehen unter der MIT-Lizenz und können frei verwen
 
 ---
 
-**📁 Direkter Download:** [3D-Konstruktions-Dateien auf GitHub](https://github.com/roimme65/vogel-kamera-linux/tree/main/3d-konstruktion)
+**📁 Direkter Download:** [3D-Konstruktions-Dateien auf GitHub](https://github.com/kamera-linux/vogel-kamera-linux/tree/main/3d-konstruktion)

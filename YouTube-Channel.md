@@ -99,8 +99,8 @@ Jede Aufnahme Ihres Systems generiert automatisch einen QR-Code mit:
 ⏱️ Dauer: 5 Minuten
 
 🌐 YouTube: https://www.youtube.com/@vogel-kamera-linux
-📱 GitHub: https://github.com/roimme65/vogel-kamera-linux
-📚 Wiki: https://github.com/roimme65/vogel-kamera-linux/wiki
+📱 GitHub: https://github.com/kamera-linux/vogel-kamera-linux
+📚 Wiki: https://github.com/kamera-linux/vogel-kamera-linux/wiki
 ```
 
 ### 📱 QR-Code Verwendung

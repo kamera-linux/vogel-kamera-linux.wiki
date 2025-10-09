@@ -956,4 +956,4 @@ fi
 **🔗 Weitere Hilfe:**
 - [[Known Issues]] - Bekannte Probleme und Lösungen
 - [[FAQ]] - Häufige Fragen
-- [GitHub Issues](https://github.com/roimme65/vogel-kamera-linux/issues) - Community-Support
+- [GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues) - Community-Support
