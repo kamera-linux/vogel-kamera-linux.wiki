@@ -4,29 +4,33 @@ Willkommen im umfassenden Wiki für das vogel-kamera-linux Projekt!
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v1.2.0 🚀
-- **Python:** 3.11+
-- **Unterstützte OS:** Linux, Raspberry Pi OS
+- **Aktuelle Version:** v1.3.0 🚀
+- **Python:** 3.13+ (Trixie) / 3.11+ (Bookworm)
+- **Unterstützte OS:** Raspberry Pi OS Trixie (Debian 13)
+- **Legacy:** v1.2.x für Bookworm (Debian 12) - [bookworm-legacy Branch](https://github.com/kamera-linux/vogel-kamera-linux/tree/bookworm-legacy)
 - **Lizenz:** MIT
-- **Letztes Update:** 06.10.2025
+- **Letztes Update:** 01.11.2025
 
-## 🆕 Neue Features in v1.2.0
+## 🆕 Neue Features in v1.3.0 (Trixie Support)
 
-- **🎯 Auto-Trigger System:** Automatische Vogelerkennung mit KI-gestützter Aufnahmesteuerung
-- **📡 Preview-Stream:** RTSP-Stream für Echtzeit-Überwachung (640x480@5fps)
-- **⚡ Performance-Optimierung:** CPU-optimierte Parameter (50-60% CPU-Last)
-- **⚙️ Stream-Management:** `--no-stream-restart` Parameter für On-Demand-Aufnahmen
-- **📺 YouTube Automation:** Automatische Statistik-Updates via GitHub Actions
-- **🌐 Netzwerk-Diagnostics:** Umfassende Test-Tools für Verbindungsqualität
-- **🖥️ CPU-Optimierung:** 4fps @ 400x300 für optimale CPU/Erkennung Balance
+> ⚠️ **BREAKING CHANGES:** v1.3.0 ist **NUR** für Raspberry Pi OS Trixie (Debian 13)!  
+> Für Bookworm verwenden Sie [v1.2.x (bookworm-legacy)](https://github.com/kamera-linux/vogel-kamera-linux/tree/bookworm-legacy)
 
-> **🎉 Version 1.2.0 verfügbar!** 
-> - 🎯 **Auto-Trigger** - Automatische Vogelerkennung und Aufnahmesteuerung
-> - 📡 **RTSP Preview-Stream** - Echtzeit-Überwachung über Netzwerk
-> - ⚡ **CPU-Optimiert** - Reduzierte Last von 82.6% auf 50-60%
-> - ⚙️ **Stream-Restart Control** - Flexible Stream-Verwaltung
+- **📡 MediaMTX RTSP-Server:** Ersetzt TCP-Streaming (FFmpeg 7.1.2 Breaking Change)
+- **🎯 On-Demand Stream-Modus:** Dual-Kamera-Betrieb ohne Konflikte
+- **⚡ Optimierte Trigger-Logik:** 1.0s Duration, 0.5s Toleranz
+- **🔧 Stream-Stabilität:** Erweiterte Timeouts, Retry-Logik
+- **� PEP 668 Compliance:** Python-Pakete via apt statt pip
+- **📚 Umfassende Trixie-Dokumentation:** Migration-Guide, Installation-Guide
+
+> **🎉 Version 1.3.0 verfügbar!** 
+> - 📡 **MediaMTX RTSP** - Native Camera-Support, On-Demand Streaming
+> - 🎯 **Dual-Kamera-Strategie** - Kamera 0 (Aufnahmen) + Kamera 1 (Preview)
+> - ⚡ **Trigger-Optimierung** - Schnellere Reaktion, robuster bei beweglichen Vögeln
+> - 🔒 **Trixie-Only** - Vollständige Unterstützung für Debian 13
 > 
-> 📖 **[Release Notes v1.2.0](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v1.2.0)**
+> 📖 **[Release Notes v1.3.0](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v1.3.0)**  
+> 📖 **[Migration Guide](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/docs/TRIXIE-MIGRATION.md)**
 
 ## 🚀 Schnellstart
 

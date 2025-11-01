@@ -2,24 +2,47 @@
 
 Alle Python-Pakete und Systemvoraussetzungen für das Vogel-Kamera-System.
 
+> ⚠️ **Wichtig: Version-spezifische Dependencies!**  
+> - **v1.3.0 (Trixie):** Python 3.13+, MediaMTX, apt-basierte Pakete  
+> - **v1.2.x (Bookworm):** Python 3.11+, TCP-Streaming, pip-basierte Pakete  
+
 ## 🐍 Python-Anforderungen
 
-### 📋 Mindestanforderungen
-- **Python:** 3.8 oder höher
-- **Betriebssystem:** Linux (Raspberry Pi OS empfohlen)
+### 📋 Mindestanforderungen (v1.3.0 Trixie)
+- **Python:** 3.13+ (Trixie Standard)
+- **Betriebssystem:** Raspberry Pi OS Trixie (Debian 13)
+- **MediaMTX:** v1.9.1+ (RTSP-Server)
+- **Speicher:** Minimum 4GB RAM
+- **Speicherplatz:** 16GB frei für Videos/Bilder
+
+### 📋 Mindestanforderungen (v1.2.x Bookworm Legacy)
+- **Python:** 3.11+ oder höher
+- **Betriebssystem:** Raspberry Pi OS Bookworm (Debian 12)
 - **Speicher:** Minimum 4GB RAM
 - **Speicherplatz:** 8GB frei für Videos/Bilder
 
 ## 📚 Python-Pakete
 
-### 🔧 Haupt-Dependencies
+### 🔧 Haupt-Dependencies (Client-PC)
 ```txt
-# requirements.txt
+# config/requirements.txt (für Client-PC mit pip)
 paramiko>=3.0.0          # SSH-Verbindungen
 scp>=0.14.0             # Sichere Dateiübertragung
 tqdm>=4.65.0            # Progress-Anzeigen
 python-dotenv>=1.0.0    # .env-Dateien Support
 qrcode[pil]>=7.4.0      # QR-Code Generierung
+```
+
+### 🍓 Raspberry Pi Dependencies (v1.3.0 Trixie)
+> ⚠️ **Wichtig:** Auf Trixie müssen Python-Pakete via **apt** installiert werden (PEP 668)!
+
+```bash
+# Raspberry Pi - via apt-get (NICHT pip!)
+sudo apt-get install -y \
+    python3-scp \           # SCP-Transfers
+    python3-paramiko \      # SSH-Verbindungen
+    python3-opencv \        # Computer Vision
+    python3-numpy           # Numerische Operationen
 ```
 
 ### 🤖 KI/Computer Vision (Optional)
@@ -42,17 +65,35 @@ GPUtil>=1.4.0          # GPU-Monitoring (falls verfügbar)
 
 ## ⚙️ System-Dependencies
 
-### 🎥 Multimedia-Bibliotheken
+### 🎥 Multimedia-Bibliotheken (v1.3.0 Trixie)
 ```bash
-# Raspberry Pi spezifisch
+# Raspberry Pi Trixie
 sudo apt update
 sudo apt install -y \
-    libcamera-apps \      # Neue Kamera-Tools
+    rpicam-apps \         # rpicam-vid, rpicam-hello (v1.9.1+)
+    libcamera-apps \      # Legacy Camera-Tools
     libcamera-dev \       # Entwicklungs-Header
     python3-libcamera \   # Python-Bindings
-    ffmpeg \              # Video-Kodierung
+    ffmpeg \              # FFmpeg 7.1.2+ (Video-Kodierung)
     alsa-utils \          # Audio-Tools
     pulseaudio            # Audio-System
+```
+
+### 📡 MediaMTX RTSP-Server (v1.3.0 Trixie - ERFORDERLICH)
+```bash
+# MediaMTX Installation für Trixie
+wget https://github.com/bluenviron/mediamtx/releases/download/v1.9.1/mediamtx_v1.9.1_linux_arm64v8.tar.gz
+tar -xzf mediamtx_v1.9.1_linux_arm64v8.tar.gz
+sudo mv mediamtx /usr/local/bin/
+sudo chmod +x /usr/local/bin/mediamtx
+
+# Konfiguration
+sudo mkdir -p /etc/mediamtx
+# Siehe docs/INSTALLATION-TRIXIE.md für mediamtx.yml
+
+# Systemd Service
+sudo systemctl enable mediamtx
+sudo systemctl start mediamtx
 ```
 
 ### 🔧 Build-Tools

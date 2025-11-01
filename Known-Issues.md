@@ -10,7 +10,98 @@ Diese Seite dokumentiert:
 - 📊 **Status der Behebung**
 - 🔄 **Geplante Fixes**
 
-## 🔴 Kritische Issues
+> 📌 **Version-spezifische Issues:**  
+> - **v1.3.0 (Trixie):** Siehe [Trixie-spezifische Issues](#trixie-v130)  
+> - **v1.2.x (Bookworm):** Siehe [Legacy Issues](#legacy-v12x)
+
+## 🔴 Kritische Issues (v1.3.0 Trixie)
+
+### ❌ Issue #T001: Hailo AI HAT nicht funktional auf Trixie
+**Status:** 🔴 Offen | **Priorität:** Mittel | **Betrifft:** v1.3.0 (Trixie)
+
+**Problem:**
+```
+Hailo AI HAT funktioniert nicht auf Raspberry Pi OS Trixie.
+DKMS-Treiber für Trixie noch nicht verfügbar.
+```
+
+**Betroffene Komponenten:**
+- Hailo-8L AI HAT
+- Hardware-beschleunigte AI-Inferenz
+- Nur Trixie betroffen (Bookworm funktioniert)
+
+**Workaround:**
+```bash
+# CPU-basiertes YOLO verwenden (funktioniert einwandfrei)
+python ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py \
+    --duration 5 \
+    --ai-modul on \
+    --ai-model yolov8
+```
+
+**Impact:** Mittel - CPU-Inferenz funktioniert als Alternative
+
+**Status:** Warte auf Hailo-Treiber-Update für Trixie
+
+---
+
+### ⚠️ Issue #T002: libcamera Single-Session Limitierung
+**Status:** 🟢 Gelöst via On-Demand | **Priorität:** Hoch | **Betrifft:** v1.3.0 (Trixie)
+
+**Problem:**
+```
+Raspberry Pi 5 kann nur eine libcamera-Session gleichzeitig ausführen.
+Paralleler Betrieb: Preview + Aufnahme = Exit Code 139
+```
+
+**Betroffene Komponenten:**
+- Dual-Kamera-Setup
+- Preview-Stream während Aufnahmen
+- Auto-Trigger System
+
+**Lösung (v1.3.0):**
+```yaml
+# MediaMTX On-Demand Modus in /etc/mediamtx/mediamtx.yml:
+paths:
+  cam:
+    sourceOnDemand: yes  # Stream stoppt ohne Client
+```
+
+**Resultat:**
+- ✅ Kamera wird automatisch freigegeben
+- ✅ Aufnahmen starten ohne Konflikte
+- ✅ Stream startet on-demand bei Bedarf
+
+**Status:** ✅ Gelöst in v1.3.0 via MediaMTX On-Demand
+
+---
+
+### ⚠️ Issue #T003: H.264 stderr Warnungen
+**Status:** 🟡 Kosmetisch | **Priorität:** Niedrig | **Betrifft:** v1.3.0 (Trixie)
+
+**Problem:**
+```bash
+[h264 @ 0xaaaacdc42ba0] error while decoding MB 38 20, bytestream 12372
+[h264 @ 0xaaaacdc42ba0] concealing 7891 DC, 7891 AC, 7891 MV errors
+```
+
+**Betroffene Komponenten:**
+- RTSP-Stream Decoding
+- FFmpeg H.264 Decoder
+
+**Workaround:**
+```bash
+# Warnungen filtern in Scripts:
+python script.py 2>&1 | grep -v '\[h264'
+```
+
+**Impact:** Niedrig - Funktioniert einwandfrei trotz Warnungen
+
+**Status:** Kosmetisches Problem, kein funktionaler Einfluss
+
+---
+
+## 🔴 Kritische Issues (Legacy v1.2.x Bookworm)
 
 ### ❌ Issue #001: SSH-Verbindung bricht bei langen Aufnahmen ab
 **Status:** 🔴 Offen | **Priorität:** Hoch | **Betrifft:** Alle Versionen

@@ -2,21 +2,36 @@
 
 Komplette Anleitung zur Installation von Vogel-Kamera-Linux auf Ihrem System.
 
+> ⚠️ **Wichtig: OS-Version beachten!**  
+> - **v1.3.0 (aktuell):** Nur für **Raspberry Pi OS Trixie (Debian 13)**  
+> - **v1.2.x (Legacy):** Für **Raspberry Pi OS Bookworm (Debian 12)** - [bookworm-legacy Branch](https://github.com/kamera-linux/vogel-kamera-linux/tree/bookworm-legacy)  
+> - **Migration von Bookworm:** Siehe [TRIXIE-MIGRATION.md](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/docs/TRIXIE-MIGRATION.md)
+
 ## 📋 Voraussetzungen
 
 ### Hardware
 - **Raspberry Pi 5** (empfohlen) oder Pi 4
-- **Kamera-Modul** (Pi Camera oder USB-Kamera)
+- **2× Kamera-Module** (empfohlen für Dual-Kamera-Betrieb)
+  - Kamera 0 (i2c@88000): Aufnahmen
+  - Kamera 1 (i2c@80000): Preview/Trigger
 - **USB-Mikrofon** für Audioaufnahmen
 - **MicroSD-Karte** (min. 32GB, Klasse 10)
-- **Stabile Netzwerkverbindung** (Ethernet oder WLAN)
+- **Stabile Netzwerkverbindung** (Gigabit LAN empfohlen)
 - **🆕 3D-gedruckte Gehäuse** (optional) - Siehe [[3D Konstruktion]] für CAD-Dateien
 
-### Software
-- **Raspberry Pi OS** (aktuelle Version)
-- **Python 3.11+** (erforderlich für zoneinfo-Modul)
+### Software (Raspberry Pi)
+- **Raspberry Pi OS Trixie (Debian 13)** - ERFORDERLICH für v1.3.0
+- **MediaMTX v1.9.1+** - RTSP-Server für Auto-Trigger
+- **Python 3.13+** (Trixie Standard)
+- **rpicam-apps v1.9.1+**
+- **FFmpeg 7.1.2+**
 - **SSH aktiviert** auf dem Raspberry Pi
 - **Git** für das Klonen des Repositories
+
+### Software (Client-PC)
+- **Python 3.8+**
+- **SSH-Client**
+- **Git**
 
 ## 🚀 Schritt-für-Schritt Installation
 
@@ -29,10 +44,37 @@ cd vogel-kamera-linux
 ### 2. Version prüfen
 ```bash
 python python-skripte/ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py --version
-# Ausgabe: Vogel-Kamera-Linux v1.2.0 (06.10.2025)
+# Ausgabe: Vogel-Kamera-Linux v1.3.0 (Trixie)
 ```
 
-### 3. Virtuelle Umgebung erstellen (empfohlen)
+### 3. Raspberry Pi Setup (Trixie)
+
+**MediaMTX RTSP-Server installieren:**
+```bash
+# Auf Raspberry Pi
+wget https://github.com/bluenviron/mediamtx/releases/download/v1.9.1/mediamtx_v1.9.1_linux_arm64v8.tar.gz
+tar -xzf mediamtx_v1.9.1_linux_arm64v8.tar.gz
+sudo mv mediamtx /usr/local/bin/
+sudo chmod +x /usr/local/bin/mediamtx
+
+# Konfiguration erstellen (siehe docs/INSTALLATION-TRIXIE.md)
+sudo mkdir -p /etc/mediamtx
+sudo nano /etc/mediamtx/mediamtx.yml
+
+# Systemd Service aktivieren
+sudo systemctl enable mediamtx
+sudo systemctl start mediamtx
+```
+
+**Python-Pakete installieren (apt, nicht pip!):**
+```bash
+# Trixie verwendet PEP 668 - externally-managed environment
+sudo apt-get install -y python3-scp python3-paramiko python3-opencv python3-numpy
+```
+
+### 4. Client-PC Setup
+
+**Virtuelle Umgebung erstellen (empfohlen):**
 ```bash
 # Virtuelle Umgebung erstellen
 python3 -m venv venv
@@ -42,12 +84,12 @@ source venv/bin/activate  # Linux/macOS
 # oder: venv\Scripts\activate  # Windows
 ```
 
-### 3. Python-Abhängigkeiten installieren
+**Python-Abhängigkeiten installieren:**
 ```bash
 # Alle Pakete auf einmal installieren (empfohlen)
-pip install -r requirements.txt
+pip install -r config/requirements.txt
 
-# Oder manuell einzeln (v1.2.0 Dependencies):
+# Oder manuell einzeln (v1.3.0 Dependencies):
 pip install paramiko scp tqdm python-dotenv qrcode[pil]
 pip install opencv-python ultralytics  # Für Auto-Trigger System
 pip install google-api-python-client  # Für YouTube-Stats (optional)

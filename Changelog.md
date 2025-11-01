@@ -12,7 +12,74 @@ Diese Seite dokumentiert:
 
 ---
 
-## 🔄 Version 1.2.0 *(Latest)* - 2025-10-06
+## 🔄 Version 1.3.0 *(Latest)* - 2025-11-01
+
+> ⚠️ **BREAKING CHANGES - Trixie Only!**  
+> Diese Version ist **NUR** für Raspberry Pi OS Trixie (Debian 13).  
+> Für Bookworm verwenden Sie [v1.2.x (bookworm-legacy)](https://github.com/kamera-linux/vogel-kamera-linux/tree/bookworm-legacy).
+
+### 📡 MediaMTX RTSP-Server Integration
+- **🔴 Breaking:** FFmpeg 7.1.2 entfernte TCP-Streaming (`tcp://...?listen=1`)
+- **✨ Neue Lösung:** MediaMTX v1.9.1+ RTSP-Server mit nativem rpiCamera Support
+- **🎯 On-Demand Modus:** Stream startet/stoppt automatisch (löst libcamera Single-Session-Problem)
+- **⚙️ Dual-Kamera-Strategie:** 
+  - Kamera 1 (i2c@80000): MediaMTX Preview/Trigger
+  - Kamera 0 (i2c@88000): High-Quality Aufnahmen
+- **🔧 Systemd-Integration:** MediaMTX als System-Service
+
+### ⚡ Optimierte Trigger-Logik
+- **trigger-duration:** 2.0s → **1.0s** (5 Frames @ 5fps, schnellere Reaktion)
+- **Toleranz-Fenster:** 0.5s (2-3 Frames dürfen fehlen ohne Timer-Reset)
+- **Robustheit:** Funktioniert jetzt mit beweglichen Vögeln
+
+### 🔧 Stream-Processor Verbesserungen
+- **+** `import sys` hinzugefügt (kritischer Bug-Fix)
+- **~** GStreamer-Backend deaktiviert (blockierte RTSP-Verbindungen)
+- **~** FFMPEG-Timeouts erhöht: 30s open, 60s read (vorher 10s)
+- **+** Retry-Logik: Bis zu 10 Versuche für ersten Frame
+- **+** Output-Buffering gelöst: `print() + sys.stdout.flush()`
+- **+** `last_detection_time` Tracking für Toleranz-Fenster
+
+### 📦 PEP 668 Compliance
+- **🔴 Breaking:** Python PEP 668 - Externally-Managed Environment
+- **✨ Lösung:** Python-Pakete auf Raspberry Pi via `apt-get` statt `pip`
+- **📦 Pakete:** `python3-scp`, `python3-paramiko`, `python3-opencv`, `python3-numpy`
+
+### 📚 Neue Dokumentation
+- **docs/TRIXIE-MIGRATION.md** - Vollständiger Migration-Guide (304 Zeilen)
+- **docs/INSTALLATION-TRIXIE.md** - Schritt-für-Schritt Installation (576 Zeilen)
+- **docs/SECURITY.md** - MediaMTX Security-Hinweise, Firewall-Regeln
+- **README.md** - Trixie-Warning, MediaMTX Requirements, Branch-Strategie
+- **docs/CHANGELOG.md** - v1.3.0 Sektion mit Breaking Changes
+
+### 🧪 Getestete Funktionen
+- ✅ MediaMTX On-Demand Modus funktional
+- ✅ Auto-Trigger mit RTSP-Stream stabil
+- ✅ Dual-Kamera-Betrieb ohne Konflikte
+- ✅ Manuelle Aufnahmen (5 Zeitlupen-Videos erfolgreich)
+- ✅ Trigger-Logik optimiert (1.0s + Toleranz)
+- ⚠️ Hailo AI HAT nicht funktional (Trixie DKMS fehlt)
+
+### ⚠️ Breaking Changes
+- **Raspberry Pi OS Trixie (Debian 13)** erforderlich
+- **MediaMTX v1.9.1+** erforderlich
+- **Python 3.13+** (Trixie Standard)
+- **Python-Pakete via apt:** `python3-scp`, `python3-paramiko`
+- **TCP-Streaming entfernt:** Alle Scripts auf RTSP migriert
+- **libcamera:** Nur 1 Session gleichzeitig (gelöst via On-Demand)
+
+### 🔧 Migration von v1.2.x (Bookworm)
+1. **Raspberry Pi neu aufsetzen** mit Trixie (kompletter OS-Wechsel)
+2. **MediaMTX installieren** (siehe docs/INSTALLATION-TRIXIE.md)
+3. **Python-Pakete via apt** statt pip
+4. **Code automatisch kompatibel** (keine Anpassungen nötig)
+5. **Tests durchführen** (MediaMTX Status, Auto-Trigger)
+
+📖 **Vollständige Release Notes:** [RELEASE_NOTES_v1.3.0.md](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/releases/RELEASE_NOTES_v1.3.0.md)
+
+---
+
+## 🔄 Version 1.2.0 *(Bookworm Legacy)* - 2025-10-06
 
 ### 🎯 Auto-Trigger System & Performance-Optimierung
 - **🎯 Auto-Trigger System:** Vollautomatische Vogelerkennung mit optimierter Reaktionszeit
