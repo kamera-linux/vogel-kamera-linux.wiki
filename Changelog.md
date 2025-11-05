@@ -12,7 +12,49 @@ Diese Seite dokumentiert:
 
 ---
 
-## 🔄 Version 1.3.0 *(Latest)* - 2025-11-01
+## 🔄 Version 1.3.1 *(Latest)* - 2025-11-05
+
+> ⚠️ **Trixie Production Release**  
+> Stabilitätsverbesserungen, optimierte Parameter und Live-Progressbar für Raspberry Pi OS Trixie (Debian 13).
+
+### 🎬 Live-Progressbar während Aufnahmen
+- **✨ Custom Single-Line Progressbar:** Ersetzt tqdm für saubere SSH-Ausgabe
+- **📊 Echtzeit-Updates:** Fortschritt während 60s Aufnahmen sichtbar
+- **🎯 Visuelle Darstellung:** `[████████████░░░░░░] 67% (40/60s, noch 20s)`
+- **✅ Alle Modi:** Zeitlupe, 4K-Video, Audio-Aufnahmen
+
+### 🔧 TCP Stream Watchdog Hardening
+- **🛡️ Robuste Fehlerbehandlung:** `set +e` und `|| true` für Fehlertoleranz
+- **🔄 Auto-Restart:** 5 Sekunden Cooldown zwischen Restarts
+- **🧹 Process Cleanup:** Automatisches Beenden von Zombie-Prozessen
+- **⏱️ Stream-Timing:** 20s für Neustart, 5s für laufenden Stream
+
+### ⚡ Optimierte Trigger-Parameter
+- **📏 Trigger-Duration:** 1.5s (erhöht für bessere Frame-Statistik)
+- **📊 Konsistenz-Rate:** 60% (WLAN-optimiert von 65%)
+- **🎯 Threshold:** 0.4 (ausgewogen)
+- **🎥 FPS:** 8 (Preview-Stream)
+- **📈 Frame-Count-Debug:** Detaillierte Trigger-Logs `(1.9s, 100% Rate, 5/5 Frames)`
+
+### 🐛 Cleanup-Verbesserungen
+- **🔚 SIGTERM Cascade:** Graceful Shutdown mit 10s Timeout
+- **🔪 SIGKILL Fallback:** Bei Timeout automatisch
+- **🧹 Remote-Cleanup:** Stoppt Watchdog und rpicam-vid
+- **✨ Saubere Ausgabe:** Keine "Getötet"-Messages bei CTRL+C
+
+### 🐍 Python Unbuffered Mode
+- **⚡ Echtzeit-Output:** `-u` Flag für sofortige Debug-Meldungen
+- **📺 SSH Streaming:** Korrekte Progressbar-Darstellung
+- **🔍 Besseres Debugging:** Sofortige Sichtbarkeit aller Ausgaben
+
+### 📚 Dokumentation
+- ✅ Release Notes v1.3.1 mit vollständigen Details
+- ✅ CHANGELOG aktualisiert mit allen Änderungen
+- ✅ README auf v1.3.1 angepasst
+
+---
+
+## 🔄 Version 1.3.0 - 2025-11-01
 
 > ⚠️ **BREAKING CHANGES - Trixie Only!**  
 > Diese Version ist **NUR** für Raspberry Pi OS Trixie (Debian 13).  
