@@ -19,15 +19,15 @@ Willkommen im umfassenden Wiki für das vogel-kamera-linux Projekt!
 - **🎬 Live-Progressbar:** Custom single-line Progressbar während Aufnahmen
 - **🔧 TCP Watchdog Hardening:** Robuste Fehlerbehandlung, Auto-Restart mit 5s Delay
 - **⚡ Optimierte Parameter:** 1.5s Trigger-Duration, 60% Konsistenz, 8 FPS
-- **� Cleanup-Verbesserungen:** SIGTERM → SIGKILL Cascade, sauberes Beenden
+- **🐛 Cleanup-Verbesserungen:** SIGTERM → SIGKILL Cascade, sauberes Beenden
 - **📊 Frame-Count-Debugging:** Detaillierte Trigger-Informationen mit Frame-Statistik
-- **� Python Unbuffered Mode:** Echtzeit-Debug-Output mit `-u` Flag
+- **🐍 Python Unbuffered Mode:** Echtzeit-Debug-Output mit `-u` Flag
 
 > **🎉 Version 1.3.1 verfügbar!** 
-> - � **Live-Progressbar** - Echtzeit-Fortschritt bei allen Aufnahmen
+> - 📊 **Live-Progressbar** - Echtzeit-Fortschritt bei allen Aufnahmen
 > - 🔧 **Gehärteter Watchdog** - Automatischer Neustart, robuste Fehlertoleranz
 > - ⚡ **WLAN-Optimierung** - Parameter für stabilen 56/70 Link Quality Betrieb
-> - � **Sauberes Cleanup** - Keine "Getötet"-Messages, graceful Shutdown
+> - 🐛 **Sauberes Cleanup** - Keine "Getötet"-Messages, graceful Shutdown
 > 
 > 📖 **[Release Notes v1.3.1](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v1.3.1)**  
 > 📖 **[Migration Guide](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/docs/TRIXIE-MIGRATION.md)**
