@@ -13,6 +13,7 @@
 ## 🎥 Aufnahme & Features
 - **[[Recording Modes]]** - Video, Audio, Zeitlupe
 - **[[AI Configuration]]** - KI-Objekterkennung
+- **[[Video Analysis Tool]]** - 🆕 Video-Nachbearbeitung
 - **[[Advanced Features]]** - Erweiterte Funktionen
 
 ## 🔧 Wartung & Support

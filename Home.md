@@ -4,30 +4,30 @@ Willkommen im umfassenden Wiki für das vogel-kamera-linux Projekt!
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v1.3.1 🚀
+- **Aktuelle Version:** v1.3.2 🚀
 - **Python:** 3.13+ (Trixie) / 3.11+ (Bookworm)
 - **Unterstützte OS:** Raspberry Pi OS Trixie (Debian 13)
 - **Legacy:** v1.2.x für Bookworm (Debian 12) - [bookworm-legacy Branch](https://github.com/kamera-linux/vogel-kamera-linux/tree/bookworm-legacy)
 - **Lizenz:** MIT
-- **Letztes Update:** 05.11.2025
+- **Letztes Update:** 06.11.2025
 
-## 🆕 Neue Features in v1.3.1 (Production Release)
+## 🆕 Neue Features in v1.3.2 (Video Analysis Release)
 
 > ⚠️ **BREAKING CHANGES:** v1.3.x ist **NUR** für Raspberry Pi OS Trixie (Debian 13)!  
 > Für Bookworm verwenden Sie [v1.2.x (bookworm-legacy)](https://github.com/kamera-linux/vogel-kamera-linux/tree/bookworm-legacy)
 
-- **🎬 Live-Progressbar:** Custom single-line Progressbar während Aufnahmen
-- **🔧 TCP Watchdog Hardening:** Robuste Fehlerbehandlung, Auto-Restart mit 5s Delay
-- **⚡ Optimierte Parameter:** 1.5s Trigger-Duration, 60% Konsistenz, 8 FPS
-- **🐛 Cleanup-Verbesserungen:** SIGTERM → SIGKILL Cascade, sauberes Beenden
-- **📊 Frame-Count-Debugging:** Detaillierte Trigger-Informationen mit Frame-Statistik
-- **🐍 Python Unbuffered Mode:** Echtzeit-Debug-Output mit `-u` Flag
+- **🔍 Video-Analyse-Tool:** YOLOv8-basierte Nachbearbeitung für Vogelinhalt-Erkennung
+- **❓ Detaillierte Statistiken:** Bird Content %, Segment-Erkennung, Frame-Analyse
+- **🗑️ Auto-Delete:** Automatisches Entfernen von Videos ohne Vogelinhalt
+- **❓ JSON-Export:** Strukturierte Reports für Archivierung und Analyse
+- **⚡ Konfigurierbare Sample-Rate:** Performance-Optimierung durch Frame-Skip
+- **❓ Strukturiertes Logging:** Logs in `/var/log/vogel-kamera-linux/`
 
-> **🎉 Version 1.3.1 verfügbar!** 
-> - 📊 **Live-Progressbar** - Echtzeit-Fortschritt bei allen Aufnahmen
-> - 🔧 **Gehärteter Watchdog** - Automatischer Neustart, robuste Fehlertoleranz
-> - ⚡ **WLAN-Optimierung** - Parameter für stabilen 56/70 Link Quality Betrieb
-> - 🐛 **Sauberes Cleanup** - Keine "Getötet"-Messages, graceful Shutdown
+> **🎉 Version 1.3.2 verfügbar!** 
+> - ❓ **Video-Analyse-Tool** - Automatische Vogelinhalt-Erkennung in aufgezeichneten Videos
+> - ❓ **Segment-Detection** - Findet zusammenhängende Zeitabschnitte mit Vogel-Präsenz
+> - 🗑️ **Smart Cleanup** - Auto-Delete für Videos ohne Birds (0% Content)
+> - ❓ **JSON-Reports** - Detaillierte Statistiken für Post-Processing
 > 
 > 📖 **[Release Notes v1.3.1](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v1.3.1)**  
 > 📖 **[Migration Guide](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/docs/TRIXIE-MIGRATION.md)**

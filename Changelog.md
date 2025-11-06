@@ -12,7 +12,60 @@ Diese Seite dokumentiert:
 
 ---
 
-## 🔄 Version 1.3.1 *(Latest)* - 2025-11-05
+## ❓ Version 1.3.2 *(Latest)* - 2025-11-06
+
+> 🎬 **Video Analysis Release**  
+> Neues Tool zur automatischen Analyse aufgezeichneter Videos mit YOLOv8 für Vogelinhalt-Erkennung.
+
+### 🔍 Video-Analyse-Tool
+- **✨ YOLOv8-Integration:** Automatische Vogelerkennung in aufgezeichneten Videos
+- **📊 Segment-Detection:** Findet zusammenhängende Zeitabschnitte mit Vogel-Präsenz
+- **📈 Detaillierte Statistiken:** Bird Content %, Total Frames, analyzed Frames
+- **⚡ Sample-Rate:** Konfigurierbar (Standard: 5), analysiert jeden n-ten Frame
+- **🎯 Threshold:** Anpassbare Erkennungsschwelle (Standard: 0.3)
+
+### 📄 Report-Funktionen
+- **🖥️ Terminal-Output:** Formatierte Anzeige mit Emoji-Status
+- **📄 JSON-Export:** Strukturierte Reports mit `--output report.json`
+- **📝 Logging:** Automatisches Logging nach `/var/log/vogel-kamera-linux/YYYY/KW/`
+- **✅ Status-Indikatoren:** ✅ Significant bird activity / ⚠️ Limited / ❌ No bird content
+
+### 🗑️ Auto-Delete-Feature
+- **🧹 Smart Cleanup:** `--delete` Flag entfernt Videos ohne Vogelinhalt (0%)
+- **📁 Verzeichnis-Management:** Löscht leere Ordner automatisch
+- **🛡️ Sicherheit:** Nur bei exakt 0% Bird Content
+
+### 📦 Neue Dateien
+- **`tools/analyze_video_bird_content.py`:** Video-Analyse-Tool (496 Zeilen)
+- **`tools/requirements.txt`:** Python-Dependencies für Tools
+- **`tools/README.md`:** Vollständige Tool-Dokumentation
+
+### 📊 Verwendungsbeispiele
+```bash
+# Einzelnes Video analysieren
+python tools/analyze_video_bird_content.py video.mp4
+
+# Mit JSON-Export und Auto-Delete
+python tools/analyze_video_bird_content.py video.mp4 --output report.json --delete
+
+# Batch-Processing für Verzeichnis
+for video in /media/extern/aufnahmen/2025/KW45/*.mp4; do
+    python tools/analyze_video_bird_content.py "$video" --sample-rate 5 --delete --log
+done
+```
+
+### 🔧 Dependencies
+- **opencv-python** >= 4.8.0
+- **ultralytics** >= 8.0.0 (YOLOv8)
+- **numpy** >= 1.24.0
+
+### 📚 Dokumentation
+- **[tools/README.md](../tools/README.md)** - Video-Analyse-Tool Dokumentation
+- **[Release Notes v1.3.2](../releases/RELEASE_NOTES_v1.3.2.md)** - Vollständige Release-Informationen
+
+---
+
+## 🔄 Version 1.3.1 - 2025-11-05
 
 > ⚠️ **Trixie Production Release**  
 > Stabilitätsverbesserungen, optimierte Parameter und Live-Progressbar für Raspberry Pi OS Trixie (Debian 13).
