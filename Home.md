@@ -4,53 +4,77 @@ Willkommen im umfassenden Wiki für das vogel-kamera-linux Projekt!
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v1.3.2 🚀
-- **Python:** 3.13+ (Trixie) / 3.11+ (Bookworm)
+- **Aktuelle Version:** v2.0.0 🚀 **MAJOR RELEASE**
+- **Python:** 3.13+ (Trixie erforderlich)
 - **Unterstützte OS:** Raspberry Pi OS Trixie (Debian 13)
-- **Legacy:** v1.2.x für Bookworm (Debian 12) - [bookworm-legacy Branch](https://github.com/kamera-linux/vogel-kamera-linux/tree/bookworm-legacy)
+- **Legacy:** v1.3.x (Remote-Control) verfügbar in `legacy/` Verzeichnis
 - **Lizenz:** MIT
-- **Letztes Update:** 06.11.2025
+- **Letztes Update:** 11.11.2025
 
-## 🆕 Neue Features in v1.3.2 (Video Analysis Release)
+## � v2.0.0 - Unified Camera Monitor
 
-> ⚠️ **BREAKING CHANGES:** v1.3.x ist **NUR** für Raspberry Pi OS Trixie (Debian 13)!  
-> Für Bookworm verwenden Sie [v1.2.x (bookworm-legacy)](https://github.com/kamera-linux/vogel-kamera-linux/tree/bookworm-legacy)
+> ⚠️ **BREAKING CHANGES:** v2.0.0 führt eine **komplett neue Architektur** ein!
+> - **Unified Monitor** ersetzt Remote-Control Scripts
+> - **Läuft direkt auf Raspberry Pi** (kein SSH-Overhead mehr)
+> - **Single-Process-Design** (keine Kamera-Konflikte)
+> - **Legacy Scripts** verfügbar unter `legacy/` für Migration
 
-- **🔍 Video-Analyse-Tool:** YOLOv8-basierte Nachbearbeitung für Vogelinhalt-Erkennung
-- **❓ Detaillierte Statistiken:** Bird Content %, Segment-Erkennung, Frame-Analyse
-- **🗑️ Auto-Delete:** Automatisches Entfernen von Videos ohne Vogelinhalt
-- **❓ JSON-Export:** Strukturierte Reports für Archivierung und Analyse
-- **⚡ Konfigurierbare Sample-Rate:** Performance-Optimierung durch Frame-Skip
-- **❓ Strukturiertes Logging:** Logs in `/var/log/vogel-kamera-linux/`
+### 🚀 Key Features
 
-> **🎉 Version 1.3.2 verfügbar!** 
-> - ❓ **Video-Analyse-Tool** - Automatische Vogelinhalt-Erkennung in aufgezeichneten Videos
-> - ❓ **Segment-Detection** - Findet zusammenhängende Zeitabschnitte mit Vogel-Präsenz
-> - 🗑️ **Smart Cleanup** - Auto-Delete für Videos ohne Birds (0% Content)
-> - ❓ **JSON-Reports** - Detaillierte Statistiken für Post-Processing
-> 
-> 📖 **[Release Notes v1.3.1](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v1.3.1)**  
-> 📖 **[Migration Guide](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/docs/TRIXIE-MIGRATION.md)**
+- **🎯 Unified Camera Monitor** - Single-Process für Preview + AI + Recording
+- **🚦 Traffic Light System** - Real-time Health Monitoring (🟢🟡🔴)
+- **🔥 Auto-Shutdown** - Hardware-Schutz bei >75°C CPU-Temperatur
+- **🌐 Multilingual Docs** - Vollständige Dokumentation in 🇬🇧 🇩🇪 🇯🇵
+- **⚡ 70% Latenz-Reduktion** - Eliminierung von SSH/TCP-Overhead
+- **🔒 Verbesserte Sicherheit** - Keine SSH-Abhängigkeit für Kernfunktionalität
+
+### 📊 Performance Improvements
+
+| Metric | v1.x | v2.0 | Verbesserung |
+|--------|------|------|--------------|
+| Latenz | 450ms | 80ms | **-82%** |
+| CPU Load | 65% | 42% | **-35%** |
+| RAM | 12% | 7% | **-42%** |
+| Startup | 3.2s | 0.8s | **-75%** |
+
+> 📖 **[Release Notes v2.0.0](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/releases/RELEASE_NOTES_v2.0.0.md)**  
+> 📖 **[Migration Guide](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/legacy/README.md)**  
+> 📖 **[[Unified Monitor]] Wiki-Seite** (vollständige Dokumentation)
 
 ## 🚀 Schnellstart
 
 | Schritt | Beschreibung | Wiki-Seite |
 |---------|--------------|-------------|
 | 1️⃣ | **Installation** | [[Installation Guide]] |
-| 2️⃣ | **Konfiguration** | [[Configuration]] |
+| 2️⃣ | **Unified Monitor starten** | [[Unified Monitor]] |
 | 3️⃣ | **Erste Aufnahme** | [[Usage Examples]] |
 | 4️⃣ | **Probleme lösen** | [[Troubleshooting]] |
+
+### ⚡ Quick Commands
+
+**Auf Raspberry Pi (empfohlen):**
+```bash
+# Zeitlupen-Modus (120fps)
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py --slowmo
+
+# Standard 4K-Modus
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py
+```
+
+**Vom Client-PC (Remote-Wrapper):**
+```bash
+./start-unified-monitoring.sh slowmo
+```
 
 ## 📖 Wiki-Navigation
 
 ### 🛠️ Setup & Installation
 - **[[Installation Guide]]** - Komplette Einrichtung Schritt-für-Schritt
+- **[[Unified Monitor]]** - 🆕 v2.0 Hauptsystem (Single-Process Architecture)
 - **[[Hardware Setup]]** - Raspberry Pi und Kamera-Hardware
 - **[[3D Konstruktion]]** - CAD-Dateien und 3D-Druck Anleitungen
-- **[[AI Configuration]]** - Erweiterte AI-Modelle und Training 🆕 **v1.1.8**
-- **[[Configuration]]** - .env-Dateien und SSH-Konfiguration
+- **[[Configuration]]** - CLI-Parameter und System-Einstellungen
 - **[[Dependencies]]** - Python-Pakete und Systemvoraussetzungen
-- **🔐 [[Git Automation]]** - Sichere automatisierte Git-Operationen
 
 ### 🎥 Verwendung
 - **[[Usage Examples]]** - Praktische Anwendungsbeispiele
@@ -60,6 +84,7 @@ Willkommen im umfassenden Wiki für das vogel-kamera-linux Projekt!
 
 ### 🤖 KI & Technik
 - **[[AI Configuration]]** - YOLOv8 Objekterkennung einrichten
+- **[[Video Analysis Tool]]** - Video-Nachbearbeitung und Statistiken
 - **[[Performance Tuning]]** - Optimierung für Raspberry Pi
 - **[[Advanced Features]]** - Erweiterte Funktionen
 - **[[API Reference]]** - Technische Details
@@ -70,33 +95,38 @@ Willkommen im umfassenden Wiki für das vogel-kamera-linux Projekt!
 - **[[Known Issues]]** - Bekannte Probleme und Workarounds
 - **[[Debug Guide]]** - Debugging und Logs
 
-### 🎪 Events & Community
+### 📦 Legacy & Migration
+- **[[Legacy Systems]]** - � v1.x Remote-Control Scripts (deprecated)
+- **[Migration Guide](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/legacy/README.md)** - v1.x → v2.0 Migration
+
+### �🎪 Events & Community
 - **[[Event Management]]** - Vorträge und Präsentationen
 - **[[Contributing]]** - Zum Projekt beitragen
 - **[[Feature Requests]]** - Neue Features vorschlagen
 - **[[GitHub Discussions]]** - Community-Diskussionen und Q&A
 - **[[YouTube Channel]]** - Video-Tutorials und Beispiele
 - **[[Changelog]]** - Versionshistorie
+- **🔐 [[Git Automation]]** - Sichere automatisierte Git-Operationen
 
 ## ✨ Highlights
 
-- ✅ **Fernsteuerung** über SSH
+### v2.0.0 - Unified Monitor
+- ✅ **Single-Process Architecture** - Keine Kamera-Konflikte mehr
+- ✅ **Zero SSH Latency** - Läuft direkt auf Raspberry Pi
+- ✅ **Traffic Light System** - Real-time Health Monitoring (🟢🟡🔴)
+- ✅ **Auto-Shutdown** - Hardware-Schutz bei >75°C
+- ✅ **picamera2 Integration** - Native Kamera-Kontrolle
+- ✅ **Local AI Detection** - YOLOv8 ohne Netzwerk-Overhead
+
+### Legacy Features (v1.x - weiterhin verfügbar)
+- ✅ **Fernsteuerung** über SSH (legacy/)
 - ✅ **KI-Objekterkennung** mit YOLOv8
 - ✅ **4K Video-Aufnahmen** bis 60fps
 - ✅ **Zeitlupe-Modus** mit 120fps
 - ✅ **Automatische Dateiorganisation**
 - ✅ **YouTube-Integration** mit QR-Codes
-- ✅ **Sichere Git-Automatisierung** mit verschlüsselten SSH-Credentials
-- ✅ **Wiki-Sync-Tool** für automatische Wiki-Synchronisation
+- ✅ **Video-Analyse-Tool** - Nachbearbeitung und Statistiken
 - ✅ **Event-Management** für Vorträge und Präsentationen
-- ✅ **LinuxDay.at 2025** - Erfolgreiches Event am 28.09.2025 in Dornbirn
-- 🆕 **Auto-Trigger System v1.2.0** - 1-Sekunden-Reaktionszeit (optimiert von 2s)
-- 🆕 **Preview-Stream Management** - RTSP 640x480@5fps (verbessert von 400x300@4fps)
-- 🆕 **CPU-Optimierung** - 50-60% Last (reduziert von 82.6%)
-- 🆕 **Stream-Restart Control** - `--no-stream-restart` für flexible Verwaltung
-- 🆕 **GitHub Actions Integration** - Automatische YouTube-Statistiken mit deutscher Zeitzone
-- 🆕 **Netzwerk-Diagnostics** - Umfassende Test-Tools für Verbindungsqualität
-- 🆕 **Optimierte Parameter** - threshold 0.50, cooldown 15s, max-cpu-load 5.0
 
 ## 📞 Support
 

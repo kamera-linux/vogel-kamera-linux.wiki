@@ -1,253 +1,407 @@
-# 📋 Changelog
+# Changelog
 
-Vollständige Versionshistorie und Änderungsprotokoll für Vogel-Kamera-Linux.
+Alle wichtigen Änderungen an diesem Projekt werden in dieser Datei dokumentiert.
 
-## 🎯 Übersicht
+Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/),
+und dieses Projekt befolgt [Semantic Versioning](https://semver.org/lang/de/).
 
-Diese Seite dokumentiert:
-- 🚀 **Neue Features** in jeder Version
-- 🐛 **Bugfixes** und Verbesserungen
-- ⚙️ **Breaking Changes** und Migration
-- 🔒 **Sicherheits-Updates**
+## [2.0.0] - 2025-11-11 🚀 MAJOR RELEASE
 
----
+### ⚠️ BREAKING CHANGES
+- **Unified Camera Monitor System:**
+  - Alte Remote-Control-Skripte (`ai-had-*.py`) sind jetzt DEPRECATED
+  - Neue Hauptmethode: `unified-camera-monitor.py` läuft direkt auf Raspberry Pi
+  - SSH-Overhead eliminiert durch Single-Process-Architektur
+  - Legacy-Skripte nach `legacy/` verschoben mit vollständigem Migration Guide
+- **Neue Standard-Aufnahmedauer:**
+  - Recordings jetzt standardmäßig 60 Sekunden (war variabel)
+  - Konfigurierbar via `--recording-duration` Parameter
+- **Neues CLI-Interface:**
+  - CLI-Parameter ersetzen `.env`-Dateien für On-Pi Betrieb
+  - 13 konfigurierbare Parameter (camera, threshold, cooldown, recording-*, etc.)
 
-## ❓ Version 1.3.2 *(Latest)* - 2025-11-06
+### ✨ Hinzugefügt
+- **🎯 Unified Camera Monitor System (v2.0):**
+  - Single-Process Kamera-System ohne SSH-Latenz
+  - Läuft direkt auf Raspberry Pi für maximale Performance
+  - Kombiniert Preview, AI-Detection und Recording in einem Prozess
+  - Wrapper-Script `start-unified-monitoring.sh` für Client-PC Komfort
+  
+- **🚦 Traffic Light Health Monitoring:**
+  - Real-time System-Überwachung mit Ampel-Visualisierung
+  - **CPU-Temperatur:** 🟢 <55°C | 🟡 55-65°C | 🔴 >65°C | ⛔ STOP >75°C
+  - **CPU-Load:** 🟢 <1.0 | 🟡 1.0-2.0 | 🔴 >2.0
+  - **RAM-Nutzung:** 🟢 <75% | 🟡 75-90% | 🔴 >90%
+  - **Disk-Space:** 🟢 <90% | 🟡 90-95% | 🔴 >95%
+  - Live-Status alle 5 Minuten im Log
+  
+- **🔒 Auto-Shutdown System:**
+  - Emergency-Stop bei kritischer CPU-Temperatur >75°C
+  - Warnung bei kritischer CPU-Load oder Disk-Space
+  - Hardware-Schutz für Raspberry Pi 5
+  
+- **⏱️ Konfigurierbare Aufnahmedauer:**
+  - 60 Sekunden Standard, anpassbar via `--recording-duration`
+  - Optimiert für Vogelbeobachtung (vollständige Szenen)
+  - Kombiniert mit Cooldown für intelligente Trigger-Steuerung
+  
+- **📊 Live-Monitoring-Output:**
+  - Heartbeat alle 30 Sekunden: `[✓] Monitor aktiv - XXX Frames verarbeitet`
+  - Status-Report alle 5 Minuten mit allen Systemwerten
+  - Echtzeit-Feedback mit `print()` + `logger` parallel
+  
+- **🌐 Multilingual Documentation:**
+  - Vollständige README in 3 Sprachen: English, Deutsch, Japanisch
+  - Neue Struktur: `docs/i18n/` mit README.md, README.de.md, README.ja.md
+  - Language Selector in allen Dokumenten
+  - Internationaler Zugang für globale Community
+  
+- **🔧 Automated Setup Script:**
+  - `raspberry-pi-scripts/setup-unified-monitor.sh` für 1-Click-Installation
+  - Automatische apt-Paket-Installation (PEP 668 konform)
+  - YOLOv8 Installation via pip --break-system-packages
+  - Verzeichnis-Setup und Permission-Management
+  - OS-Erkennung und Trixie-Validierung
 
-> 🎬 **Video Analysis Release**  
-> Neues Tool zur automatischen Analyse aufgezeichneter Videos mit YOLOv8 für Vogelinhalt-Erkennung.
+### 🔧 Geändert
+- **Projekt-Reorganisation:**
+  - Legacy-Scripts in `legacy/` mit umfassendem Migration Guide
+  - `legacy/README.md` dokumentiert alle Änderungen und Migrationsschritte
+  - Alte `.env`-basierte Konfiguration weiterhin in legacy/ verfügbar
+  
+- **README-Struktur aktualisiert:**
+  - Language Selector prominent am Anfang
+  - "Unified Camera Monitor System" als Hauptfeature
+  - Legacy-Section mit Hinweis auf Deprecation
+  - Vollständige Parameter-Tabelle (13 CLI-Parameter)
+  - Traffic Light Thresholds dokumentiert
+  - Installation-Section mit Setup-Script-Anleitung
+  
+- **Version-Management:**
+  - scripts/version.py auf v2.0.0 mit neuen Feature-Flags
+  - `unified_camera_monitor`, `traffic_light_monitoring`, `auto_shutdown`, `multilingual_docs`
+  - Release-Name: "Unified Camera Monitor & Multilingual Documentation"
+  - Release-Type: "major" wegen Breaking Changes
 
-### 🔍 Video-Analyse-Tool
-- **✨ YOLOv8-Integration:** Automatische Vogelerkennung in aufgezeichneten Videos
-- **📊 Segment-Detection:** Findet zusammenhängende Zeitabschnitte mit Vogel-Präsenz
-- **📈 Detaillierte Statistiken:** Bird Content %, Total Frames, analyzed Frames
-- **⚡ Sample-Rate:** Konfigurierbar (Standard: 5), analysiert jeden n-ten Frame
-- **🎯 Threshold:** Anpassbare Erkennungsschwelle (Standard: 0.3)
+### 📦 Legacy-Archivierung
+Folgende Skripte wurden nach `legacy/` verschoben:
+- `ai-had-audio-remote-param-vogel-libcamera-single.py` → Audio-Only-Aufnahmen
+- `ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py` → Video+AI Remote
+- `ai-had-kamera-remote-param-vogel-libcamera-zeitlupe.py` → Slowmo Remote
+- `config.py` → Config-System für Legacy-Scripts
+- `.env.example` → Template für Legacy-Config
 
-### 📄 Report-Funktionen
-- **🖥️ Terminal-Output:** Formatierte Anzeige mit Emoji-Status
-- **📄 JSON-Export:** Strukturierte Reports mit `--output report.json`
-- **📝 Logging:** Automatisches Logging nach `/var/log/vogel-kamera-linux/YYYY/KW/`
-- **✅ Status-Indikatoren:** ✅ Significant bird activity / ⚠️ Limited / ❌ No bird content
+**Migration Path:**
+1. Für neue Projekte: Verwenden Sie `unified-camera-monitor.py`
+2. Für bestehende Setups: Legacy-Scripts funktionieren weiterhin aus `legacy/`
+3. Migration Guide: `legacy/README.md` enthält vollständige Anleitung
 
-### 🗑️ Auto-Delete-Feature
-- **🧹 Smart Cleanup:** `--delete` Flag entfernt Videos ohne Vogelinhalt (0%)
-- **📁 Verzeichnis-Management:** Löscht leere Ordner automatisch
-- **🛡️ Sicherheit:** Nur bei exakt 0% Bird Content
+### 🐛 Behoben
+- **Emoji-Kompatibilität:**
+  - Wechsel von 👁️ (Eye) zu [✓] (ASCII Checkmark) für Heartbeat
+  - Funktioniert in allen Terminal-Emulationen
+  
+- **Deployment-Path-Bug:**
+  - Korrektur: Deploy nach `~/vogel-kamera-linux/raspberry-pi-scripts/` statt `~/`
+  - Verhindert "Script nicht gefunden"-Fehler beim Wrapper-Aufruf
+  
+- **Config-Pfad-Bug:**
+  - Fix: `self.config.video_path` → `self.video_base_path` in unified-camera-monitor.py
+  - AttributeError behoben
 
-### 📦 Neue Dateien
-- **`tools/analyze_video_bird_content.py`:** Video-Analyse-Tool (496 Zeilen)
-- **`tools/requirements.txt`:** Python-Dependencies für Tools
-- **`tools/README.md`:** Vollständige Tool-Dokumentation
+### 📚 Dokumentation
+- **Neue Dokumentation erstellt:**
+  - `docs/i18n/README.md` (English) - 350+ Zeilen
+  - `docs/i18n/README.de.md` (German) - 794 Zeilen (vollständig)
+  - `docs/i18n/README.ja.md` (Japanese) - 350+ Zeilen
+  - `legacy/README.md` - Umfassender Migration Guide
+  - `raspberry-pi-scripts/requirements-pi.txt` - Pi-spezifische Dependencies
+  
+- **README.md Hauptdatei:**
+  - +176 Zeilen neue Dokumentation
+  - Language Selector hinzugefügt
+  - Unified Camera Monitor Section (vollständig)
+  - Legacy Scripts Section mit Deprecation-Hinweis
+  - Traffic Light Thresholds Tabelle
+  - Installation mit Setup-Script dokumentiert
 
-### 📊 Verwendungsbeispiele
+### 🎯 Migration für Benutzer
+**Für neue Installationen:**
 ```bash
-# Einzelnes Video analysieren
-python tools/analyze_video_bird_content.py video.mp4
+# Setup-Script ausführen
+bash raspberry-pi-scripts/setup-unified-monitor.sh
 
-# Mit JSON-Export und Auto-Delete
-python tools/analyze_video_bird_content.py video.mp4 --output report.json --delete
-
-# Batch-Processing für Verzeichnis
-for video in /media/extern/aufnahmen/2025/KW45/*.mp4; do
-    python tools/analyze_video_bird_content.py "$video" --sample-rate 5 --delete --log
-done
+# System starten
+python3 raspberry-pi-scripts/unified-camera-monitor.py --slowmo
 ```
 
-### 🔧 Dependencies
-- **opencv-python** >= 4.8.0
-- **ultralytics** >= 8.0.0 (YOLOv8)
-- **numpy** >= 1.24.0
+**Für bestehende Installationen:**
+```bash
+# Option 1: Auf neues System migrieren (empfohlen)
+python3 raspberry-pi-scripts/unified-camera-monitor.py --slowmo
 
-### 📚 Dokumentation
-- **[tools/README.md](../tools/README.md)** - Video-Analyse-Tool Dokumentation
-- **[Release Notes v1.3.2](../releases/RELEASE_NOTES_v1.3.2.md)** - Vollständige Release-Informationen
+# Option 2: Alte Scripts weiter nutzen
+python legacy/ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py \
+    --duration 5 --width 1920 --height 1080 --ai-modul on
+```
 
----
+Siehe `legacy/README.md` für vollständigen Migration Guide.
 
-## 🔄 Version 1.3.1 - 2025-11-05
-
-> ⚠️ **Trixie Production Release**  
-> Stabilitätsverbesserungen, optimierte Parameter und Live-Progressbar für Raspberry Pi OS Trixie (Debian 13).
-
-### 🎬 Live-Progressbar während Aufnahmen
-- **✨ Custom Single-Line Progressbar:** Ersetzt tqdm für saubere SSH-Ausgabe
-- **📊 Echtzeit-Updates:** Fortschritt während 60s Aufnahmen sichtbar
-- **🎯 Visuelle Darstellung:** `[████████████░░░░░░] 67% (40/60s, noch 20s)`
-- **✅ Alle Modi:** Zeitlupe, 4K-Video, Audio-Aufnahmen
-
-### 🔧 TCP Stream Watchdog Hardening
-- **🛡️ Robuste Fehlerbehandlung:** `set +e` und `|| true` für Fehlertoleranz
-- **🔄 Auto-Restart:** 5 Sekunden Cooldown zwischen Restarts
-- **🧹 Process Cleanup:** Automatisches Beenden von Zombie-Prozessen
-- **⏱️ Stream-Timing:** 20s für Neustart, 5s für laufenden Stream
-
-### ⚡ Optimierte Trigger-Parameter
-- **📏 Trigger-Duration:** 1.5s (erhöht für bessere Frame-Statistik)
-- **📊 Konsistenz-Rate:** 60% (WLAN-optimiert von 65%)
-- **🎯 Threshold:** 0.4 (ausgewogen)
-- **🎥 FPS:** 8 (Preview-Stream)
-- **📈 Frame-Count-Debug:** Detaillierte Trigger-Logs `(1.9s, 100% Rate, 5/5 Frames)`
-
-### 🐛 Cleanup-Verbesserungen
-- **🔚 SIGTERM Cascade:** Graceful Shutdown mit 10s Timeout
-- **🔪 SIGKILL Fallback:** Bei Timeout automatisch
-- **🧹 Remote-Cleanup:** Stoppt Watchdog und rpicam-vid
-- **✨ Saubere Ausgabe:** Keine "Getötet"-Messages bei CTRL+C
-
-### 🐍 Python Unbuffered Mode
-- **⚡ Echtzeit-Output:** `-u` Flag für sofortige Debug-Meldungen
-- **📺 SSH Streaming:** Korrekte Progressbar-Darstellung
-- **🔍 Besseres Debugging:** Sofortige Sichtbarkeit aller Ausgaben
-
-### 📚 Dokumentation
-- ✅ Release Notes v1.3.1 mit vollständigen Details
-- ✅ CHANGELOG aktualisiert mit allen Änderungen
-- ✅ README auf v1.3.1 angepasst
+### 🔖 Release-Informationen
+- **Version:** 2.0.0 (Major Release - Breaking Changes)
+- **Datum:** 11. November 2025
+- **Branch:** feature/unified-camera-process → main
+- **Commits:** 10+ Commits mit umfassenden Änderungen
+- **Breaking Changes:** Ja - Legacy-Scripts deprecated
+- **Migration Required:** Optional - Legacy weiter nutzbar
 
 ---
 
-## 🔄 Version 1.3.0 - 2025-11-01
+## [1.3.1] - 2025-11-05
 
-> ⚠️ **BREAKING CHANGES - Trixie Only!**  
-> Diese Version ist **NUR** für Raspberry Pi OS Trixie (Debian 13).  
-> Für Bookworm verwenden Sie [v1.2.x (bookworm-legacy)](https://github.com/kamera-linux/vogel-kamera-linux/tree/bookworm-legacy).
+### ✨ Hinzugefügt
+- **Live-Progressbar während Aufnahmen:**
+  - Custom Single-Line Progressbar für alle Aufnahmemodi
+  - Echtzeit-Updates mit visueller Darstellung: `[████████████░░░░░░] 67% (40/60s, noch 20s)`
+  - Funktioniert für Zeitlupe, 4K-Video und Audio-Aufnahmen
+- **Detaillierte Trigger-Informationen:**
+  - Frame-Count und Konsistenz-Rate in Trigger-Meldungen
+  - Beispiel: `✅ TRIGGER! Vogel konsistent erkannt (1.9s, 100% Rate, 5/5 Frames)`
+  - Hilft bei Debugging und Parameter-Optimierung
 
-### 📡 MediaMTX RTSP-Server Integration
-- **🔴 Breaking:** FFmpeg 7.1.2 entfernte TCP-Streaming (`tcp://...?listen=1`)
-- **✨ Neue Lösung:** MediaMTX v1.9.1+ RTSP-Server mit nativem rpiCamera Support
-- **🎯 On-Demand Modus:** Stream startet/stoppt automatisch (löst libcamera Single-Session-Problem)
-- **⚙️ Dual-Kamera-Strategie:** 
-  - Kamera 1 (i2c@80000): MediaMTX Preview/Trigger
+### 🔧 Geändert
+- **Optimierte Trigger-Parameter für WLAN-Betrieb:**
+  - Trigger-Duration: 0.8s → 1.5s (mehr Frames für bessere Statistik)
+  - Konsistenz-Rate: 65% → 60% (WLAN-optimiert)
+  - Threshold: 0.5 → 0.4 (ausgewogen zwischen Sensitivität und False Positives)
+  - FPS: 5 → 8 (Preview-Stream für optimale Performance)
+- **Python Unbuffered Mode:**
+  - `python -u` Flag in run-auto-trigger.sh für Echtzeit-Debug-Output
+  - Alle Debug-Meldungen erscheinen sofort statt gebuffert
+- **SSH Output Handling:**
+  - Wechsel von `stdout.readline()` zu `stdout.read()` für saubere Progressbar
+  - Video-Aufnahme mit `show_output=False` Parameter (keine Remote-Ausgabe während Aufnahme)
+- **Version Bumps:**
+  - Release-Datum auf 2025-11-05 aktualisiert
+  - Build-Number auf 20251105-1
+
+### 🐛 Behoben
+- **TCP Stream Watchdog Hardening:**
+  - Fehlertolerante Loop mit `set +e` und `|| true`
+  - Auto-Restart mit 5 Sekunden Cooldown zwischen Restarts
+  - Automatisches Process-Cleanup für Zombie-Prozesse
+  - Robuste Behandlung von "Connection reset by peer"
+- **Cleanup-System verbessert:**
+  - SIGTERM → SIGKILL Cascade mit 10s Timeout
+  - PID-Tracking für saubere Prozessverwaltung
+  - Remote-Cleanup stoppt Watchdog und rpicam-vid auf dem Pi
+  - Keine "Getötet"-Meldungen durch `2>/dev/null` in wait-Kommandos
+- **Progressbar-Darstellung:**
+  - tqdm-Buffering-Problem durch Custom Progressbar gelöst
+  - Verwendung von `\r`, `flush=True` und `stdout.read()` für Live-Updates
+  - Remote-Output überschreibt nicht mehr die lokale Progressbar
+- **Stream-Timing optimiert:**
+  - Differenziertes Timing: 5s bei laufendem Watchdog, 20s bei Neustart
+  - Watchdog-Status-Check vor Stream-Initialisierung
+  - Längere Wartezeiten für WLAN-Stabilität
+
+### 📊 Performance
+- **Gemessene Werte:**
+  - Real FPS: ~4 FPS (245ms Inferenz-Zeit statt angestrebter 8 FPS)
+  - 1.5s × 4 FPS = ~6 Frames Analysezeitraum
+  - 60% Konsistenz = ~4 positive Frames von 6 nötig
+  - WLAN Quality: 56/70 (80%), Signal -54 dBm, 227 Packet Retries
+- **Trigger-Algorithmus:**
+  - Mehr Frames für bessere Statistik, weniger False Positives
+  - Konsistenz-Berechnung berücksichtigt echte Frame-Rate
+
+### 📝 Bekannte Einschränkungen
+- **Frame-Rate:** Real ~4 FPS statt 8 FPS (AI-Inferenz-Zeit: 245ms)
+- **WLAN-Stabilität:** Gelegentliche "Connection refused" bei schlechter Verbindung
+- **Progressbar:** Funktioniert nur mit direktem stdout (nicht über SSH-Redirect)
+- **Trigger-Konsistenz:** Nur 3-6 Frames bei 1.5s Duration (wegen echter 4 FPS)
+
+### 🔄 Migration
+- ✅ Keine Breaking Changes - v1.3.0 Konfigurationen bleiben kompatibel
+- ✅ Parameter automatisch angepasst - Neue Trigger-Duration und Konsistenz aktiv
+- ✅ Cleanup verbessert - Sauberes Beenden ohne manuelle Anpassung
+
+---
+
+## [1.3.0] - 2025-11-01
+
+> ⚠️ **BREAKING CHANGES:** Diese Version ist **NUR** für Raspberry Pi OS Trixie (Debian 13).  
+> 📘 **Für Bookworm:** Verwenden Sie [bookworm-legacy-Branch v1.2.x](https://github.com/kamera-linux/vogel-kamera-linux/tree/bookworm-legacy)
+
+### 🔴 BREAKING CHANGES
+- **FFmpeg 7.1.2:** TCP-Streaming mit `tcp://...?listen=1` nicht mehr unterstützt
+  - Migration zu MediaMTX RTSP-Server erforderlich
+  - Alte TCP-basierte Skripte funktionieren NICHT auf Trixie
+- **Python PEP 668:** Externally-Managed Environment
+  - `pip install` blockiert → `apt-get install python3-*` erforderlich
+  - Betrifft: python3-scp, python3-paramiko, python3-opencv
+- **libcamera Limitierung:** Nur 1 Kamera-Session gleichzeitig
+  - On-Demand Streaming erforderlich für Dual-Kamera-Betrieb
+
+### ✨ Hinzugefügt
+- **MediaMTX RTSP-Server Integration:**
+  - Native rpiCamera-Unterstützung für IMX708
+  - On-Demand Modus für Kamera-Zugriff-Sharing
+  - Systemd-Service Management
+  - Konfiguration: 640x480 @ 5fps, 1Mbps Bitrate
+- **Dual-Kamera-Strategie:**
+  - Kamera 1 (i2c@80000): Preview/Trigger-Stream
   - Kamera 0 (i2c@88000): High-Quality Aufnahmen
-- **🔧 Systemd-Integration:** MediaMTX als System-Service
+  - Automatisches Umschalten via On-Demand
+- **Stream-Processor Optimierungen:**
+  - GStreamer-Backend deaktiviert (blockiert RTSP)
+  - FFMPEG-Timeouts erhöht: 30s (open), 60s (read)
+  - Retry-Logik: Bis zu 10 Versuche für ersten Frame
+  - Output-Buffering gelöst: print() + sys.stdout.flush()
+  - H.264-Fehler-Unterdrückung via Environment
+- **Trigger-Logik Verbesserungen:**
+  - Duration reduziert: 2.0s → 1.0s (responsive für Bewegung)
+  - Toleranz-Fenster: 0.5s Gap erlaubt ohne Timer-Reset
+  - last_detection_time Tracking für präzise Gap-Messung
+- **Trixie-Dokumentation:**
+  - `docs/TRIXIE-MIGRATION.md` - Vollständiger Migration-Guide
+  - README.md aktualisiert mit Trixie-Requirements
+  - MediaMTX Setup-Anleitung
+  - Branch-Strategie dokumentiert
 
-### ⚡ Optimierte Trigger-Logik
-- **trigger-duration:** 2.0s → **1.0s** (5 Frames @ 5fps, schnellere Reaktion)
-- **Toleranz-Fenster:** 0.5s (2-3 Frames dürfen fehlen ohne Timer-Reset)
-- **Robustheit:** Funktioniert jetzt mit beweglichen Vögeln
+### 🔧 Geändert
+- **run-auto-trigger.sh:**
+  - MediaMTX systemd-Check statt TCP-Port-Probe
+  - `systemctl is-active mediamtx` Validierung
+- **ai-had-kamera-auto-trigger.py:**
+  - UI-Label korrigiert: "120fps, OHNE Audio" (Zeitlupe)
+  - trigger_duration=1.0 (war 2.0)
+- **start-vogel-beobachtung.sh:**
+  - Help-Text Audio-Status korrigiert
 
-### 🔧 Stream-Processor Verbesserungen
-- **+** `import sys` hinzugefügt (kritischer Bug-Fix)
-- **~** GStreamer-Backend deaktiviert (blockierte RTSP-Verbindungen)
-- **~** FFMPEG-Timeouts erhöht: 30s open, 60s read (vorher 10s)
-- **+** Retry-Logik: Bis zu 10 Versuche für ersten Frame
-- **+** Output-Buffering gelöst: `print() + sys.stdout.flush()`
-- **+** `last_detection_time` Tracking für Toleranz-Fenster
+### 🐛 Behoben
+- **Stream-Processor sys-Import:** Fehlte, verursachte Crashes
+- **GStreamer RTSP-Blockade:** Backend deaktiviert
+- **Trigger-Timer zu strikt:** 0% Toleranz → 0.5s Fenster
+- **Output-Buffering:** Logging verzögert → Sofortiger Print
+- **python3-scp Installation:** pip blockiert → apt-get Lösung
 
-### 📦 PEP 668 Compliance
-- **🔴 Breaking:** Python PEP 668 - Externally-Managed Environment
-- **✨ Lösung:** Python-Pakete auf Raspberry Pi via `apt-get` statt `pip`
-- **📦 Pakete:** `python3-scp`, `python3-paramiko`, `python3-opencv`, `python3-numpy`
+### 📦 Abhängigkeiten (Raspberry Pi)
+- MediaMTX v1.9.1+
+- FFmpeg 7.1.2+
+- rpicam-apps v1.9.1+
+- Python 3.13.5+
+- python3-scp (via apt)
+- python3-paramiko (via apt)
 
-### 📚 Neue Dokumentation
-- **docs/TRIXIE-MIGRATION.md** - Vollständiger Migration-Guide (304 Zeilen)
-- **docs/INSTALLATION-TRIXIE.md** - Schritt-für-Schritt Installation (576 Zeilen)
-- **docs/SECURITY.md** - MediaMTX Security-Hinweise, Firewall-Regeln
-- **README.md** - Trixie-Warning, MediaMTX Requirements, Branch-Strategie
-- **docs/CHANGELOG.md** - v1.3.0 Sektion mit Breaking Changes
-
-### 🧪 Getestete Funktionen
+### 🧪 Tests
 - ✅ MediaMTX On-Demand Modus funktional
-- ✅ Auto-Trigger mit RTSP-Stream stabil
-- ✅ Dual-Kamera-Betrieb ohne Konflikte
-- ✅ Manuelle Aufnahmen (5 Zeitlupen-Videos erfolgreich)
-- ✅ Trigger-Logik optimiert (1.0s + Toleranz)
-- ⚠️ Hailo AI HAT nicht funktional (Trixie DKMS fehlt)
+- ✅ RTSP-Stream stabil (rtsp://host:8554/cam)
+- ✅ Auto-Trigger verbindet und erkennt Vögel
+- ✅ Dual-Kamera-Betrieb (sequenziell)
+- ✅ Manual-Trigger: 5 Videos erfolgreich
+- ✅ Trigger-Logik: 1.0s Duration, 0.5s Toleranz
 
-### ⚠️ Breaking Changes
-- **Raspberry Pi OS Trixie (Debian 13)** erforderlich
-- **MediaMTX v1.9.1+** erforderlich
-- **Python 3.13+** (Trixie Standard)
-- **Python-Pakete via apt:** `python3-scp`, `python3-paramiko`
-- **TCP-Streaming entfernt:** Alle Scripts auf RTSP migriert
-- **libcamera:** Nur 1 Session gleichzeitig (gelöst via On-Demand)
+### ⚠️ Bekannte Probleme
+- Hailo AI HAT nicht funktional (Trixie DKMS fehlt)
+- H.264 stderr Warnungen (kosmetisch, funktioniert)
+- Paralleler Kamera-Betrieb nicht möglich (libcamera Limit)
 
-### 🔧 Migration von v1.2.x (Bookworm)
-1. **Raspberry Pi neu aufsetzen** mit Trixie (kompletter OS-Wechsel)
-2. **MediaMTX installieren** (siehe docs/INSTALLATION-TRIXIE.md)
-3. **Python-Pakete via apt** statt pip
-4. **Code automatisch kompatibel** (keine Anpassungen nötig)
-5. **Tests durchführen** (MediaMTX Status, Auto-Trigger)
-
-📖 **Vollständige Release Notes:** [RELEASE_NOTES_v1.3.0.md](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/releases/RELEASE_NOTES_v1.3.0.md)
+### 📚 Ressourcen
+- [MediaMTX GitHub](https://github.com/bluenviron/mediamtx)
+- [Raspberry Pi OS Trixie](https://www.raspberrypi.com/software/operating-systems/)
+- [FFmpeg 7.x Release Notes](https://ffmpeg.org/download.html)
 
 ---
 
-## 🔄 Version 1.2.0 *(Bookworm Legacy)* - 2025-10-06
+## [Unreleased]
+### Geplant
+- GUI-Interface für einfachere Bedienung
+- Automatische Backup-Funktionalität
+- Erweiterte KI-Modelle (YOLOv9/v10)
+- Web-Dashboard für Remote-Monitoring
+- Hailo AI HAT Support für Trixie (wartet auf DKMS)
 
-### 🎯 Auto-Trigger System & Performance-Optimierung
-- **🎯 Auto-Trigger System:** Vollautomatische Vogelerkennung mit optimierter Reaktionszeit
-  - **1-Sekunden-Trigger:** Vogel muss nur noch 1 Sekunde sichtbar sein (vorher 2s) ⚡
-  - 55% Detection Rate: Mindestens 55% der Frames müssen Vogel zeigen (optimiert von 65%)
-  - **Threshold 0.50:** Höhere Genauigkeit, weniger Fehlalarme (vorher 0.40)
-  - **Cooldown 15s:** Schnellere Reaktion auf neue Vögel (vorher 30s)
-  - Wrapper-Skript `start-vogel-beobachtung.sh` für einfachen Start
-- **📡 Preview-Stream Management:** RTSP-Stream für Echtzeit-Überwachung
-  - **Auflösung: 640x480 @ 5fps** - Verbesserte Bildqualität (vorher 400x300@4fps) 📺
-  - H.264 TCP auf Port 8554
-  - Automatischer Stream-Restart nach HD-Aufnahmen
-  - Watchdog für Stream-Stabilität
-- **⚡ Performance-Optimierung:** CPU-Last drastisch reduziert
-  - Von 82.6% auf 50-60% CPU-Last optimiert 📉
-  - **5 FPS × 1s = 5 Frames** (optimiert von 8 Frames)
-  - **640×480 = 307.200 Pixel/Frame** (verbessert von 120.000)
-  - **max-cpu-load: 5.0** (tolerantere Grenze, vorher 4.0)
-  - Mathematische Analyse und Dokumentation
-- **🔧 Stream-Restart Control:** Neuer `--no-stream-restart` Parameter
-  - Für On-Demand-Aufnahmen: Spart 2 Sekunden
-  - Auto-Trigger managed Stream selbst
-  - Vollständige Dokumentation in docs/
-- **📺 YouTube Automation:** Automatische Statistik-Updates
-  - GitHub Actions für tägliche Updates (06:00 UTC)
-  - YouTube Data API v3 Integration
-  - Automatische README.md Updates mit Video-Statistiken
-  - **🕐 Deutsche Zeitzone:** Automatische Sommer-/Winterzeit-Erkennung (NEU)
-  - Format: `DD.MM.YYYY HH:MM Uhr (Sommerzeit/Winterzeit)`
-- **🌐 Netzwerk-Diagnostics:** Umfassende Test-Tools
-  - `test-network-quality.py`: Ping, SSH, Bandbreite Tests
-  - Farbcodierte Status-Anzeigen
-  - Handlungsempfehlungen bei Problemen
-- **🛠️ Neue Tools & Skripte:**
-  - `start-vogel-beobachtung.sh`: Komfort-Starter für Auto-Trigger
-  - `guided-test.sh`: Interaktive Test-Suite
-  - `test-network-quality.py`: Netzwerk-Diagnostics
-  - `update_youtube_stats.py`: YouTube API Integration
+## [1.2.0] - 2025-10-03
+### Hinzugefügt
+- **🎬 Zeitlupen-Modus:** Neuer `--slowmo` Parameter für 120fps Slow-Motion Aufnahmen
+  - Auflösung: 1536x864 @ 120fps für flüssige Zeitlupen
+  - Integration mit `ai-had-kamera-remote-param-vogel-libcamera-zeitlupe.py`
+  - Eigener Banner und Startup-Meldungen im Wrapper-Skript
+  - Audio-Aufnahme mit 44.1kHz Mono parallel zur Zeitlupe
+- **🚀 Git-Automation Branch-Support:** Vollständige Branch-Verwaltung (v1.2.0)
+  - `--branch` Parameter für alle Operationen (--commit, --release, --push)
+  - Automatischer Branch-Checkout bei Angabe von --branch
+  - Workflow-Beispiele für Feature-Branches (devel-v1.2.0)
+  - GIT_AUTOMATION_README.md mit Branch-Workflows erweitert
+- **🏗️ Architektur-Dokumentation:** Umfassende ARCHITEKTUR.md mit Mermaid-Diagrammen
+  - Detaillierte Kommunikationsflüsse (PC ↔ Raspberry Pi)
+  - Sequenzdiagramme für Systemstart, Stream-Analyse, Aufnahme-Trigger
+  - CPU-Optimierungs-Visualisierung (107% → 40%)
+  - Video- und Audio-Pipeline-Diagramme
+  - SSH-Kommunikation im Detail
+  - Erkennungs-Workflow und Fehlerbehandlung
+- **🎤 Audio-Dokumentation:** Klarstellung Audio-Aufnahme in allen Modi
+  - Help-Text aktualisiert: Alle Modi zeigen "+ Audio"
+  - Audio-Spezifikationen: 44.1kHz Mono WAV
+  - Hinweis-Block für USB-Mikrofon-Anforderung
+  - Startup-Banner zeigt Audio-Status konsistent
 
-### 📝 Neue Dokumentation
-- **AUTO-TRIGGER-PERFORMANCE-OPTIMIZATION.md** - Vollständige Performance-Analyse
-- **PARAMETER-NO-STREAM-RESTART.md** - Stream-Management Details
-- **AUTO-TRIGGER-STREAM-RESTART.md** - Auto-Trigger Verhalten
-- **DOKUMENTATION-UEBERSICHT.md** - Vollständige Dokumentations-Übersicht
-- **Komplette Auto-Trigger Dokumentation** im kamera-auto-trigger/docs/
+### Geändert
+- **⚡ CPU-Optimierung:** Drastische Reduktion der Systemlast (107% → ~40%)
+  - **Stage 1:** Thread-Limiting (OMP/BLAS/MKL_NUM_THREADS=2) → 82.5% CPU
+  - **Stage 2:** FPS-Reduktion (5fps → 3fps) → 82.5% CPU
+  - **Stage 3:** Preview-Auflösung (640x480 → 320x240) → 92% CPU
+  - **Stage 4 (DURCHBRUCH!):** YOLO imgsz=320 Parameter → 39-43% CPU ✅
+  - Automatische CPU-Optimierung in allen Modi via Environment-Variablen
+- **🔧 Wrapper-Skript:** Erweiterte `start-vogel-beobachtung.sh` mit expliziten Parametern
+  - Alle Modi: --preview-fps 3, --preview-width 320, --preview-height 240
+  - Zeitlupe: --preview-fps 2 (noch schonender)
+  - Überarbeite Help-Ausgabe mit Audio-Informationen
+  - Modi-Beschreibungen: "Video + Audio" statt "nur Video"
+- **🎯 Auto-Trigger Recording-Modi:** Konsistente Output-Texte
+  - Standard: "📹 Ohne KI (Video + Audio)"
+  - Mit KI: "🤖 Mit KI + Audio"
+  - Zeitlupe: "🎬 Zeitlupe (120fps + Audio)"
+  - Alle Modi zeigen explizit, dass Audio aufgenommen wird
+- **📊 Git-Automation:** Version 1.1.4 → 1.2.0
+  - Enhanced branch support für alle Git-Operationen
+  - Beispiele mit Feature-Branch-Workflows
 
-### 🎯 Optimierte Parameter (Update 06.10.2025)
-- **trigger-duration:** 2.0s → **1.0s** (schnellere Reaktion)
-- **trigger-threshold:** 0.40 → **0.50** (höhere Genauigkeit)
-- **cooldown:** 30s → **15s** (häufigere Aufnahmen)
-- **preview-fps:** 4 → **5** (flüssigere Vorschau)
-- **preview-width/height:** 400x300 → **640x480** (bessere Auflösung)
-- **max-cpu-load:** 4.0 → **5.0** (tolerantere CPU-Grenze)
-- **detection-rate:** 65% → **55%** (optimierte Konsistenz)
+### Verbessert
+- **🚀 Performance:** 63% CPU-Reduktion ermöglicht stabilen Dauerbetrieb
+- **📖 Dokumentation:** Umfassende Architektur-Dokumentation mit Visualisierungen
+- **🎛️ Benutzerfreundlichkeit:** Klarere Output-Texte, Audio-Status transparent
+- **🔄 Git-Workflow:** Flexiblere Branch-Verwaltung für parallele Entwicklung
 
-### ⚠️ Breaking Changes
-- Python 3.11+ erforderlich (war 3.8+)
-- Neue Dependencies: opencv-python, ultralytics, zoneinfo
-- YOLO Model jetzt in config/models/
-- GitHub Actions nur auf main Branch sichtbar
+### Behoben
+- **🐛 Inkonsistente Audio-Dokumentation:** Help-Text vs. Startup-Banner synchronisiert
+- **⚙️ YOLO-Inferenz-Größe:** imgsz=320 Parameter fehlte, führte zu unnötiger CPU-Last
+- **📝 Missverständliche Ausgaben:** "nur Video" → "Video + Audio" korrigiert
 
-### 🔧 Migration von v1.1.9
-1. `pip install -r requirements.txt` (neue Dependencies inkl. zoneinfo)
-2. YOLO Model wird automatisch aus config/models/ verwendet
-3. Neue Parameter optional nutzen (`--no-stream-restart`)
-4. Optimierte Werte werden automatisch verwendet (können überschrieben werden)
+### Technische Details
+**CPU-Optimierung Breakdown:**
+```
+Baseline:   107% CPU (vor Optimierung)
+Stage 1:     82.5% CPU (Thread-Limits)
+Stage 2:     82.5% CPU (FPS 3)
+Stage 3:     92% CPU (Auflösung 320x240)
+Stage 4:     40% CPU (imgsz=320) ← Schlüssel-Optimierung
+Reduktion:   -63% (107% → 40%)
+```
 
----
+**Modi-Übersicht v1.2.0:**
+| Modus | FPS | Auflösung | Audio | Parameter |
+|-------|-----|-----------|-------|-----------|
+| Standard | 25 | 1920x1080 | ✅ 44.1kHz | (default) |
+| Mit KI | 25 | 1920x1080 | ✅ 44.1kHz | --with-ai |
+| Zeitlupe | 120 | 1536x864 | ✅ 44.1kHz | --slowmo |
 
-## 🔄 Version 1.1.9 - 2025-09-30
-
-### 📊 System-Monitoring und Performance-Optimierung
+## [1.1.9] - 2025-09-30
+### Hinzugefügt
 - **📊 System-Monitoring:** Umfassende Überwachung für alle Kamera-Skripte
+  - `get_remote_system_status()` - Echtzeit System-Status mit farbcodierten Indikatoren
+  - `check_system_readiness()` - Kritische System-Validierung vor Aufnahmestart
   - CPU-Temperatur-Überwachung mit Warnstufen (>60°C Warnung, >70°C Kritisch)
   - Festplatten-Auslastung mit automatischen Warnungen (>80% Warnung, >90% Kritisch)
   - Arbeitsspeicher-Anzeige (verwendet/gesamt/verfügbar)
@@ -256,513 +410,288 @@ done
   - Standard AI-Modus: Load > 2.0 = Warnung, Load > 1.0 = Beobachtung
   - Zeitlupe-Modus: Load > 1.0 = Kritisch (strengere Anforderungen für 120fps)
   - Audio-Modus: Load-Monitoring für optimale Audioqualität
-- **🔧 Monitoring-Tools:** Neue Tools für System-Überwachung
+- **🔧 Monitoring-Tools:** Neue Tools im Verzeichnis für System-Überwachung
   - `remote_system_monitor.py` - Umfassendes System-Monitoring mit JSON-Export
   - `quick_system_check.py` - Schnelle System-Checks mit Watch-Modus
 - **🚨 Benutzer-Interaktion:** Automatische Bestätigungsabfragen bei kritischen Systemwerten
+- **🌡️ Erweiterte Features:** Spezialisierte Schwellenwerte für verschiedene Kamera-Modi
 
----
+### Geändert
+- **🔄 Alle Python-Skripte:** Integration von System-Monitoring in alle drei Hauptskripte
+  - `ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py`
+  - `ai-had-kamera-remote-param-vogel-libcamera-zeitlupe.py`
+  - `ai-had-audio-remote-param-vogel-libcamera-single.py`
+- **📊 Version Updates:** Konsistente v1.1.9 über alle Komponenten
+  - `scripts/version.py` mit neuen Feature-Flags
+  - `python-skripte/__version__.py` Fallback-Version aktualisiert
+- **📚 Dokumentation:** Erweiterte README.md und AI-MODELLE-VOGELARTEN.md mit Monitoring-Features
 
-## 🔄 Version 1.1.8 - 2025-09-29
+### Verbessert
+- **🎯 Aufnahmequalität:** Proaktive System-Checks verhindern Performance-Probleme
+- **📈 Systemstabilität:** Frühzeitige Warnung bei kritischen Systemzuständen
+- **🔍 Transparenz:** Vollständige Sichtbarkeit der System-Performance vor jeder Aufnahme
 
-### 🏗️ Projekt-Reorganisation und AI-Erweiterungen
-- **🏗️ Projekt-Reorganisation:** Professionelle Verzeichnisstruktur (config/, docs/, scripts/, tools/)
-- **🤖 Erweiterte AI-Features:** Eigene Vogelarten-Modelle trainierbar mit kompletter Toolkit
-- **📚 AI-Training-Tools:** 4 professionelle Tools für Video→Dataset→Training→Integration
+## [1.1.8] - 2025-09-29
+### Hinzugefügt
+- **🏗️ Vollständige Projekt-Reorganisation:** Professionelle Verzeichnisstruktur nach Open-Source-Standards
+- **🤖 Erweiterte AI-Funktionen:** Flexible AI-Modell-Auswahl (YOLOv8, eigene Modelle)
+- **📚 AI-Training-Toolkit:** Komplettes ai-training-tools/ Verzeichnis mit 4 professionellen Tools
 - **📖 Umfassende Dokumentation:** 300+ Zeilen AI-Training-Anleitung für deutsche Gartenvögel
+- **🔧 Neue Verzeichnisstruktur:** config/, docs/, scripts/, tools/ für bessere Organisation
 
----
+### Geändert
+- **🔄 Versionsverwaltung:** Konsistente v1.1.8 über alle Komponenten
+- **📁 Dateien-Migration:** Alle Dateien in logische Verzeichnisse verschoben
+- **🐛 UTF-8 Encoding:** Alle Python-Dateien mit korrekten Encoding-Headern
 
-## 🔄 Version 1.1.7 - 2025-09-28
+## [1.1.7] - 2025-09-28
+### Hinzugefügt
+- **🔧 3D-Konstruktion:** Neues `3d-konstruktion/` Verzeichnis mit versionierten CAD-Dateien
+  - STP-Dateien für Vogelhaus mit Kamera-Integration
+  - Komplette Konstruktionsdokumentation mit Druck-Parametern
+  - Versionierte Struktur für zukünftige Konstruktions-Updates
+- **📚 Wiki-Sidebar:** Benutzerdefinierte `_Sidebar.md` für verbesserte Navigation
+  - Strukturierte 7-Kategorien Navigation im GitHub Wiki
+  - Externe Links zu Repository, YouTube und Community
+  - Automatische Anzeige auf allen Wiki-Seiten
+- **📖 Erweiterte Dokumentation:** 
+  - 3D-Druck Anleitungen mit Material-Empfehlungen
+  - Technische Spezifikationen für PETG/ABS Outdoor-Einsatz
+  - Wiki-Navigation für 25+ Dokumentationsseiten
 
-### 🔧 3D-Konstruktion & Wiki-Sidebar
-- 🏗️ **3D-Konstruktions-System:** Neues `3d-konstruktion/` Verzeichnis mit versionierten CAD-Dateien
-  - STP-Dateien für "Vogelhaus mit Kamera + Raspi" (All-in-One, 30,7 MB)
-  - STP-Dateien für "Vogelhaus mit Kamera" (Modulare Lösung, 4,3 MB)
-  - Umfassende Dokumentation mit 3D-Druck Parametern (PETG/PLA+)
-  - Versionierte Struktur (YYYY-MM-DD) für zukünftige Updates
-- 📚 **Wiki-Sidebar Navigation:** Benutzerdefinierte `_Sidebar.md` für alle Wiki-Seiten
-  - 7 strukturierte Kategorien (Schnellstart, Setup, Features, Support, Docs, Development, Community)
-  - 25+ Dokumentationsseiten kategorisiert und verlinkt
-  - Externe Links zu Repository, YouTube und GitHub Discussions
-  - Mobile-responsive Navigation für bessere Benutzerfreundlichkeit
-- 📖 **Hardware-Dokumentation:** 
-  - Material-Empfehlungen für Outdoor-Einsatz (PETG/ABS)
-  - Detaillierte Druck-Parameter und CAD-Software Kompatibilität
-  - Professionelle Konstruktions-Anleitungen für Maker-Community
+### Verbessert
+- **📂 Projektstruktur:** README.md mit 3D-Konstruktions-Integration erweitert
+- **🔄 Versionsverwaltung:** Konsistente v1.1.8 über alle Komponenten
+- **📱 Benutzerfreundlichkeit:** Intuitive Wiki-Navigation für Desktop und Mobile
 
-## 🔄 Version 1.1.6 - 2025-09-27
+## [1.1.6] - 2025-09-27
+### Hinzugefügt
+- **📚 Wiki-Sync-System:** Neues `wiki-sync/` Verzeichnis für Wiki-Synchronisation
+- **🔧 Reorganisiertes Skript:** Überarbeitetes `wiki_sync.py` mit verbesserter Pfad-Behandlung
+- **🐍 Virtual Environment Integration:** Standardisierte venv-Setup-Anweisungen in aller Dokumentation
+- **📖 Erweiterte Dokumentation:** Umfassende README für Wiki-Synchronisations-Workflow
+- **💻 Verbesserte CLI:** Enhanced Command-Line-Interface mit besserer Fehlerbehandlung
 
-### 📚 Wiki-Sync-Reorganisation
-- 🗂️ **Wiki-Sync-Verzeichnis:** Neues dediziertes `wiki-sync/` Verzeichnis für alle Wiki-Tools
-- 🔧 **Reorganisiertes Skript:** Überarbeitetes `wiki_sync.py` mit verbesserter Pfad-Behandlung
-- 📖 **Erweiterte Dokumentation:** Umfassende README für Wiki-Synchronisations-Workflow
-- 💻 **Verbesserte CLI:** Enhanced Command-Line-Interface mit besserer Fehlerbehandlung
-
-### 🐍 Standardisierte Installation
-- 🏠 **Virtual Environment Integration:** Alle Wiki-Dokumentation mit standardisierten venv-Setup-Anweisungen
-- 🎯 **Einheitliche Python-Umgebung:** Vereinheitlichter Installations-Workflow in der gesamten Dokumentation
-- ✨ **Enhanced User Experience:** Klarere, professionellere Installations-Anleitungen
-
-### 📋 Dokumentations-Verbesserungen
+### Verbessert
 - **Installation-Guide.md** - Umfassende venv-Setup-Anweisungen hinzugefügt
-- **AI-Configuration.md** - Virtual Environment Workflow integriert
+- **AI-Configuration.md** - Virtual Environment Workflow integriert  
 - **FAQ.md** - Enhanced Troubleshooting mit venv-Überlegungen
 - **Git-Automation.md** - Aktualisiert mit modernen Python-Umgebungs-Praktiken
 
----
+## [1.1.5] - 2025-09-25
+### Hinzugefügt
+- **🎤 Veranstaltungsmanagement:** Neuer `veranstaltungen/` Ordner für Vorträge und Präsentationen
+- **🐧 LinuxDay.at Integration:** Vollständige Vorbereitung für LinuxDay.at 2025 Vortrag
+- **📱 QR-Code Generator:** Automatische Erstellung von QR-Codes für Veranstaltungslinks
+- **📋 Präsentationsstruktur:** Organisierte Ordner für slides/ und resources/
+- **📄 Veranstaltungsdokumentation:** README-Dateien mit eingebetteten QR-Codes
+- **🗓️ Event-Tracking:** Strukturiertes System für vergangene und zukünftige Veranstaltungen
 
-## 🔄 Version 1.1.5 - 2025-09-25
+### Verbessert  
+- **📂 Repository-Organisation:** Bessere Strukturierung für öffentliche Präsentationen
+- **🔗 Externe Integration:** Direkte Links zu Veranstaltungswebsites
+- **📖 Dokumentation:** Erweiterte Anleitungen für Vortragsvorbereitung
 
-### 🎤 Neue Features
-- 🗓️ **Veranstaltungsmanagement:** Neuer `veranstaltungen/` Ordner für Events und Präsentationen
-- 🐧 **LinuxDay.at Integration:** Vollständige Vorbereitung für LinuxDay.at 2025 Vortrag
-- 📱 **QR-Code Generator:** Automatische Erstellung von QR-Codes für Veranstaltungslinks
-- 📋 **Präsentationsstruktur:** Organisierte Ordner für slides/ und resources/
-- 📄 **Event-Dokumentation:** README-Dateien mit eingebetteten QR-Codes und Links
-- 🗂️ **Event-Tracking:** Strukturiertes System für vergangene und zukünftige Veranstaltungen
+## [1.1.4] - 2025-09-24
+### Hinzugefügt
+- **🔐 Sichere Git-Automatisierung:** Vollständig automatisierte Git-Operationen
+- **🗂️ Modulare Struktur:** Git-Automation in separaten `git-automation/` Ordner
+- **🔑 SSH-Credential-Management:** AES-256-CBC verschlüsselte SSH-Passphrases
+- **🚀 Automatischer SSH-Agent:** Keine manuelle Passphrase-Eingabe mehr
+- **🛡️ Master-Password-Schutz:** PBKDF2 Key-Derivation mit 100.000 Iterationen
+- **🧪 Umfassende Test-Suite:** Automatisierte Tests für SSH-Agent und Git-Integration
+- **📚 Detaillierte Dokumentation:** Setup-Anleitungen und Sicherheitsrichtlinien
 
-### 🔧 Verbesserungen
-- 📂 **Repository-Organisation:** Bessere Strukturierung für öffentliche Präsentationen
-- 🔗 **Externe Integration:** Direkte Links zu Veranstaltungswebsites
-- 📖 **Dokumentation:** Erweiterte Anleitungen für Vortragsvorbereitung
-- 🎯 **Community Building:** Vorbereitung für öffentliche Auftritte und Networking
+### Verbessert
+- **🏗️ Repository-Organisation:** Bessere Trennung von Features und Tools
+- **🔒 Sicherheitsstandards:** Eliminierung von Klartext-Credentials
+- **⚡ Developer Experience:** Einmalige Einrichtung für dauerhaft automatisierte Workflows
 
-### 🎤 LinuxDay.at Details
-- **Datum:** 27. September 2025
-- **Vortrag:** Automatisierte Vogelbeobachtung mit Raspberry Pi, Python und KI
-- **Website:** https://www.linuxday.at/
-- **QR-Codes:** Automatisch generiert für Website und Vortrag-Link
+### Sicherheit
+- **❌ Entfernt:** Unsichere `.git_secrets.json` mit Klartext-Passphrases
+- **✅ Hinzugefügt:** AES-verschlüsselte Credential-Speicherung
+- **🛡️ Verbessert:** `.gitignore` für neue Git-Automation Struktur
 
----
+## [1.1.3] - 2025-09-24
+### Hinzugefügt
+- **💬 GitHub Discussions Integration:** Community-Diskussionsbereich aktiviert
+- **🤝 Community & Diskussionen Sektion:** Neue README-Sektion für Nutzer-Interaktion
+- **📋 Erweiterte Support-Optionen:** Discussions für Fragen, Issues für Bugs
+- **🎯 Strukturierte Community-Bereiche:** Q&A, Ideen, Hardware-Tipps, Aufnahmen teilen
 
-## 🔄 Version 1.1.4 - 2025-09-24
+### Verbessert
+- **📞 Support-Bereich:** Klare Trennung zwischen Discussions und Issues
+- **🔗 Navigation:** Direkte Links zu Community-Features
+- **🏷️ Badge-System:** GitHub Discussions Badge hinzugefügt
+- **📖 Dokumentation:** Deutsche Übersetzung der Discussions-Willkommensnachricht
 
-### 🎉 Neue Features
-- 🔐 **Sichere Git-Automatisierung:** Vollständig automatisierte Git-Operationen
-- 🗂️ **Modulare Struktur:** Git-Automation in separaten `git-automation/` Ordner
-- 🔑 **SSH-Credential-Management:** AES-256-CBC verschlüsselte SSH-Passphrases
-- 🚀 **Automatischer SSH-Agent:** Keine manuelle Passphrase-Eingabe mehr erforderlich
-- 🛡️ **Master-Password-Schutz:** PBKDF2 Key-Derivation mit 100.000 Iterationen
-- 🧪 **Umfassende Test-Suite:** Automatisierte Tests für SSH-Agent und Git-Integration
-- 📚 **Detaillierte Dokumentation:** Setup-Anleitungen und Sicherheitsrichtlinien
+### Technisch
+- README.md erweitert um Community & Diskussionen Sektion
+- Support-Bereich reorganisiert für bessere Nutzerführung
+- Version auf v1.1.3 aktualisiert in allen relevanten Dateien
 
-### 🔧 Verbesserungen
-- 🏗️ **Repository-Organisation:** Bessere Trennung von Features und Development-Tools
-- 🔒 **Sicherheitsstandards:** Eliminierung von Klartext-Credentials
-- ⚡ **Developer Experience:** Einmalige Einrichtung für dauerhaft automatisierte Workflows
-- 📁 **Projektstruktur:** Klare Separation zwischen Hauptfunktionen und Automation
+## [1.1.2] - 2025-09-23
+### Hinzugefügt
+- **🔧 GitHub Issue Templates:** Deutsche Bug Report und Feature Request Templates
+- **📋 Repository-spezifische Anpassungen:** Hardware-spezifische Abschnitte für Pi/Kamera
+- **🤝 Community-Engagement:** Strukturierte Nutzen-Bewertung und Akzeptanzkriterien
+- **📁 .gitignore Update:** Wiki-Content Verzeichnis ausgeschlossen für besseres Repository-Management
 
-### 🔒 Sicherheit
-- ❌ **Entfernt:** Unsichere `.git_secrets.json` mit Klartext-Passphrases
-- ✅ **Hinzugefügt:** AES-verschlüsselte Credential-Speicherung
-- 🛡️ **Verbessert:** `.gitignore` für neue Git-Automation Struktur aktualisiert
-- 🔐 **Implementiert:** Sichere Memory-Bereinigung nach Operationen
+### Verbessert
+- **📝 Issue Template Struktur:** Emoji-Icons und bessere Kategorisierung
+- **🎯 Feature Request Process:** Priorisierung und Implementierungs-Bereitschaft
+- **🐛 Bug Report Qualität:** Detaillierte System-Informationen und Reproduktionsschritte
+- **🌍 Lokalisierung:** Vollständige deutsche Übersetzung aller Templates
 
-### 📖 Dokumentation
-- 🆕 **[[Git Automation]]** Wiki-Seite mit vollständiger Anleitung
-- 📋 **README-Erweiterung:** Git-Automatisierung Sektion hinzugefügt
-- 🔧 **Setup-Guides:** Schritt-für-Schritt SSH-Credential-Einrichtung
-- 🧪 **Test-Dokumentation:** Umfassende Test-Anleitungen
+### Technisch
+- Neue .github/ISSUE_TEMPLATE/ Struktur implementiert
+- Repository-spezifische Anpassungen für Vogel-Kamera-Linux
+- Automatische Label-Zuweisung für Issues
+- Verbesserte Community-Beitrag-Workflows
 
----
+## [1.1.1] - 2025-09-23
+### Behoben
+- **🔧 Kritischer Bugfix:** .env-Datei wird jetzt korrekt geladen
+- **📦 Dependencies:** Fehlende python-dotenv Abhängigkeit hinzugefügt
+- **🛠️ Konfigurationssystem:** Vollständig funktionsfähig gemacht
+- **✅ Skript-Funktionalität:** Alle Skripte getestet und lauffähig
 
-## 🔄 Version 1.1.3 - 2025-09-24
+### Hinzugefügt
+- **📦 requirements.txt** für einfache Dependency-Installation
+- **🔧 Verbesserte Installationsanweisungen** in README.md
+- **✅ Konfigurationsvalidierung** funktioniert korrekt
 
-### 🎉 Neue Features
-- 💬 **GitHub Discussions Integration:** Community-Diskussionsbereich aktiviert
-- 🤝 **Community & Diskussionen Sektion:** Neue README-Bereich für Nutzer-Interaktion
-- 📋 **Erweiterte Support-Optionen:** Klare Trennung zwischen Discussions und Issues
-- 🎯 **Strukturierte Community-Bereiche:** Q&A, Ideen, Hardware-Tipps, Aufnahmen teilen
+### Technisch
+- python-dotenv>=1.0.0 als neue Abhängigkeit
+- Automatisches Laden der .env-Datei beim Import
+- Verbesserte Fehlerbehandlung im Konfigurationssystem
 
-### 🔧 Verbesserungen
-- 📞 **Support-Bereich reorganisiert:** Bessere Nutzerführung zu richtigen Kanälen
-- 🔗 **Navigation:** Direkte Links zu Community-Features
-- 🏷️ **Badge-System:** GitHub Discussions Badge hinzugefügt
-- 📖 **Wiki-Dokumentation:** GitHub Discussions Seite hinzugefügt
+## [1.1.0] - 2025-09-23
+### Hinzugefügt
+- **🎬 YouTube-Integration:**
+  - YouTube-Kanal Sektion in README.md
+  - QR-Code für mobilen Zugriff auf Videos
+  - Video-Tutorial Verweise in der Dokumentation
+  - Automatischer QR-Code Generator (`generate_qr_codes.py`)
 
-### 🌍 Lokalisierung
-- 📝 **Deutsche Discussions-Templates:** Vollständig übersetzte Willkommensnachricht
-- 🎯 **Community-Richtlinien:** Deutsche Anleitungen für Discussions-Nutzung
+- **📱 QR-Code System:**
+  - Hauptkanal QR-Code (`qr-youtube-channel.png`)
+  - Playlists QR-Code (`qr-playlists.png`) 
+  - Abonnieren QR-Code (`qr-subscribe.png`)
+  - QR-Code Anleitung (`QR-CODE-ANLEITUNG.md`)
 
----
+- **🔧 Konfigurationsverbesserungen:**
+  - Zentrales Konfigurationssystem implementiert
+  - Sichere `.env`-basierte Konfiguration
+  - Automatische Konfigurationsvalidierung
+  - Entfernung aller hardcodierten persönlichen Daten
 
-## 🔄 Version 1.1.2 - 2025-09-23
+- **📚 Dokumentation:**
+  - Erweiterte README.md mit YouTube-Integration
+  - Vollständige Projektstruktur dokumentiert
+  - Video-Tutorial Verweise hinzugefügt
+  - Konfigurationsanleitung verbessert
 
-### 🎉 Neue Features
-- 🔧 **GitHub Issue Templates:** Deutsche Bug Report und Feature Request Templates
-- 📋 **Repository-spezifische Anpassungen:** Hardware-spezifische Abschnitte für Pi/Kamera
-- 🤝 **Community-Engagement:** Strukturierte Nutzen-Bewertung und Akzeptanzkriterien
-- 🛡️ **Security Policy:** Umfassende SECURITY.md mit Vulnerability-Reporting
-- 📊 **Version-Tracking:** Programmatische Versionsinformationen (version.py)
+### Geändert
+- Alle Python-Skripte verwenden jetzt das zentrale Konfigurationssystem
+- SSH-Verbindungsdetails über Umgebungsvariablen konfigurierbar
+- Pfade für Video/Audio-Speicherung konfigurierbar
+- .gitignore erweitert um `.venv/` und weitere Python-Dateien
 
-### 🔧 Verbesserungen
-- 📝 **Issue Template Struktur:** Emoji-Icons und bessere Kategorisierung
-- 🎯 **Feature Request Process:** Priorisierung und Implementierungs-Bereitschaft
-- 🐛 **Bug Report Qualität:** Detaillierte System-Informationen und Reproduktionsschritte
-- 🌍 **Lokalisierung:** Vollständige deutsche Übersetzung aller Templates
+### Sicherheit
+- **🔒 Sichere Veröffentlichung:** Alle persönlichen Daten entfernt
+- Konfiguration über `.env`-Dateien (nicht im Repository)
+- SSH-Schlüssel-Pfade konfigurierbar
+- Validierung warnt vor fehlender Konfiguration
 
----
+## [1.0.0] - 2025-09-23
+### Hinzugefügt
+- **Hauptfunktionalitäten:**
+  - 🎥 Hochauflösende Videoaufnahme (bis 4K) mit Raspberry Pi 5
+  - 🎵 Synchrone Audioaufnahme über USB-Mikrofon
+  - 🤖 KI-Objekterkennung mit YOLOv8 für Vogelerkennung
+  - 🌐 SSH-basierte Remote-Steuerung
+  - 📁 Automatische Dateiorganisation nach Jahr/Kalenderwoche
 
-## 🔄 Version 1.1.1 - 2025-09-23
+- **Drei spezialisierte Skripte:**
+  - `ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py` - Haupt-Aufnahmeskript mit KI
+  - `ai-had-audio-remote-param-vogel-libcamera-single.py` - Spezialisierte Audio-Aufnahme
+  - `ai-had-kamera-remote-param-vogel-libcamera-zeitlupe.py` - Zeitlupe-Aufnahmen (120fps+)
 
-### 🎉 Neue Features
-- ✨ **Wiki-Dokumentation** vollständig überarbeitet und erweitert
-- 📱 **QR-Code Integration** für schnellen Zugriff auf Aufnahmen
-- 🔧 **Adaptive Konfiguration** basierend auf Hardware-Erkennung
-- 📋 **Umfassende Logging-Infrastruktur** mit strukturierten Logs
+- **Konfigurationssystem:**
+  - Zentrales `config.py` für alle Einstellungen
+  - `.env.example` Vorlage für sichere Konfiguration
+  - Automatische Konfigurationsvalidierung
+  - Umgebungsvariablen-Support
 
-### 🐛 Bugfixes
-- 🔒 **Sensible Daten-Schutz:** .env-Datei korrekt zu .gitignore hinzugefügt
-- 🔑 **SSH-Verbindung:** Stabilere Verbindungshandhabung bei Netzwerkproblemen
-- 📷 **Libcamera-Kompatibilität:** Bessere Fehlerbehandlung bei Kamera-Initialisierung
-- 🎵 **Audio-Latenz:** Reduzierte Latenz bei USB-Mikrofonen durch ALSA-Optimierung
+- **Sicherheit & Best Practices:**
+  - Keine hardcodierten persönlichen Daten
+  - MIT-Lizenz mit Haftungsausschluss
+  - Vollständige `.gitignore` für sensible Dateien
+  - SSH-Schlüssel-Authentifizierung
 
-### 🔧 Verbesserungen
-- ⚡ **Performance:** Optimierte YOLO-Modell-Auswahl je nach verfügbarem RAM
-- 📖 **Dokumentation:** Vollständige Wiki mit Installation, Konfiguration und Troubleshooting
-- 🛠️ **Debugging:** Umfassende Debug-Tools und Diagnoseskripte hinzugefügt
-- 🔄 **Konfiguration:** Zentralisierte config.py für bessere Wartbarkeit
+- **Benutzerfreundlichkeit:**
+  - Kommandozeilen-Interface mit umfassenden Parametern
+  - Fortschrittsanzeige während Aufnahme (tqdm)
+  - Versionsinformationen (`--version`)
+  - Umfassende Fehlerbehandlung
+  - Signal-Handler für sauberes Beenden (Ctrl+C)
 
-### ⚠️ Known Issues
-- SSH-Verbindung kann bei sehr langen Aufnahmen (>30 Min) gelegentlich abbrechen
-- 4K@60fps funktioniert nicht auf allen Pi 5 Konfigurationen
-- PIL/Pillow-Installation kann bei frischen Installationen fehlschlagen
+- **Technische Features:**
+  - Multi-Threading für parallele Video/Audio-Verarbeitung
+  - Automatische FFmpeg-Konvertierung zu MP4
+  - USB-Audio-Gerät Auto-Erkennung
+  - Flexible Auflösungs- und Codec-Unterstützung
+  - ROI (Region of Interest) Support
+  - HDR-Modi und erweiterte Kamera-Einstellungen
 
----
+### Dokumentation
+- Vollständige README.md mit Setup-Anweisungen
+- Parameter-Übersichtstabelle
+- Troubleshooting-Sektion
+- SSH-Konfigurationsanleitung
+- Projektstruktur-Dokumentation
 
-## 🚀 Version 1.1.0 - 2024-12-15
+### Technische Spezifikationen
+- **Python:** >= 3.8
+- **Betriebssystem:** Linux, Raspberry Pi OS
+- **Hardware:** Raspberry Pi 5 + Kamera-Modul + USB-Mikrofon
+- **Abhängigkeiten:** paramiko, scp, tqdm, ffmpeg
+- **Kamera-Software:** libcamera/rpicam-vid
 
-### 🎉 Major Features
-- 🤖 **YOLOv8 AI-Integration:** Intelligente Vogel-Erkennung mit konfigurierbaren Modellen
-- 🎬 **Zeitlupen-Aufnahmen:** Hochgeschwindigkeits-Aufnahmen mit libcamera
-- 🔊 **Audio-Recording:** Synchrone Audio-Aufnahme parallel zu Video
-- ⚙️ **Modulare Architektur:** Saubere Trennung von Kamera-, Audio- und AI-Modulen
-
-### 🛠️ Technical Improvements
-- 📦 **Zentrale Konfiguration:** config.py für alle System-Einstellungen
-- 🔐 **Sichere SSH-Verbindungen:** Ed25519-Schlüssel und optimierte Verbindungsparameter
-- 📊 **Strukturiertes Logging:** Detaillierte Logs für Debugging und Monitoring
-- 🎯 **Error Handling:** Robuste Fehlerbehandlung und Recovery-Mechanismen
-
-### 🐛 Bugfixes
-- ❌ Hardcodierte Pfade entfernt und durch Konfigurationsvariablen ersetzt
-- 🔄 SSH-Timeouts bei großen Dateien behoben
-- 📁 Automatische Verzeichnis-Erstellung für Ausgabe-Dateien
-- 🎥 Libcamera-Parameter-Validierung verbessert
-
-### 📋 Breaking Changes
-- ⚠️ **Konfiguration:** Wechsel von hardcodierten Werten zu .env-Datei
-- ⚠️ **Pfad-Struktur:** Neue Standard-Verzeichnisse für Videos und Logs
-- ⚠️ **Python-Version:** Mindestens Python 3.8 erforderlich
-
-### 🔄 Migration Guide v1.0.x → v1.1.0
-```bash
-# 1. .env-Datei erstellen
-cp .env.example .env
-nano .env  # Ihre Einstellungen eintragen
-
-# 2. Virtual Environment aktivieren (empfohlen)
-source venv/bin/activate  # falls nicht schon aktiv
-
-# 3. Neue Dependencies installieren
-pip install -r requirements.txt
-
-# 4. SSH-Schlüssel auf Ed25519 updaten (optional aber empfohlen)
-ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519
-ssh-copy-id -i ~/.ssh/id_ed25519.pub pi@192.168.1.100
-
-# 4. Verzeichnis-Struktur anpassen
-mkdir -p videos logs audio slow_motion
-
-# 5. Alte Config-Dateien entfernen
-rm config_old.py  # Falls vorhanden
+### Dateiorganisation
+```
+~/Videos/Vogelhaus/
+├── AI-HAD/        # KI-gestützte Aufnahmen
+├── Audio/         # Reine Audio-Aufnahmen  
+└── Zeitlupe/      # Slow-Motion Videos
+    └── YYYY/MM/Wochentag__YYYY-MM-DD__HH-MM-SS/
 ```
 
 ---
 
-## 🔧 Version 1.0.3 - 2024-12-10
+## Versionierungsschema
 
-### 🐛 Hotfixes
-- 🔴 **Kritisch:** Memory-Leak bei langen Aufnahmen behoben
-- 📷 **Kamera:** Libcamera-Abhängigkeiten für Pi 5 Kompatibilität hinzugefügt
-- 🔊 **Audio:** ALSA-Konfiguration für USB-Mikrofone optimiert
+- **Major Version (X.0.0):** Breaking Changes, API-Änderungen
+- **Minor Version (0.X.0):** Neue Features, rückwärtskompatibel  
+- **Patch Version (0.0.X):** Bugfixes, kleine Verbesserungen
 
-### 🔧 Verbesserungen
-- ⚡ Startup-Zeit um 40% reduziert
-- 📊 Bessere Fortschrittsanzeige bei Video-Verarbeitung
-- 🔄 Automatische Cleanup-Routinen für temporäre Dateien
+## Entwicklungsrichtlinien
 
----
+### Für Mitwirkende
+1. Fork des Repositories erstellen
+2. Feature-Branch von `devel` erstellen
+3. Änderungen implementieren und testen
+4. CHANGELOG.md entsprechend aktualisieren
+5. Pull Request gegen `devel` erstellen
 
-## 🎬 Version 1.0.2 - 2024-12-05
-
-### 🆕 Features
-- 🎵 **Audio-Support:** Experimentelle Audio-Aufnahme mit arecord
-- 📱 **Mobile-Optimierung:** Verbesserte Anzeige auf kleinen Bildschirmen
-- 🔍 **Debug-Modus:** Erweiterte Logging-Optionen für Entwickler
-
-### 🐛 Bugfixes
-- 🌐 **Netzwerk:** Bessere Handhabung von SSH-Verbindungsabbrüchen
-- 💾 **Speicher:** Prüfung des verfügbaren Speicherplatzes vor Aufnahme
-- ⏱️ **Timing:** Korrekte Zeitstempel in verschiedenen Zeitzonen
-
-### 🔧 Performance
-- 🚀 SSH-Verbindungen werden jetzt wiederverwendet (20% schneller)
-- 💡 Intelligente Bitrate-Anpassung je nach Netzwerk-Qualität
-- 🎯 Reduzierte CPU-Last durch optimierte Video-Encoding-Parameter
+### Release-Prozess
+1. Version in `__version__.py` aktualisieren
+2. CHANGELOG.md mit finalen Änderungen aktualisieren
+3. Git-Tag erstellen: `git tag -a v1.0.0 -m "Release v1.0.0"`
+4. Tag pushen: `git push origin v1.0.0`
+5. Release auf GitHub erstellen
 
 ---
 
-## 🚀 Version 1.0.1 - 2024-11-28
-
-### 🐛 Bugfixes
-- 🔑 **SSH-Schlüssel:** Automatische Erkennung verschiedener SSH-Schlüssel-Formate
-- 📂 **Pfade:** Windows-Kompatibilität für Entwicklungs-Umgebungen
-- 🎥 **Video-Qualität:** Standardmäßig höhere Bitrate für bessere Qualität
-
-### 🔧 Verbesserungen
-- 📖 **README:** Detailliertere Installations-Anweisungen
-- ⚙️ **Konfiguration:** Beispiel-Konfigurationsdateien hinzugefügt
-- 🧪 **Tests:** Erste Unit-Tests für Basis-Funktionen
-
-### 📦 Dependencies
-- 📌 **Versionen:** Spezifische Versionen für kritische Abhängigkeiten festgelegt
-- 🔄 **Updates:** Kompatibilität mit neuesten libcamera-Versionen
-
----
-
-## 🎉 Version 1.0.0 - 2024-11-20
-
-### 🚀 Initial Release
-**Erste stabile Version des Vogel-Kamera-Linux Systems!**
-
-### 🎯 Core Features
-- 📹 **Remote-Video-Aufnahme** über SSH auf Raspberry Pi
-- 🖥️ **Desktop-Steuerung** von Windows/Linux/macOS
-- 📷 **Libcamera-Integration** für moderne Pi-Kameras (Pi 4/5)
-- ⚙️ **Konfigurierbare Parameter** (Auflösung, FPS, Dauer)
-- 🔐 **Sichere SSH-Verbindungen** mit Schlüssel-Authentifizierung
-
-### 🛠️ Technical Stack
-- **Python 3.8+** als Haupt-Sprache
-- **Paramiko** für SSH-Verbindungen
-- **Libcamera** für moderne Kamera-Hardware
-- **OpenCV** für Video-Verarbeitung
-- **Raspberry Pi OS** als Ziel-System
-
-### 📋 Supported Hardware
-- ✅ **Raspberry Pi 4B** (alle RAM-Varianten)
-- ✅ **Raspberry Pi 5** (4GB/8GB)
-- ✅ **Pi Camera Module 3** (12MP)
-- ✅ **Pi Camera Module 2** (8MP)
-- ✅ **Drittanbieter-Kameras** mit libcamera-Support
-
-### 🎬 Aufnahme-Modi
-- **Standard-Video:** 1080p@30fps, H.264 Encoding
-- **Hochauflösend:** 4K@30fps für detaillierte Aufnahmen
-- **Performance:** 720p@60fps für flüssige Bewegungen
-- **Langzeit:** Optimiert für stundenlange Aufnahmen
-
-### 🔧 System-Anforderungen
-**Desktop-System (Steuerung):**
-- Python 3.8 oder höher
-- 2GB freier Speicher
-- Netzwerk-Verbindung zum Raspberry Pi
-
-**Raspberry Pi (Kamera):**
-- Raspberry Pi 4B/5 mit mindestens 2GB RAM
-- Raspberry Pi OS (64-bit empfohlen)
-- Libcamera-apps installiert
-- SSH aktiviert
-- 32GB+ microSD-Karte (Class 10)
-
-### 🏁 Erste Schritte
-```bash
-# Repository klonen
-git clone https://github.com/kamera-linux/vogel-kamera-linux.git
-cd vogel-kamera-linux
-
-# Virtual Environment erstellen
-python3 -m venv venv
-source venv/bin/activate
-
-# Dependencies installieren
-pip install -r requirements.txt
-
-# SSH-Schlüssel einrichten
-ssh-keygen -t rsa -b 4096
-ssh-copy-id pi@192.168.1.100
-
-# Erste Aufnahme starten
-python ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py --duration 5
-```
-
----
-
-## 🔮 Roadmap & Ausblick
-
-### 📅 Geplante Versionen
-
-#### 🎯 v1.2.0 - Q1 2025
-- 🌐 **Web-Interface** für Browser-basierte Steuerung
-- 📡 **MQTT-Integration** für IoT-Systeme
-- 🤖 **Multi-Species-AI** für erweiterte Vogel-Erkennung
-- ⚡ **Performance-Dashboard** mit System-Monitoring
-
-#### 🎯 v1.3.0 - Q2 2025
-- 📱 **Mobile App** (iOS/Android) für Remote-Steuerung
-- ☁️ **Cloud-Integration** (Google Drive, Dropbox)
-- 📊 **Analytics-Dashboard** mit Langzeit-Statistiken
-- 🔌 **Plugin-System** für Erweiterungen
-
-#### 🎯 v1.4.0 - Q3 2025
-- 🎬 **Zeitraffer-Automatisierung**
-- 🔊 **Erweiterte Audio-Analyse** (Vogelgesang-Erkennung)
-- 🤝 **Multi-Kamera-Koordination**
-- 💡 **Smart-Hardware-Integration** (LEDs, Sensoren)
-
-#### 🎯 v2.0.0 - Q4 2025
-- 🌍 **Community-Platform** für Daten-Sharing
-- 🧠 **Fortgeschrittene KI** mit lokalen Modellen
-- 🏭 **Professional-Features** für Forschung
-- 🔬 **Wissenschaftliche Daten-Export**
-
----
-
-## 📊 Versionsstatistiken
-
-### 📈 Code-Metriken
-
-| Version | Python LoC | Features | Bugfixes | Contributors |
-|---------|------------|----------|----------|--------------|
-| 1.1.1   | ~2,500     | 4        | 6        | 2           |
-| 1.1.0   | ~2,200     | 8        | 5        | 2           |
-| 1.0.3   | ~1,800     | 1        | 3        | 1           |
-| 1.0.2   | ~1,600     | 3        | 4        | 1           |
-| 1.0.1   | ~1,400     | 0        | 3        | 1           |
-| 1.0.0   | ~1,200     | 5        | 0        | 1           |
-
-### 🎯 Performance-Verbesserungen
-
-| Metrik | v1.0.0 | v1.1.0 | v1.1.1 | Verbesserung |
-|--------|--------|--------|--------|--------------|
-| Startup-Zeit | 15s | 12s | 9s | 40% schneller |
-| Memory Usage | 180MB | 145MB | 120MB | 33% weniger |
-| AI Inference | N/A | 2.3s | 1.8s | 22% schneller |
-| SSH Setup | 8s | 6s | 4s | 50% schneller |
-
----
-
-## 🔄 Migration-Guides
-
-### 🔧 v1.0.x → v1.1.x Migration
-
-#### ⚠️ Breaking Changes
-1. **Konfiguration:** Hardcodierte Parameter müssen in .env-Datei
-2. **Pfade:** Neue Standard-Verzeichnisse
-3. **Dependencies:** Neue AI-Bibliotheken erforderlich
-
-#### 📋 Schritt-für-Schritt Migration
-```bash
-# 1. Backup erstellen
-cp -r vogel-kamera-linux vogel-kamera-linux-backup
-
-# 2. Repository aktualisieren
-git pull origin main
-
-# 3. .env-Datei konfigurieren
-cp .env.example .env
-nano .env
-
-# Mindest-Konfiguration in .env:
-# SSH_HOST=192.168.1.100
-# SSH_USER=pi
-# SSH_KEY_PATH=/home/user/.ssh/id_rsa
-# OUTPUT_DIR=./videos
-# LOG_DIR=./logs
-
-# 4. Virtual Environment aktivieren (falls vorhanden)
-source venv/bin/activate  # Linux/macOS
-
-# 5. Neue Dependencies installieren
-pip install --upgrade -r requirements.txt
-
-# 6. Verzeichnisse erstellen
-mkdir -p videos logs audio slow_motion
-
-# 6. Erste Testaufnahme
-python ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py --duration 2
-```
-
-#### 🔍 Migration-Validierung
-```bash
-# Testen, ob Migration erfolgreich war
-python -c "
-from config import Config
-print('✅ Konfiguration geladen')
-print(f'SSH Host: {Config.SSH_HOST}')
-print(f'Output Dir: {Config.OUTPUT_DIR}')
-"
-
-# SSH-Verbindung testen
-ssh -o ConnectTimeout=5 pi@192.168.1.100 'echo SSH OK'
-
-# Erste Aufnahme testen
-python ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py --duration 1
-```
-
----
-
-## 🐛 Bekannte Probleme (Historisch)
-
-### ❌ v1.1.0 Known Issues (Behoben in v1.1.1)
-- **Issue #001:** SSH-Timeouts bei längeren Aufnahmen
-  - **Behoben:** Robustes Connection-Management implementiert
-- **Issue #002:** .env-Datei wurde versehentlich committed
-  - **Behoben:** .gitignore erweitert, Git-History bereinigt
-- **Issue #003:** PIL-Import-Fehler bei QR-Code-Generierung
-  - **Behoben:** Bessere Dependency-Verwaltung in requirements.txt
-
-### ❌ v1.0.3 Known Issues (Behoben in v1.1.0)
-- **Issue #004:** Hardcodierte IP-Adressen und Pfade
-  - **Behoben:** Zentralisierte Konfiguration mit config.py
-- **Issue #005:** Keine AI-Integration
-  - **Behoben:** YOLOv8-Integration für Vogel-Erkennung
-
----
-
-## 📝 Changelog-Format
-
-Wir folgen dem [Semantic Versioning](https://semver.org/) Standard:
-
-### 🔢 Versionsnummern
-- **MAJOR.MINOR.PATCH** (z.B. 1.2.3)
-- **MAJOR:** Breaking changes, neue API
-- **MINOR:** Neue Features, rückwärts-kompatibel
-- **PATCH:** Bugfixes, kleinere Verbesserungen
-
-### 📋 Kategorien
-- 🎉 **Neue Features** - Neue Funktionalitäten
-- 🐛 **Bugfixes** - Fehlerbehebungen
-- 🔧 **Verbesserungen** - Performance/UX-Optimierungen
-- ⚠️ **Breaking Changes** - Inkompatible Änderungen
-- 🔒 **Sicherheit** - Security-Updates
-- 📖 **Dokumentation** - Docs/Wiki-Updates
-- 🧪 **Tests** - Test-Verbesserungen
-- 🔄 **Interne Änderungen** - Refactoring, Code-Cleanup
-
-### 📌 Symbole & Status
-- ✅ **Implementiert** - Feature vollständig verfügbar
-- 🔄 **In Arbeit** - Aktiv in Entwicklung
-- 📋 **Geplant** - Für nächste Version vorgesehen
-- 💭 **Konzept** - Ideen-Phase
-- ❌ **Verworfen** - Nicht weiter verfolgt
-- 🔴 **Kritisch** - Sofortige Aufmerksamkeit erforderlich
-
----
-
-**📅 Letzte Aktualisierung:** 06. Oktober 2025  
-**🔗 Vollständige Versionshistorie:** [GitHub Releases](https://github.com/kamera-linux/vogel-kamera-linux/releases)  
-**🐛 Issues melden:** [GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues)  
-**💬 Diskussionen:** [GitHub Discussions](https://github.com/kamera-linux/vogel-kamera-linux/discussions)
+**Hinweis:** Vor Version 1.0.0 können breaking changes in Minor-Versionen auftreten.
