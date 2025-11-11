@@ -11,7 +11,7 @@ Willkommen im umfassenden Wiki für das vogel-kamera-linux Projekt!
 - **Lizenz:** MIT
 - **Letztes Update:** 11.11.2025
 
-## � v2.0.0 - Unified Camera Monitor
+## 🎯 v2.0.0 - Unified Camera Monitor
 
 > ⚠️ **BREAKING CHANGES:** v2.0.0 führt eine **komplett neue Architektur** ein!
 > - **Unified Monitor** ersetzt Remote-Control Scripts
@@ -96,10 +96,10 @@ python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py
 - **[[Debug Guide]]** - Debugging und Logs
 
 ### 📦 Legacy & Migration
-- **[[Legacy Systems]]** - � v1.x Remote-Control Scripts (deprecated)
+- **[[Legacy Systems]]** - 🆕 v1.x Remote-Control Scripts (deprecated)
 - **[Migration Guide](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/legacy/README.md)** - v1.x → v2.0 Migration
 
-### �🎪 Events & Community
+### 🎪 Events & Community
 - **[[Event Management]]** - Vorträge und Präsentationen
 - **[[Contributing]]** - Zum Projekt beitragen
 - **[[Feature Requests]]** - Neue Features vorschlagen
