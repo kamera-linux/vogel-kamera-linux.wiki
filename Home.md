@@ -4,7 +4,7 @@ Willkommen im umfassenden Wiki für das vogel-kamera-linux Projekt!
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v2.0.1 � **Stability & CLI Enhancements**
+- **Aktuelle Version:** v2.0.1 🔧 **Stability & CLI Enhancements**
 - **Python:** 3.13+ (Trixie erforderlich)
 - **Unterstützte OS:** Raspberry Pi OS Trixie (Debian 13)
 - **Legacy:** v1.3.x (Remote-Control) verfügbar in `legacy/` Verzeichnis
