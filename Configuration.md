@@ -2,7 +2,63 @@
 
 Detaillierte Anleitung zur Konfiguration von Vogel-Kamera-Linux.
 
-## 📄 .env-Datei Konfiguration
+> **📌 v2.0.1+:** Das Unified Monitoring System nutzt primär **CLI-Parameter** statt .env-Dateien.  
+> Legacy-Skripte (v1.x) verwenden weiterhin .env-Konfiguration.
+
+---
+
+## 🎬 Unified Monitor CLI-Parameter (v2.0+)
+
+### Grundlegende Verwendung
+```bash
+./start-unified-monitoring.sh [MODE] [OPTIONS]
+```
+
+### Verfügbare Modi
+
+| Modus | Auflösung | FPS | Beschreibung |
+|-------|-----------|-----|--------------|
+| `normal` | 1920x1080 | 30 | Standard-Aufnahme (Default) |
+| `slowmo` | 1536x864 | 120 | Zeitlupe mit 5 FPS-Varianten (5/10/20/30/120fps) |
+| `4k` | 4096x2160 | 25 | Cinema 4K (DCI Standard) |
+| `ai-had` | 1920x1080 | 30 | AI-HAD mit Audio-Erkennung |
+
+### CLI-Optionen
+
+| Option | Beschreibung | Standard | Beispiel |
+|--------|--------------|----------|----------|
+| `-h, --help` | Hilfe anzeigen | - | `./start-unified-monitoring.sh --help` |
+| `--threshold VALUE` | Erkennungs-Schwellenwert | 0.5 | `--threshold 0.7` |
+| `--cooldown SECONDS` | Cooldown zwischen Aufnahmen | 15 | `--cooldown 5` |
+| `--trigger SECONDS` | Trigger-Dauer für Erkennung | 1.0 | `--trigger 0.5` |
+| `--audio-threshold VAL` | Audio-Schwellenwert (AI-HAD) | 0.3 | `--audio-threshold 0.25` |
+
+### Umgebungsvariablen (Optional)
+
+| Variable | Beschreibung | Standard |
+|----------|--------------|----------|
+| `SSH_KEY` | SSH-Schlüssel Pfad | `~/.ssh/id_rsa_ai-had` |
+| `SSH_USER` | SSH-Benutzername | `roimme` |
+| `SSH_HOST` | Raspberry Pi Hostname | `raspberrypi-5-ai-had` |
+
+### Beispiele
+```bash
+# Zeitlupe mit höherem Threshold
+./start-unified-monitoring.sh slowmo --threshold 0.7 --cooldown 5
+
+# Cinema 4K mit angepassten Parametern
+./start-unified-monitoring.sh 4k --threshold 0.6 --trigger 0.3
+
+# AI-HAD mit Audio-Erkennung
+./start-unified-monitoring.sh ai-had --audio-threshold 0.25
+
+# Mit alternativer SSH-Konfiguration
+SSH_HOST=mein-pi.local ./start-unified-monitoring.sh slowmo
+```
+
+---
+
+## 📄 .env-Datei Konfiguration (Legacy v1.x)
 
 Die `.env`-Datei enthält alle wichtigen Konfigurationsparameter für Ihr System.
 

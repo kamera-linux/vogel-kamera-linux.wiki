@@ -2,7 +2,125 @@
 
 Praktische Anwendungsbeispiele für Vogel-Kamera-Linux.
 
-## 🚀 Schnellstart-Beispiele
+> **📌 v2.0.1+:** Unified Monitoring System (v2.0+) Beispiele am Anfang.  
+> Legacy-Skripte (v1.x) weiter unten.
+
+---
+
+## 🚀 Unified Monitor Beispiele (v2.0+)
+
+### Basis-Modi Schnellstart
+
+#### 📹 Normal-Modus (1080p @ 30fps)
+```bash
+cd auto-start-kamera
+./start-unified-monitoring.sh normal
+```
+
+#### 🎬 Zeitlupe (120fps, 5 FPS-Varianten)
+```bash
+./start-unified-monitoring.sh slowmo
+```
+
+#### 🎥 Cinema 4K (4096x2160 @ 25fps)
+```bash
+./start-unified-monitoring.sh 4k
+```
+
+#### 🎤 AI-HAD mit Audio
+```bash
+./start-unified-monitoring.sh ai-had
+```
+
+### Parameter-Kombinationen
+
+#### Hoher Threshold für weniger False-Positives
+```bash
+# Nur sehr sichere Erkennungen
+./start-unified-monitoring.sh slowmo --threshold 0.8
+```
+
+#### Kürzerer Cooldown für mehr Aufnahmen
+```bash
+# 5 Sekunden Pause zwischen Aufnahmen
+./start-unified-monitoring.sh normal --threshold 0.6 --cooldown 5
+```
+
+#### Schnellerer Trigger für reaktive Aufnahmen
+```bash
+# 0.3s Trigger statt 1.0s
+./start-unified-monitoring.sh slowmo --trigger 0.3 --cooldown 10
+```
+
+#### AI-HAD mit niedriger Audio-Schwelle
+```bash
+# Empfindlichere Audio-Erkennung
+./start-unified-monitoring.sh ai-had --audio-threshold 0.2 --threshold 0.5
+```
+
+### Komplexe Szenarien
+
+#### Morgendliche High-Quality Zeitlupe
+```bash
+# 6:00 - 10:00 Uhr, hohe Qualität, sensibler
+./start-unified-monitoring.sh slowmo \
+    --threshold 0.4 \
+    --cooldown 20 \
+    --trigger 1.0
+```
+
+#### Cinema 4K für Presentations
+```bash
+# Maximale Qualität, konservative Erkennung
+./start-unified-monitoring.sh 4k \
+    --threshold 0.7 \
+    --cooldown 30 \
+    --trigger 0.5
+```
+
+#### Aggressive Erkennung für Forschung
+```bash
+# Viele Aufnahmen, niedrige Schwelle
+./start-unified-monitoring.sh normal \
+    --threshold 0.3 \
+    --cooldown 5 \
+    --trigger 0.5
+```
+
+### Remote Control Beispiele
+
+#### Monitor starten
+```bash
+./remote-unified-control.sh --start slowmo
+```
+
+#### Monitor stoppen
+```bash
+./remote-unified-control.sh --stop
+```
+
+#### Status abfragen
+```bash
+./remote-unified-control.sh --status
+```
+
+#### Logs anzeigen
+```bash
+# Letzte 100 Zeilen
+./remote-unified-control.sh --logs 100
+
+# Live-Logs folgen
+./remote-unified-control.sh --follow-logs
+```
+
+#### Neustart mit anderem Modus
+```bash
+./remote-unified-control.sh --restart 4k
+```
+
+---
+
+## 🔧 Legacy Skripte Beispiele (v1.x)
 
 ### Basis-Videoaufnahme (5 Minuten, HD)
 ```bash

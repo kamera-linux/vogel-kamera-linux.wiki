@@ -4,40 +4,33 @@ Willkommen im umfassenden Wiki für das vogel-kamera-linux Projekt!
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v2.0.0 🚀 **MAJOR RELEASE**
+- **Aktuelle Version:** v2.0.1 � **Stability & CLI Enhancements**
 - **Python:** 3.13+ (Trixie erforderlich)
 - **Unterstützte OS:** Raspberry Pi OS Trixie (Debian 13)
 - **Legacy:** v1.3.x (Remote-Control) verfügbar in `legacy/` Verzeichnis
 - **Lizenz:** MIT
-- **Letztes Update:** 11.11.2025
+- **Letztes Update:** 16.11.2025
 
-## 🎯 v2.0.0 - Unified Camera Monitor
+## 🎯 v2.0.1 - Stability & CLI Enhancements
 
-> ⚠️ **BREAKING CHANGES:** v2.0.0 führt eine **komplett neue Architektur** ein!
-> - **Unified Monitor** ersetzt Remote-Control Scripts
-> - **Läuft direkt auf Raspberry Pi** (kein SSH-Overhead mehr)
-> - **Single-Process-Design** (keine Kamera-Konflikte)
-> - **Legacy Scripts** verfügbar unter `legacy/` für Migration
+> 🔧 **Patch Release:** v2.0.1 verbessert die Stabilität und fügt Cinema 4K, AI-HAD und vollständige CLI-Parameter hinzu.
 
-### 🚀 Key Features
+### ✨ Neue Features in v2.0.1
 
-- **🎯 Unified Camera Monitor** - Single-Process für Preview + AI + Recording
-- **🚦 Traffic Light System** - Real-time Health Monitoring (🟢🟡🔴)
-- **🔥 Auto-Shutdown** - Hardware-Schutz bei >75°C CPU-Temperatur
-- **🌐 Multilingual Docs** - Vollständige Dokumentation in 🇬🇧 🇩🇪 🇯🇵
-- **⚡ 70% Latenz-Reduktion** - Eliminierung von SSH/TCP-Overhead
-- **🔒 Verbesserte Sicherheit** - Keine SSH-Abhängigkeit für Kernfunktionalität
+- **🎬 Cinema 4K Mode** - 4096x2160 @ 25fps (DCI Standard)
+- **🎤 AI-HAD Mode** - Audio-Erkennung Integration
+- **⚙️ Full CLI Support** - `--help`, `--threshold`, `--cooldown`, `--trigger`, `--audio-threshold`
+- **📹 Auto Video Sync** - Sofortige Übertragung nach Konvertierung (event-driven)
 
-### 📊 Performance Improvements
+### 🐛 Kritische Fixes
 
-| Metric | v1.x | v2.0 | Verbesserung |
-|--------|------|------|--------------|
-| Latenz | 450ms | 80ms | **-82%** |
-| CPU Load | 65% | 42% | **-35%** |
-| RAM | 12% | 7% | **-42%** |
-| Startup | 3.2s | 0.8s | **-75%** |
+- **SSH Stability** - Kein Skript-Abbruch mehr durch `pipefail`
+- **Calendar Week** - ISO-Wochenformat (`%V` statt `%W`)
+- **Path Extraction** - Korrektes Jahr/Woche-Parsing (2025/46/ statt 2025/2025/)
+- **Auto-Reconnect** - SSH-Wiederverbindung bei Fehlern
 
-> 📖 **[Release Notes v2.0.0](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/releases/RELEASE_NOTES_v2.0.0.md)**  
+> � **[Release Notes v2.0.1](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v2.0.1)**  
+> 📖 **[Release Notes v2.0.0](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/releases/v2.0.0/RELEASE_NOTES_v2.0.0.md)**  
 > 📖 **[Migration Guide](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/legacy/README.md)**  
 > 📖 **[[Unified Monitor]] Wiki-Seite** (vollständige Dokumentation)
 
