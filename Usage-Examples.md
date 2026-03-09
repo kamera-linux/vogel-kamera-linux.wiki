@@ -1,103 +1,397 @@
-# 🎥 Usage Examples
+# 🎥 Usage Examples v2.1.0
 
-Praktische Anwendungsbeispiele für Vogel-Kamera-Linux.
+Praktische Anwendungsbeispiele für vogel-kamera-linux v2.1.0 Dual-Architecture System.
 
-> **📌 v2.0.1+:** Unified Monitoring System (v2.0+) Beispiele am Anfang.  
-> Legacy-Skripte (v1.x) weiter unten.
+> ℹ️ **v2.1.0:** Zwei spezialisierte Modi - AUTO-RECORD (KI) vs MANUAL-RECORD (Video only).  
+> Wählen Sie den Modus je nach Anforderung.
 
 ---
 
-## 🚀 Unified Monitor Beispiele (v2.0+)
+## 🤖 AUTO-RECORD Beispiele (Mit YOLO26n Vogeldetection)
 
-### Basis-Modi Schnellstart
-
-#### 📹 Normal-Modus (1080p @ 30fps)
+### Einfacher Start
 ```bash
-cd auto-start-kamera
-./start-unified-monitoring.sh normal
+# Standard 24/7 Vogelbeobachtung
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py
 ```
 
-#### 🎬 Zeitlupe (120fps, 5 FPS-Varianten)
+### Mit unterschiedlichen Sensitivitäten
+
+#### Empfindlich (mehr False Positives, aber weniger verpasste Vögel)
 ```bash
-./start-unified-monitoring.sh slowmo
-```
-
-#### 🎥 Cinema 4K (4096x2160 @ 25fps)
-```bash
-./start-unified-monitoring.sh 4k
-```
-
-#### 🎤 AI-HAD mit Audio
-```bash
-./start-unified-monitoring.sh ai-had
-```
-
-### Parameter-Kombinationen
-
-#### Hoher Threshold für weniger False-Positives
-```bash
-# Nur sehr sichere Erkennungen
-./start-unified-monitoring.sh slowmo --threshold 0.8
-```
-
-#### Kürzerer Cooldown für mehr Aufnahmen
-```bash
-# 5 Sekunden Pause zwischen Aufnahmen
-./start-unified-monitoring.sh normal --threshold 0.6 --cooldown 5
-```
-
-#### Schnellerer Trigger für reaktive Aufnahmen
-```bash
-# 0.3s Trigger statt 1.0s
-./start-unified-monitoring.sh slowmo --trigger 0.3 --cooldown 10
-```
-
-#### AI-HAD mit niedriger Audio-Schwelle
-```bash
-# Empfindlichere Audio-Erkennung
-./start-unified-monitoring.sh ai-had --audio-threshold 0.2 --threshold 0.5
-```
-
-### Komplexe Szenarien
-
-#### Morgendliche High-Quality Zeitlupe
-```bash
-# 6:00 - 10:00 Uhr, hohe Qualität, sensibler
-./start-unified-monitoring.sh slowmo \
-    --threshold 0.4 \
-    --cooldown 20 \
-    --trigger 1.0
-```
-
-#### Cinema 4K für Presentations
-```bash
-# Maximale Qualität, konservative Erkennung
-./start-unified-monitoring.sh 4k \
-    --threshold 0.7 \
-    --cooldown 30 \
-    --trigger 0.5
-```
-
-#### Aggressive Erkennung für Forschung
-```bash
-# Viele Aufnahmen, niedrige Schwelle
-./start-unified-monitoring.sh normal \
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py \
     --threshold 0.3 \
+    --cooldown 3 \
+    --trigger 5
+```
+
+#### Balanced (empfohlen)
+```bash
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py \
+    --threshold 0.5 \
+    --cooldown 10 \
+    --trigger 8
+```
+
+#### Selektiv (nur starke Erkennungen)
+```bash
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py \
+    --threshold 0.7 \
+    --cooldown 15 \
+    --trigger 10
+```
+
+### Mit Audio-Aufnahme
+
+#### 24/7 mit Audio für Vogelgesang
+```bash
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py \
+    --enable-audio \
+    --threshold 0.5 \
+    --cooldown 10
+
+# Output: MP4 mit Video + Audio Track
+# Dateiname: /home/pi/Videos/vogel-kamera-linux/auto-record/*_merged.mp4
+```
+
+#### Morning Beobachtung (empfindlich + Audio)
+```bash
+# 6:00-10:00 Uhr, sensibler für mehr Vögel
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py \
+    --enable-audio \
+    --threshold 0.4 \
     --cooldown 5 \
-    --trigger 0.5
+    --trigger 5
+
+# Aktualisiert jeden erkannten Vogel live in Video-Outputs
 ```
 
-### Remote Control Beispiele
-
-#### Monitor starten
+#### Nacht-Monitoring (konservativ)
 ```bash
-./remote-unified-control.sh --start slowmo
+# Nachts: weniger False Positives (Insekten/Wind)
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py \
+    --threshold 0.8 \
+    --cooldown 20 \
+    --trigger 15
+
+# Nur sehr sichere Erkennungen
 ```
 
-#### Monitor stoppen
+### Längere Sessions mit Logging
 ```bash
-./remote-unified-control.sh --stop
+# Terminal-Ausgabe + Datei-Logging
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py \
+    2>&1 | tee ~/Logs/vogel-kamera-linux/auto-record-$(date +%Y%m%d_%H%M%S).log
+
+# Logdatei: ~/Logs/vogel-kamera-linux/auto-record-20250309_143000.log
 ```
+
+---
+
+## 📹 MANUAL-RECORD Beispiele (Pure Video ohne KI)
+
+### Quick Test (30 Sekunden HD)
+```bash
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py \
+    --width 1920 \
+    --height 1080 \
+    --fps 30 \
+    --duration 30
+```
+
+### Standard Aufnahme (1 Minute)
+```bash
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py \
+    --duration 60
+```
+
+### Mit Audio
+```bash
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py \
+    --enable-audio \
+    --duration 60
+
+# Output: .mp4 mit Video + Audio Track
+```
+
+### Cinema 4K Aufnahme (Lange Session)
+```bash
+# 4096x2160 @ 25fps, 10 Minuten, mit Audio
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py \
+    --width 4096 \
+    --height 2160 \
+    --fps 25 \
+    --duration 600 \
+    --enable-audio
+
+# Dateisize: ~2.5GB für 10 Minuten
+# Speicherort: /home/pi/Videos/vogel-kamera-linux/manual-record/*.mp4
+```
+
+### Low-Bandwidth Streaming Format
+```bash
+# HD Ready, niedrig-bitrate für Updates
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py \
+    --width 1280 \
+    --height 720 \
+    --fps 24 \
+    --quality low \
+    --duration 300
+```
+
+### Dokumentation-Quality
+```bash
+# Höchste Qualität für Publishing
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py \
+    --width 1920 \
+    --height 1080 \
+    --fps 60 \
+    --quality high \
+    --enable-audio \
+    --duration 120
+```
+
+---
+
+## 💻 Client-PC SSH Remote Control
+
+Vom Client-PC aus über SSH Orchestration:
+
+### Starten
+```bash
+cd ~/vogel-kamera-linux/unified-monitor-client
+
+# AUTO-RECORD (Standard)
+./start-unified-monitoring.sh auto
+
+# MANUAL-RECORD
+./start-unified-monitoring.sh manual --duration 300
+
+# Mit Custom Parameter
+./start-unified-monitoring.sh auto --threshold 0.6 --cooldown 5
+```
+
+### Status prüfen
+```bash
+./monitor-status.sh
+
+# Ausgabe:
+# Monitor Status: RUNNING (PID: 2345)
+# CPU: 45.2% | RAM: 6.3% | Temp: 52.1°C
+# Videos: 15 aufgezeichnet | Gesamtgröße: 3.2GB
+```
+
+### Beobachtungen anschauen (SSH Sync)
+```bash
+# Videos den letzten 10 Minuten sync
+./sync-videos.sh --recent 10
+
+# Lokale Video-Liste
+ls -lh ~/Videos/vogel-kamera-sync/*.mp4 | head -5
+```
+
+### Beenden
+```bash
+./stop-unified-monitoring.sh
+
+# Warte auf sauberen Shutdown (max 30s)
+```
+
+---
+
+## 🎯 Use-Case Szenarien
+
+### Szenario 1: Langzeit 24/7 Monitoring
+
+**Anforderung:** Kontinuierliche Vogelbeobachtung mit Speicher-Effizienz
+
+```bash
+# Auf Raspberry Pi - Systemd Service
+sudo systemctl start vogel-kamera-auto.service
+
+# oder manuell mit nohup:
+nohup python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py \
+    --threshold 0.6 \
+    --cooldown 10 \
+    > ~/Logs/vogel-kamera-linux/auto-24h.log 2>&1 &
+```
+
+**Parameter:**
+- `threshold 0.6`: Balance zwischen Erkennungen und False Positives
+- `cooldown 10`: 10s Pause zwischen Aufnahmen (Speicher sparen)
+- `enable-audio`: Ja, für Vogelgesang-Dokumentation
+
+---
+
+### Szenario 2: Dokumentations-Projekt (4K Cinema)
+
+**Anforderung:** Hochwertige 4K Aufnahmen für YouTube/Publikation
+
+```bash
+# Beste Qualität, mehrere Sessions
+for i in {1..12}; do
+  python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py \
+    --width 4096 \
+    --height 2160 \
+    --fps 25 \
+    --duration 600 \
+    --quality high \
+    --enable-audio
+  echo "Session $i complete. Warte 5min..."
+  sleep 300
+done
+```
+
+**Ergebnis:** 
+- 12×10min = 2 Stunden 4K Video
+- Mit Audio-Track für Vogelgesänge
+- ~3GB pro Session
+
+---
+
+### Szenario 3: Wissenschaftliche Analyse (AUTO-RECORD)
+
+**Anforderung:** Maximale Detektion für Analyse-Daten
+
+```bash
+# Empfindlich, alle Erkennungen erfassen
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py \
+    --threshold 0.3 \
+    --cooldown 3 \
+    --trigger 3 \
+    --enable-audio \
+    2>&1 | tee ~/Logs/vogel-kamera-linux/research-session-$(date +%Y%m%d).log
+
+# Output:
+# - Viele Videos (auch kleinere Vögel)
+# - Detaillierte Logs mit Erkennungsscores
+# - Audio für Gesang-Analyse
+```
+
+**Export & Analyse:**
+```bash
+# Videos auflisten mit Größe
+find ~/Videos/vogel-kamera-linux/auto-record -type f -name "*.mp4" \
+  -exec ls -lh {} \; | awk '{print $9, $5}'
+
+# Statistiken erstellen
+find ~/Videos/vogel-kamera-linux/auto-record -type f -name "*.mp4" | wc -l
+du -sh ~/Videos/vogel-kamera-linux/auto-record
+```
+
+---
+
+### Szenario 4: Mobile Quick-Test
+
+**Anforderung:** Schnelle Test-Aufnahme für System-Check
+
+```bash
+# Einfach nur testen ob System läuft
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py \
+    --duration 30 \
+    --width 1280 \
+    --height 720
+
+# Result: 30-Sekunden Video für Quick-Check
+```
+
+---
+
+## 🔧 Bash-Wrapper für Automation
+
+### Einfacher Starter-Script
+
+Datei: `~/start-bird-camera.sh`
+```bash
+#!/bin/bash
+
+MODE=${1:-auto}
+DURATION=${2:-0}  # 0 = infinite
+
+case $MODE in
+  auto)
+    python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py \
+      --threshold 0.5 --cooldown 10 --enable-audio
+    ;;
+  manual)
+    if [ "$DURATION" -gt 0 ]; then
+      python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py \
+        --duration $DURATION --enable-audio
+    else
+      python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py --enable-audio
+    fi
+    ;;
+  *)
+    echo "Usage: $0 {auto|manual} [duration_seconds]"
+    ;;
+esac
+```
+
+Usage:
+```bash
+chmod +x ~/start-bird-camera.sh
+
+# AUTO-RECORD starten
+~/start-bird-camera.sh auto
+
+# MANUAL-RECORD für 5 Minuten
+~/start-bird-camera.sh manual 300
+```
+
+---
+
+## 📊 Monitoring & Logfile-Analyse
+
+### Live-Monitoring
+```bash
+# Log-Datei live anschauen
+tail -f ~/Logs/vogel-kamera-linux/monitor.log
+
+# Mit Highlighting der Erkennungen
+tail -f ~/Logs/vogel-kamera-linux/monitor.log | grep --color=auto "DETECTION"
+```
+
+### Statistiken erstellen
+```bash
+# Anzahl Erkennungen pro Stunde
+grep "DETECTION" ~/Logs/vogel-kamera-linux/monitor.log | \
+  awk '{print $1 " " substr($2,1,2)}' | \
+  sort | uniq -c
+
+# Durchschnittliche Confidence der Erkennungen
+grep "DETECTION" ~/Logs/vogel-kamera-linux/monitor.log | \
+  grep -oP 'confidence: \K[0-9.]+' | \
+  awk '{sum+=$1; n++} END {print "Average confidence:", sum/n}'
+```
+
+---
+
+## 🆘 Troubleshooting & Debug
+
+### Trockentest (Keine Aufnahme)
+```bash
+# Simuliert Erkennung ohne zu speichern
+YOLO_DRY_RUN=1 python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py \
+  --threshold 0.5 --duration 30
+```
+
+### Verbose Logging
+```bash
+# Detaillierte Debug-Ausgaben
+DEBUG=1 python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py --enable-audio
+```
+
+### Nur Audio Test
+```bash
+# Testet Audio-Recording separat
+arecord -f CD -r 44100 -d 10 ~/test-audio.wav
+ffplay ~/test-audio.wav
+```
+
+---
+
+**📖 Mehr Infos:** → [[Configuration]] für detaillierte Parameterinformationen  
+**📖 Mehr Infos:** → [[Recording Modes]] für AUTO vs MANUAL Vergleich
 
 #### Status abfragen
 ```bash

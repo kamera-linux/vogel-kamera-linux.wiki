@@ -1,83 +1,327 @@
-# ⚙️ Configuration
+# ⚙️ Configuration v2.1.0
 
-Detaillierte Anleitung zur Konfiguration von Vogel-Kamera-Linux.
+Konfiguration und CLI-Parameter für vogel-kamera-linux v2.1.0 Dual-Architecture System.
 
-> **📌 v2.0.1+:** Das Unified Monitoring System nutzt primär **CLI-Parameter** statt .env-Dateien.  
-> Legacy-Skripte (v1.x) verwenden weiterhin .env-Konfiguration.
+> ℹ️ **v2.1.0:** Zwei spezialisierte Modi mit unterschiedlichen Parametern.  
+> AUTO-RECORD verwendet Picamera2 + YOLO26n, MANUAL-RECORD nutzt rpicam-vid pure Video.
 
 ---
 
-## 🎬 Unified Monitor CLI-Parameter (v2.0+)
+## 🤖 AUTO-RECORD CLI-Parameter
+
+Für `unified-camera-monitor-auto.py` (Mit YOLO26n Vogeldetection + Threading).
 
 ### Grundlegende Verwendung
 ```bash
-./start-unified-monitoring.sh [MODE] [OPTIONS]
+python3 raspberry-pi-scripts/unified-camera-monitor-auto.py [OPTIONS]
 ```
 
-### Verfügbare Modi
+### Verfügbare Parameter
 
-| Modus | Auflösung | FPS | Beschreibung |
-|-------|-----------|-----|--------------|
-| `normal` | 1920x1080 | 30 | Standard-Aufnahme (Default) |
-| `slowmo` | 1536x864 | 120 | Zeitlupe mit 5 FPS-Varianten (5/10/20/30/120fps) |
-| `4k` | 4096x2160 | 25 | Cinema 4K (DCI Standard) |
-| `ai-had` | 1920x1080 | 30 | AI-HAD mit Audio-Erkennung |
+| Parameter | Standard | Range | Beschreibung |
+|-----------|----------|-------|--------------|
+| `--threshold` | 0.5 | 0.1-1.0 | KI-Confidence Schwellenwert (höher = strengere Filterung) |
+| `--cooldown` | 10 | 1-300 | Sekunden zwischen Erkennungen |
+| `--trigger` | 10 | 1-300 | Sekunden VOR erkanntem Vogel aufnehmen |
+| `--enable-audio` | false | true/false | Audio parallel ffmpeg/arecord aufnehmen |
+| `--help` | - | - | Hilfe anzeigen |
 
-### CLI-Optionen
+### Praktische Beispiele
 
-| Option | Beschreibung | Standard | Beispiel |
-|--------|--------------|----------|----------|
-| `-h, --help` | Hilfe anzeigen | - | `./start-unified-monitoring.sh --help` |
-| `--threshold VALUE` | Erkennungs-Schwellenwert | 0.5 | `--threshold 0.7` |
-| `--cooldown SECONDS` | Cooldown zwischen Aufnahmen | 15 | `--cooldown 5` |
-| `--trigger SECONDS` | Trigger-Dauer für Erkennung | 1.0 | `--trigger 0.5` |
-| `--audio-threshold VAL` | Audio-Schwellenwert (AI-HAD) | 0.3 | `--audio-threshold 0.25` |
-
-### Umgebungsvariablen (Optional)
-
-| Variable | Beschreibung | Standard |
-|----------|--------------|----------|
-| `SSH_KEY` | SSH-Schlüssel Pfad | `~/.ssh/id_rsa_ai-had` |
-| `SSH_USER` | SSH-Benutzername | `roimme` |
-| `SSH_HOST` | Raspberry Pi Hostname | `raspberrypi-5-ai-had` |
-
-### Beispiele
 ```bash
-# Zeitlupe mit höherem Threshold
-./start-unified-monitoring.sh slowmo --threshold 0.7 --cooldown 5
+# Standard (0.5 threshold, 10s cooldown)
+python3 raspberry-pi-scripts/unified-camera-monitor-auto.py
 
-# Cinema 4K mit angepassten Parametern
-./start-unified-monitoring.sh 4k --threshold 0.6 --trigger 0.3
+# Empfindlicher (mehr falsche Positive, aber weniger verpasste Vögel)
+python3 raspberry-pi-scripts/unified-camera-monitor-auto.py --threshold 0.3 --cooldown 3
 
-# AI-HAD mit Audio-Erkennung
-./start-unified-monitoring.sh ai-had --audio-threshold 0.25
+# Selektiv (weniger Aufnahmen, aber höhere Qualität)
+python3 raspberry-pi-scripts/unified-camera-monitor-auto.py --threshold 0.7 --cooldown 15
 
-# Mit alternativer SSH-Konfiguration
-SSH_HOST=mein-pi.local ./start-unified-monitoring.sh slowmo
+# Mit Audio + Custom Parameter
+python3 raspberry-pi-scripts/unified-camera-monitor-auto.py --enable-audio --threshold 0.5 --trigger 5
+
+# Nur Tests (zeigt Detections, recordings deaktiviert)
+python3 raspberry-pi-scripts/unified-camera-monitor-auto.py --threshold 0.5 --dry-run
+```
+
+### Parameter-Erklärungen
+
+**`--threshold VALUE`**
+- **0.3**: Sehr empfindlich, viele False Positives, aber weniger verpasste Vögel
+- **0.5**: Empfohlen für die meisten Fälle (balanciert)
+- **0.7**: Selektiv, nur starke Erkennungen, weniger Aufnahmen
+- **0.9**: Sehr selektiv, nur sehr sichere Erkennungen
+
+**`--cooldown SECONDS`**
+- Zeit, die das System "abwartet" nach erfolgreicher Erkennung, bevor es wieder aktiv sucht
+- Höher = weniger Aufnahmen, weniger Speicher-Stress
+- Niedriger = mehr Aufnahmen, könnte mehrere Vögel gleichzeitig aufnehmen
+
+**`--trigger SECONDS`**
+- Wieviele Sekunden **VOR** erkanntem Vogel das Recording startet
+- Höher = mehr Kontext vor Erkennung, mehr Speicher
+- Niedriger = weniger "Leerlauf"-Time
+
+**`--enable-audio`**
+- Startet parallele Audio-Aufnahme mit ffmpeg/arecord
+- Merged automatisch Audio mit Video (H264 + WAV → MP4)
+- Fallback: Video-only wenn Audio-Tools fehlen
+
+---
+
+## 📹 MANUAL-RECORD CLI-Parameter
+
+Für `unified-camera-monitor.py` (Pure Video ohne KI).
+
+### Grundlegende Verwendung
+```bash
+python3 raspberry-pi-scripts/unified-camera-monitor.py [OPTIONS]
+```
+
+### Verfügbare Parameter
+
+| Parameter | Standard | Range | Beschreibung |
+|-----------|----------|-------|--------------|
+| `--duration` | 60 | 1-3600 | Aufnahme-Dauer in Sekunden |
+| `--enable-audio` | false | true/false | Audio-Aufnahme aktivieren |
+| `--width` | 1920 | 320-4096 | Video-Breite in Pixel |
+| `--height` | 1080 | 240-2160 | Video-Höhe in Pixel |
+| `--fps` | 30 | 1-60 | Frames per Second |
+| `--quality` | auto | auto/high/medium/low | Video-Qualität Preset |
+| `--help` | - | - | Hilfe anzeigen |
+
+### Praktische Beispiele
+
+```bash
+# Standard 1920x1080 @ 30fps, 60 Sekunden
+python3 raspberry-pi-scripts/unified-camera-monitor.py
+
+# Mit Audio
+python3 raspberry-pi-scripts/unified-camera-monitor.py --enable-audio
+
+# 4K Cinema Mode (Pi 5 only)
+python3 raspberry-pi-scripts/unified-camera-monitor.py --width 4096 --height 2160 --fps 25
+
+# Schnelle HD für Tests
+python3 raspberry-pi-scripts/unified-camera-monitor.py --width 1280 --height 720 --fps 30 --duration 30
+
+# Langzeit Low-Quality (Speicher sparen)
+python3 raspberry-pi-scripts/unified-camera-monitor.py --quality low --duration 3600
+
+# 4K + Audio + Long Aufnahme
+python3 raspberry-pi-scripts/unified-camera-monitor.py \
+    --width 4096 --height 2160 --fps 25 \
+    --enable-audio \
+    --duration 600
+```
+
+### Auflösungs-Presets
+
+| Preset | Auflösung | Use Case | CPU | Speicher/min |
+|--------|-----------|----------|-----|--------------|
+| `qvga` | 320x240 | Testing only | <30% | ~20MB |
+| `vga` | 640x480 | Low-bandwidth | ~40% | ~50MB |
+| `hd` | 1280x720 | Mobile Sharing | ~55% | ~100MB |
+| `fhd` | 1920x1080 | Default Standard | ~70% | ~180MB |
+| `4k` | 4096x2160 | Cinema (Pi 5) | ~85% | ~280MB |
+
+---
+
+## 📊 .env Umgebungsvariablen (Optional)
+
+Erstellen Sie `~/.env` auf Raspberry Pi für Default-Overrides:
+
+```bash
+# AUTO-RECORD Defaults
+AUTO_RECORD_THRESHOLD=0.5
+AUTO_RECORD_COOLDOWN=5
+AUTO_RECORD_TRIGGER=8
+AUTO_RECORD_ENABLE_AUDIO=true
+
+# MANUAL-RECORD Defaults
+MANUAL_RECORD_DURATION=60
+MANUAL_RECORD_WIDTH=1920
+MANUAL_RECORD_HEIGHT=1080
+MANUAL_RECORD_FPS=30
+MANUAL_RECORD_ENABLE_AUDIO=false
+
+# Paths
+VIDEO_DIR=/home/pi/Videos/vogel-kamera-linux
+LOG_DIR=/home/pi/Logs/vogel-kamera-linux
+YOLO_MODEL_DIR=~/.cache/ultralytics/models
+
+# Timeouts (Sekunden)
+CONVERSION_TIMEOUT=600
+AUDIO_TIMEOUT=300
+
+# Threading
+THREAD_POOL_WORKERS=3
+```
+
+Beispiel ~/.env Datei:
+```bash
+# ~/.env auf Raspberry Pi
+AUTO_RECORD_THRESHOLD=0.6
+AUTO_RECORD_ENABLE_AUDIO=true
+VIDEO_DIR=/mnt/ssd/Videos/vogel-kamera-linux
 ```
 
 ---
 
-## 📄 .env-Datei Konfiguration (Legacy v1.x)
+## 🔐 SSH Client-Konfiguration
 
-Die `.env`-Datei enthält alle wichtigen Konfigurationsparameter für Ihr System.
+Für Remote Monitoring (`unified_monitor_client.py`).
 
-### Beispiel .env-Datei
+### ~/.ssh/config Entry
+
 ```bash
-# Raspberry Pi SSH-Verbindungsdetails
-RPI_HOSTNAME=your-raspberry-pi-hostname
-RPI_USERNAME=pi
-SSH_KEY_PATH=~/.ssh/id_rsa_rpi
-
-# Lokale Pfade (~ wird zu Ihrem Home-Verzeichnis expandiert)
-BASE_VIDEO_PATH=~/Videos/Vogelhaus
-
-# Remote-Pfade auf dem Raspberry Pi
-REMOTE_VIDEO_PATH=/home/pi/Videos/Vogelhaus
-REMOTE_AUDIO_PATH=/home/pi/Audio/Kamerawagen
+Host vogel-pi
+    HostName raspberrypi-5-ai-had
+    User pi
+    Port 22
+    IdentityFile ~/.ssh/id_vogel_rpi
+    ServerAliveInterval 5
+    ServerAliveCountMax 10
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
 ```
 
-## 🔧 Parameter-Referenz
+### Client-Setup
+
+Datei: `unified_monitor_client/.env`
+```bash
+SSH_HOST=vogel-pi
+SSH_USER=pi
+SSH_PORT=22
+SSH_KEY=/home/user/.ssh/id_vogel_rpi
+
+# Remote Paths
+SCRIPT_PATH=/home/pi/vogel-kamera-linux/raspberry-pi-scripts/
+VIDEO_OUTPUT_PATH=/home/user/Videos/vogel-kamera-sync
+
+# Connection Parameters
+SSH_CONNECT_TIMEOUT=10
+SSH_COMMAND_TIMEOUT=30
+```
+
+---
+
+## 🎯 Empfohlene Konfigurationen
+
+### Zur 24/7 Vogelbeobachtung (AUTO-RECORD)
+```bash
+python3 raspberry-pi-scripts/unified-camera-monitor-auto.py \
+    --threshold 0.5 \
+    --cooldown 10 \
+    --trigger 5 \
+    --enable-audio
+```
+- Balanced detection
+- 10s cooldown vermeidet Video-Spam
+- 5s pre-trigger für Kontext
+
+### Für Natur-Dokumentation (MANUAL-RECORD 4K)
+```bash
+python3 raspberry-pi-scripts/unified-camera-monitor.py \
+    --width 4096 \
+    --height 2160 \
+    --fps 25 \
+    --enable-audio \
+    --duration 600
+```
+- Highest quality Cinema 4K
+- 10 Minuten Aufnahme
+- Audio für Vogelgesang
+
+### Für Tests & Development (MANUAL-RECORD Quick)
+```bash
+python3 raspberry-pi-scripts/unified-camera-monitor.py \
+    --width 1920 \
+    --height 1080 \
+    --fps 30 \
+    --duration 30
+```
+- Fast HD, schnelle Ergebnisse
+- 30 Sekunden Test
+- Minimal speicher/CPU
+
+### Für energie-bewusste Systeme (MANUAL-RECORD Low-Power)
+```bash
+python3 raspberry-pi-scripts/unified-camera-monitor.py \
+    --width 1280 \
+    --height 720 \
+    --fps 24 \
+    --quality low
+```
+- Mid-resolution
+- 24fps (30% weniger frames)
+- Low-Quality compression
+
+---
+
+## 🔄 Client SSH Orchestration
+
+Vom Client-PC aus via `unified_monitor_client/`:
+
+```bash
+# AUTO-RECORD starten
+./start-unified-monitoring.sh auto
+
+# MANUAL-RECORD mit custom Duration
+./start-unified-monitoring.sh manual --duration 300
+
+# Mit threshold Parameter
+./start-unified-monitoring.sh auto --threshold 0.6 --cooldown 5
+
+# Monitoring beenden
+./stop-unified-monitoring.sh
+
+# Status prüfen
+./monitor-status.sh
+```
+
+---
+
+## 📝 Configuration Debugging
+
+```bash
+# Pi: Alle Defaults prüfen
+python3 -c "from unified_camera_monitor_auto import Monitor; m = Monitor(); print(m.__dict__)"
+
+# Pi: Video-Pfad prüfen
+echo $VIDEO_DIR
+ls -lh ~/Videos/vogel-kamera-linux/
+
+# Pi: YOLO-Modell prüfen
+ls -lh ~/.cache/ultralytics/models/
+
+# Logs prüfen
+tail -f ~/Logs/vogel-kamera-linux/monitor.log
+```
+
+---
+
+## 🆘 Troubleshooting
+
+**Parameter werden ignoriert:**
+```bash
+# Check CLI Parsing:
+python3 raspberry-pi-scripts/unified-camera-monitor-auto.py --help
+# Alle Parameter sollten rot in Help gelistet sein
+```
+
+**Threshold funktioniert nicht:**
+- YOLO-Modell nicht geladen? `ls ~/.cache/ultralytics/models/`
+- Modell zu alt? Download neu: `pip install --upgrade ultralytics`
+
+**Audio wird nicht aufgezeichnet trotz `--enable-audio`:**
+- ffmpeg/arecord nicht installiert: `which ffmpeg`
+- Audio-Device nicht verfügbar: `arecord -l`
+
+---
+
+**📖 Mehr Infos:** → [[Usage Examples]] für praktische Anwendungsfälle
 
 ### SSH-Konfiguration
 
