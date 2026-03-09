@@ -1,59 +1,30 @@
-# 🐦 Wiki Navigation
+# 🐦 v2.1.0 Wiki Navigation
 
 ## 🚀 Schnellstart
-- **[[Home]]** - Wiki-Übersicht
-- **[[Installation Guide]]** - Setup Schritt-für-Schritt
-- **[[Unified Monitor]]** - 🆕 v2.0 Hauptsystem
-- **[[Usage Examples]]** - Erste Aufnahmen
+- **[[Home]]** - Projektübersicht
+- **[[Installation Guide]]** - Einrichtung Schritt-für-Schritt
+- **[[Usage Examples]]** - First Steps & Beispiele
 
 ## 🛠️ Setup & Konfiguration
-- **[[Hardware Setup]]** - Raspberry Pi & Kamera
-- **[[Configuration]]** - CLI-Parameter & Setup
-- **[[Dependencies]]** - Python-Pakete
+- **[[Hardware Setup]]** - Raspberry Pi 5 & Kamera-Setup
+- **[[Configuration]]** - CLI-Parameter & System-Config
 
-## 🎥 Aufnahme & Features
-- **[[Recording Modes]]** - Video, Audio, Zeitlupe
-- **[[AI Configuration]]** - KI-Objekterkennung
-- **[[Video Analysis Tool]]** - Video-Nachbearbeitung
-- **[[Advanced Features]]** - Erweiterte Funktionen
+## 🎥 Aufnahme-Modi
+- **[[Recording Modes]]** - AUTO-RECORD vs MANUAL-RECORD
+- **[[Command Reference]]** - Alle Befehle und Parameter
 
-## 🔧 Wartung & Support
-- **[[Troubleshooting]]** - Problemlösungen
-- **[[FAQ]]** - Häufige Fragen
-- **[[Known Issues]]** - Bekannte Probleme
+## 🔧 Support & Troubleshooting
+- **[[Troubleshooting]]** - Häufige Probleme & Lösungen
+- **[[Known Issues]]** - Bekannte Limitierungen
+- **[[FAQ]]** - Häufig gestellte Fragen
 
-## 📚 Dokumentation
-- **[[API Reference]]** - Entwickler-API
-- **[[Command Reference]]** - Befehlsreferenz
-- **[[File Organization]]** - Dateistruktur
-- **[[Performance Tuning]]** - Optimierung
-
-## 🔄 Entwicklung
-- **[[Contributing]]** - Beitrag leisten
-- **[[Git Automation]]** - Git-Workflows
-- **[[Debug Guide]]** - Debugging
-- **[[Feature Requests]]** - Neue Features
-
-## 📦 Legacy & Migration
-- **[[Legacy Systems]]** - 🆕 v1.x Remote-Control (deprecated)
-- **[Migration](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/legacy/README.md)** - v1.x → v2.0
-
-## 🔧 3D-Konstruktion
-- **[[3D Konstruktion]]** - Hardware-Konstruktionen
-- **[CAD-Downloads](https://github.com/kamera-linux/vogel-kamera-linux/tree/main/3d-konstruktion)** - Repository-Dateien
-
-## 🎤 Events & Community
-- **[[Event Management]]** - Veranstaltungen
-- **[[YouTube Channel]]** - Video-Beispiele
-- **[[GitHub Discussions]]** - Community
-
-## 📋 Versionen & Updates
-- **[[Changelog]]** - Versionshistorie
+## 📚 Weitere Dokumentation
+- **[[Changelog]]** - Versionshistorie & Updates
 
 ---
 
 ## 🔗 Externe Links
-- **[🏠 Repository](https://github.com/kamera-linux/vogel-kamera-linux)**
-- **[📺 YouTube](https://www.youtube.com/@vogel-kamera-linux)**
+- **[🏠 GitHub Repository](https://github.com/kamera-linux/vogel-kamera-linux)**
+- **[📺 YouTube Kanal](https://www.youtube.com/@vogel-kamera-linux)**
 - **[💬 Discussions](https://github.com/kamera-linux/vogel-kamera-linux/discussions)**
 - **[🐛 Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues)**

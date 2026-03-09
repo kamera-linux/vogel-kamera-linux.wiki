@@ -1,132 +1,126 @@
-# 🐦 Vogel-Kamera-Linux Wiki
+# 🐦 Vogel-Kamera-Linux v2.1.0
 
-Willkommen im umfassenden Wiki für das vogel-kamera-linux Projekt!
+Willkommen im Wiki für **vogel-kamera-linux v2.1.0** - Professionelle Vogelbeobachtung mit Raspberry Pi!
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v2.0.1 🔧 **Stability & CLI Enhancements**
-- **Python:** 3.13+ (Trixie erforderlich)
-- **Unterstützte OS:** Raspberry Pi OS Trixie (Debian 13)
-- **Legacy:** v1.3.x (Remote-Control) verfügbar in `legacy/` Verzeichnis
+- **Aktuelle Version:** v2.1.0 🚀 **Dual-Architecture Release**
+- **Python:** 3.11+ erforderlich
+- **Unterstützte Hardware:** Raspberry Pi 5 + Libcamera-Kamera
+- **Storage:** 256GB SSD empfohlen
 - **Lizenz:** MIT
-- **Letztes Update:** 16.11.2025
+- **Letztes Update:** 2025
 
-## 🎯 v2.0.1 - Stability & CLI Enhancements
+## ✨ Was ist neu in v2.1.0?
 
-> 🔧 **Patch Release:** v2.0.1 verbessert die Stabilität und fügt Cinema 4K, AI-HAD und vollständige CLI-Parameter hinzu.
+> 🎯 **Vollständiger Architektur-Umbruch:** Zwei spezialisierte Aufzeichnungsmodi für maximale Flexibilität
 
-### ✨ Neue Features in v2.0.1
+### 🎬 Dual-Architektur-System
 
-- **🎬 Cinema 4K Mode** - 4096x2160 @ 25fps (DCI Standard)
-- **🎤 AI-HAD Mode** - Audio-Erkennung Integration
-- **⚙️ Full CLI Support** - `--help`, `--threshold`, `--cooldown`, `--trigger`, `--audio-threshold`
-- **📹 Auto Video Sync** - Sofortige Übertragung nach Konvertierung (event-driven)
+| Feature | AUTO-RECORD | MANUAL-RECORD |
+|---------|-------------|---------------|
+| **Encoder** | picamera2 Dual-Stream | rpicam-vid Single-Stream |
+| **KI-Detektion** | ✅ YOLO26n Vogerkennung | ❌ (Pure Recording) |
+| **Auflösung** | 4096x2160 @ 25fps | Flexible Modi |
+| **Overhead** | 178% CPU, 6.3% RAM | 60-85% CPU, niedrig |
+| **Ideal für** | 24/7 Vogeldetection | Einfache Aufnahmen |
+| **Audio** | ✅ Parallel ffmpeg/arecord | ✅ Optional |
 
-### 🐛 Kritische Fixes
+### 🚀 Performance-Highlights
 
-- **SSH Stability** - Kein Skript-Abbruch mehr durch `pipefail`
-- **Calendar Week** - ISO-Wochenformat (`%V` statt `%W`)
-- **Path Extraction** - Korrektes Jahr/Woche-Parsing (2025/46/ statt 2025/2025/)
-- **Auto-Reconnect** - SSH-Wiederverbindung bei Fehlern
+- ✅ **Threading-Optimiert** - 3 parallele Task-Worker (Video + Audio + Konversion)
+- ✅ **Smart Audio-Merge** - H264→MP4 mit automatischer Audiointegration
+- ✅ **Fallback-Kette** - Video-only wenn Audio-Tools fehlen
+- ✅ **4K Unterstützung** - Cinema 4K (4096x2160) bis 25fps
+- ✅ **Timeouts** - Alle Prozesse haben Shutdown-Timer (300-600s)
+- ✅ **Stabil unter Last** - 2272+ Frames über 15 Minuten bei 4K
 
-> � **[Release Notes v2.0.1](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v2.0.1)**  
-> 📖 **[Release Notes v2.0.0](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/releases/v2.0.0/RELEASE_NOTES_v2.0.0.md)**  
-> 📖 **[Migration Guide](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/legacy/README.md)**  
-> 📖 **[[Unified Monitor]] Wiki-Seite** (vollständige Dokumentation)
+### 🐛 Kritische Verbesserungen
+
+- **Pipeline-Blockage Fix** - Aggressive Prozess-Cleanup bei Restart
+- **Verbose-Output Suppression** - Saubere Logs ohne Directory-Spam
+- **Conversion-Reliability** - FFmpeg mit fallback zu Video-only
+- **YOLO26n** - Modernisierte Vogelerkennungs-Modelle
+
+## 🎯 Anforderungen
+
+### Hardware
+- **Raspberry Pi 5** (empfohlen)
+- **256GB SSD** via USB3
+- **Libcamera-unterstützte Kamera**
+- **USB-Soundkarte** (optional, für Audio)
+
+### Software
+- **Python 3.11+**
+- **FFmpeg** mit H.264/AAC Support
+- **picamera2** für AUTO-RECORD
+- **rpicam-vid** für MANUAL-RECORD
 
 ## 🚀 Schnellstart
 
-| Schritt | Beschreibung | Wiki-Seite |
-|---------|--------------|-------------|
-| 1️⃣ | **Installation** | [[Installation Guide]] |
-| 2️⃣ | **Unified Monitor starten** | [[Unified Monitor]] |
-| 3️⃣ | **Erste Aufnahme** | [[Usage Examples]] |
-| 4️⃣ | **Probleme lösen** | [[Troubleshooting]] |
-
-### ⚡ Quick Commands
-
-**Auf Raspberry Pi (empfohlen):**
+### AUTO-RECORD (Mit YOLO-Vogeldetection)
 ```bash
-# Zeitlupen-Modus (120fps)
-python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py --slowmo
+# Pi: Direkt starten
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py
 
-# Standard 4K-Modus
+# Client: Remote SSH
+./start-unified-monitoring.sh
+```
+
+### MANUAL-RECORD (Pure Video)
+```bash
+# Pi: Standard-Modus
 python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py
+
+# Mit Audio
+python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py --enable-audio
 ```
 
-**Vom Client-PC (Remote-Wrapper):**
-```bash
-./start-unified-monitoring.sh slowmo
-```
-
-## 📖 Wiki-Navigation
+## 📖 Dokumentation
 
 ### 🛠️ Setup & Installation
-- **[[Installation Guide]]** - Komplette Einrichtung Schritt-für-Schritt
-- **[[Unified Monitor]]** - 🆕 v2.0 Hauptsystem (Single-Process Architecture)
-- **[[Hardware Setup]]** - Raspberry Pi und Kamera-Hardware
-- **[[3D Konstruktion]]** - CAD-Dateien und 3D-Druck Anleitungen
-- **[[Configuration]]** - CLI-Parameter und System-Einstellungen
-- **[[Dependencies]]** - Python-Pakete und Systemvoraussetzungen
+- **[[Installation Guide]]** - Schritt-für-Schritt Einrichtung
+- **[[Hardware Setup]]** - Pi & Kamera-Konfiguration
+- **[[Configuration]]** - CLI-Parameter und Einstellungen
 
 ### 🎥 Verwendung
-- **[[Usage Examples]]** - Praktische Anwendungsbeispiele
-- **[[Command Reference]]** - Alle Parameter und Optionen
-- **[[Recording Modes]]** - Video, Audio und Zeitlupe-Aufnahmen
-- **[[File Organization]]** - Automatische Dateiorganisation
-
-### 🤖 KI & Technik
-- **[[AI Configuration]]** - YOLOv8 Objekterkennung einrichten
-- **[[Video Analysis Tool]]** - Video-Nachbearbeitung und Statistiken
-- **[[Performance Tuning]]** - Optimierung für Raspberry Pi
-- **[[Advanced Features]]** - Erweiterte Funktionen
-- **[[API Reference]]** - Technische Details
+- **[[Usage Examples]]** - Praktische Beispiele
+- **[[Recording Modes]]** - AUTO vs MANUAL Detail-Vergleich
+- **[[Command Reference]]** - Alle Befehle und Optionen
 
 ### 🔧 Problemlösung
-- **[[Troubleshooting]]** - Häufige Probleme und Lösungen
-- **[[FAQ]]** - Frequently Asked Questions
-- **[[Known Issues]]** - Bekannte Probleme und Workarounds
-- **[[Debug Guide]]** - Debugging und Logs
+- **[[Troubleshooting]]** - Häufige Probleme & Lösungen
+- **[[Known Issues]]** - Bekannte Limitierungen
+- **[[FAQ]]** - Häufig gestellte Fragen
 
-### 📦 Legacy & Migration
-- **[[Legacy Systems]]** - 🆕 v1.x Remote-Control Scripts (deprecated)
-- **[Migration Guide](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/legacy/README.md)** - v1.x → v2.0 Migration
-
-### 🎪 Events & Community
-- **[[Event Management]]** - Vorträge und Präsentationen
-- **[[Contributing]]** - Zum Projekt beitragen
-- **[[Feature Requests]]** - Neue Features vorschlagen
-- **[[GitHub Discussions]]** - Community-Diskussionen und Q&A
-- **[[YouTube Channel]]** - Video-Tutorials und Beispiele
+### 📊 Sonstiges
 - **[[Changelog]]** - Versionshistorie
-- **🔐 [[Git Automation]]** - Sichere automatisierte Git-Operationen
+- **[[Hardware-Setup]]** - 3D-Druck CAD-Dateien
+- **[[Lizenz]]** - MIT License
 
-## ✨ Highlights
+## 📊 Performance-Metriken (4K Mode - 2272 Frames/15min)
 
-### v2.0.0 - Unified Monitor
-- ✅ **Single-Process Architecture** - Keine Kamera-Konflikte mehr
-- ✅ **Zero SSH Latency** - Läuft direkt auf Raspberry Pi
-- ✅ **Traffic Light System** - Real-time Health Monitoring (🟢🟡🔴)
-- ✅ **Auto-Shutdown** - Hardware-Schutz bei >75°C
-- ✅ **picamera2 Integration** - Native Kamera-Kontrolle
-- ✅ **Local AI Detection** - YOLOv8 ohne Netzwerk-Overhead
+```
+🎥 Video:  4096x2160 @ 25fps
+💻 CPU:    178% (Dual-Stream YOLO)
+🧠 RAM:    6.3%
+🌡️ Temp:   58.2°C
+⏱️ Uptime: 15+ Minutes stabil
+🐦 Vögel:  In Echtzeit erkannt
+```
 
-### Legacy Features (v1.x - weiterhin verfügbar)
-- ✅ **Fernsteuerung** über SSH (legacy/)
-- ✅ **KI-Objekterkennung** mit YOLOv8
-- ✅ **4K Video-Aufnahmen** bis 60fps
-- ✅ **Zeitlupe-Modus** mit 120fps
-- ✅ **Automatische Dateiorganisation**
-- ✅ **YouTube-Integration** mit QR-Codes
-- ✅ **Video-Analyse-Tool** - Nachbearbeitung und Statistiken
-- ✅ **Event-Management** für Vorträge und Präsentationen
+## ⚠️ Bekannte Limitierungen
 
-## 📞 Support
+- **SSH Timeout** (>15min): Erfordert SSH-Hardening auf Pi
+- **Audio Fallback** : Funktioniert auch ohne arecord/ffmpeg
+- **Remote Sync** : Audio-Feature erfordert manuellen git pull auf Pi
 
-- **Issues:** [GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues)
-- **Discussions:** [GitHub Discussions](https://github.com/kamera-linux/vogel-kamera-linux/discussions)
-- **YouTube:** [@vogel-kamera-linux](https://www.youtube.com/@vogel-kamera-linux)
+## 📞 Support & Links
+
+- **GitHub:** [vogel-kamera-linux](https://github.com/kamera-linux/vogel-kamera-linux)
+- **Issues:** [Bug Reports](https://github.com/kamera-linux/vogel-kamera-linux/issues)
+- **Discussions:** [Q&A Community](https://github.com/kamera-linux/vogel-kamera-linux/discussions)
 
 ---
 
-💡 **Tipp:** Nutzen Sie die Suchfunktion oben rechts, um schnell Informationen zu finden!
+💡 **Tipp:** Verwenden Sie [[Recording Modes]] um AUTO vs MANUAL Mode zu verstehen!
