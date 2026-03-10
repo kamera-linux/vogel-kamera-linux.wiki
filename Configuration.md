@@ -172,11 +172,11 @@ Datei erstellen: `unified-monitor-client/.env`
 ```bash
 # SSH-Verbindung zu deinem Raspberry Pi
 SSH_KEY=~/.ssh/id_rsa_pi              # Dein SSH Private-Key
-SSH_USER=roimme                       # Benutzername auf Pi
-SSH_HOST=raspberrypi-5-ai-had         # Hostname oder IP
+SSH_USER=<your-username>              # Benutzername auf Pi
+SSH_HOST=your-raspberry-pi            # Hostname oder IP
 
 # Remote Pfade auf dem Pi
-SCRIPT_PATH=/home/roimme/vogel-kamera-linux/
+SCRIPT_PATH=/home/<your-username>/vogel-kamera-linux/
 
 # Local Pfade auf deinem PC
 VIDEO_OUTPUT_PATH=~/Videos/Vogelhaus
@@ -187,8 +187,8 @@ LOG_OUTPUT_PATH=~/Logs/vogel-kamera
 
 ```bash
 Host vogel-pi
-    HostName raspberrypi-5-ai-had
-    User roimme
+    HostName your-raspberry-pi
+    User <your-username>
     Port 22
     IdentityFile ~/.ssh/id_rsa_pi
     ServerAliveInterval 5
@@ -275,15 +275,15 @@ Vollständige `.env` Template für `unified-monitor-client/`:
 
 ```bash
 # === SSH CONFIGURATION ===
-SSH_KEY=~/.ssh/id_ed25519_gh_kamera_linux
-SSH_USER=roimme
-SSH_HOST=raspberrypi-5-ai-had
+SSH_KEY=~/.ssh/your-ssh-key
+SSH_USER=<your-username>
+SSH_HOST=your-raspberry-pi
 SSH_PORT=22
 
 # === REMOTE PATHS (auf dem Pi) ===
-REMOTE_SCRIPT_DIR=/home/roimme/vogel-kamera-linux/unified-monitor-client/
-REMOTE_VIDEO_DIR=/home/roimme/Videos/Vogelhaus
-REMOTE_LOG_DIR=/home/roimme/Logs/vogel-kamera
+REMOTE_SCRIPT_DIR=/home/<your-username>/vogel-kamera-linux/unified-monitor-client/
+REMOTE_VIDEO_DIR=/home/<your-username>/Videos/Vogelhaus
+REMOTE_LOG_DIR=/home/<your-username>/Logs/vogel-kamera
 
 # === LOCAL PATHS (auf deinem PC) ===
 LOCAL_VIDEO_DIR=~/Videos/Vogelhaus
@@ -342,7 +342,7 @@ RSYNC_ARGS=-avz --progress
 ### SSH-Verbindung testen
 ```bash
 # Von deinem PC aus
-ssh -i ~/.ssh/id_rsa_pi roimme@raspberrypi-5-ai-had -c "echo OK"
+ssh -i ~/.ssh/your-ssh-key <your-username>@your-raspberry-pi -c "echo OK"
 ```
 
 ### Python Dependencies überprüfen
@@ -363,7 +363,7 @@ tail -f ~/Logs/vogel-kamera/unified-monitor.log
 
 ### Alte Prozesse killen (falls Device busy)
 ```bash
-ssh roimme@raspberrypi-5-ai-had "ps aux | grep unified-camera-monitor"
+ssh <your-username>@your-raspberry-pi "ps aux | grep unified-camera-monitor"
 ```
 
 ---

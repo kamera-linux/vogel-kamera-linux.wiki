@@ -394,8 +394,8 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=roimme
-WorkingDirectory=/home/roimme/vogel-kamera-linux/unified-monitor-client
+User=<your-username>
+WorkingDirectory=/home/<your-username>/vogel-kamera-linux/unified-monitor-client
 ExecStart=/usr/bin/python3 unified_monitor_client.py normal \
   --detect-and-record \
   --threshold 0.4 \
@@ -456,7 +456,7 @@ ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:no
 ### Connection Fehler
 ```bash
 # SSH-Verbindung testen
-ssh -i ~/.ssh/id_rsa_ai-had roimme@raspberrypi-5-ai-had -c "echo OK"
+ssh -i ~/.ssh/your-ssh-key <your-username>@your-raspberry-pi -c "echo OK"
 
 # Oder: Python-CLI check
 python3 unified_monitor_client.py --help
@@ -465,10 +465,10 @@ python3 unified_monitor_client.py --help
 ### "Device or resource busy"
 ```bash
 # Alte Prozesse noch laufen?
-ssh roimme@raspberrypi-5-ai-had "ps aux | grep python3"
+ssh <your-username>@your-raspberry-pi "ps aux | grep python3"
 
 # Manuell Killen (mit Vorsicht!)
-ssh roimme@raspberrypi-5-ai-had "pkill -f unified-camera-monitor"
+ssh <your-username>@your-raspberry-pi "pkill -f unified-camera-monitor"
 
 # Dann neu starten
 python3 unified_monitor_client.py normal --detect-and-record --repeat

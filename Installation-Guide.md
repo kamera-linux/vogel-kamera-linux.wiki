@@ -160,16 +160,16 @@ sudo systemctl enable ssh
 sudo systemctl start ssh
 
 # SSH testen vom Client-PC:
-ssh pi@raspberrypi-5-ai-had  # oder deine Pi IP
+ssh pi@your-raspberry-pi  # oder deine Pi IP
 
 # SSH-Schlüssel-Auth (empfohlen für Automation):
 # Auf Client-PC:
 ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_vogel_rpi
-ssh-copy-id -i ~/.ssh/id_vogel_rpi.pub pi@raspberrypi-5-ai-had
+ssh-copy-id -i ~/.ssh/id_vogel_rpi.pub pi@your-raspberry-pi
 
 # In ~/.ssh/config eintragen:
 # Host vogel-pi
-#     HostName raspberrypi-5-ai-had
+#     HostName your-raspberry-pi
 #     User pi
 #     IdentityFile ~/.ssh/id_vogel_rpi
 ```
@@ -316,7 +316,7 @@ cp unified_monitor_client/.env.example .env
 nano .env
 
 # Eintragen:
-# SSH_HOST=raspberrypi-5-ai-had
+# SSH_HOST=your-raspberry-pi
 # SSH_USER=pi
 # SSH_PORT=22
 # SCRIPT_PATH=/home/pi/vogel-kamera-linux/raspberry-pi-scripts/
@@ -475,7 +475,7 @@ ffmpeg -f alsa -i default -t 5 test.wav
 ### SSH Timeout bei AUTO-RECORD >15 Min
 ```bash
 # SSH Keep-Alive vom Client erhöhen:
-ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=10 pi@raspberrypi-5-ai-had
+ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=10 pi@your-raspberry-pi
 
 # Oder in ~/.ssh/config:
 Host vogel-pi
