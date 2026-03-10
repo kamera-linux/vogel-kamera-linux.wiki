@@ -1,9 +1,9 @@
-# 🛠️ Installation Guide v2.1.0
+# 🛠️ Installation Guide v2.1.1
 
-Komplette Anleitung zur Installation von Vogel-Kamera-Linux v2.1.0 (Dual-Architecture Release) auf Ihrem System.
+Komplette Anleitung zur Installation von Vogel-Kamera-Linux v2.1.1 (Graceful Shutdown & Zwei-Phasen-Detection) auf Ihrem System.
 
 > ℹ️ **Version Hinweis:**  
-> Dieses Guide ist für **v2.1.0** (Dual-Architektur mit Threading-Optimierung).  
+> Dieses Guide ist für **v2.1.1** (mit Detect-and-Record Mode, Graceful Shutdown, Process Diagnostics).  
 > Für ältere Versionen siehe [[Changelog]].
 
 ## 📋 Anforderungen
@@ -30,7 +30,7 @@ Komplette Anleitung zur Installation von Vogel-Kamera-Linux v2.1.0 (Dual-Archite
 - **SSH aktiviert**
 
 **Python & Tools:**
-- **Python 3.11+** (Trixie Standard, oder manuell installieren)
+- **Python 3.13+** (Trixie Standard, erforderlich für v2.1.1)
 - **picamera2** (AUTO-RECORD Backend)
 - **rpicam-vid** (MANUAL-RECORD Backend) 
 - **FFmpeg** (mit libopus für Audio)

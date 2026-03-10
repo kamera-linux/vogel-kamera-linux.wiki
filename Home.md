@@ -1,19 +1,19 @@
-# 🐦 Vogel-Kamera-Linux v2.1.0
+# 🐦 Vogel-Kamera-Linux v2.1.1
 
-Willkommen im Wiki für **vogel-kamera-linux v2.1.0** - Professionelle Vogelbeobachtung mit Raspberry Pi!
+Willkommen im Wiki für **vogel-kamera-linux v2.1.1** - Professionelle Vogelbeobachtung mit Raspberry Pi!
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v2.1.0 🚀 **Dual-Architecture Release**
-- **Python:** 3.11+ erforderlich
+- **Aktuelle Version:** v2.1.1 🚀 **Graceful Shutdown & Zwei-Phasen-Detection**
+- **Python:** 3.13+ erforderlich
 - **Unterstützte Hardware:** Raspberry Pi 5 + Libcamera-Kamera
 - **Storage:** 256GB SSD empfohlen
 - **Lizenz:** MIT
-- **Letztes Update:** 2025
+- **Letztes Update:** März 2026
 
-## ✨ Was ist neu in v2.1.0?
+## ✨ Was ist neu in v2.1.1?
 
-> 🎯 **Vollständiger Architektur-Umbruch:** Zwei spezialisierte Aufzeichnungsmodi für maximale Flexibilität
+> 🎯 **Graceful Shutdown & Intelligente Zwei-Phasen-Detection:** Sauberes Cleanup, Detect-and-Record Mode und Process Diagnostics
 
 ### 🎬 Dual-Architektur-System
 
@@ -35,12 +35,14 @@ Willkommen im Wiki für **vogel-kamera-linux v2.1.0** - Professionelle Vogelbeob
 - ✅ **Timeouts** - Alle Prozesse haben Shutdown-Timer (300-600s)
 - ✅ **Stabil unter Last** - 2272+ Frames über 15 Minuten bei 4K
 
-### 🐛 Kritische Verbesserungen
+### � Kritische Verbesserungen v2.1.1
 
-- **Pipeline-Blockage Fix** - Aggressive Prozess-Cleanup bei Restart
-- **Verbose-Output Suppression** - Saubere Logs ohne Directory-Spam
-- **Conversion-Reliability** - FFmpeg mit fallback zu Video-only
-- **YOLO26n** - Modernisierte Vogelerkennungs-Modelle
+- **Graceful Shutdown** - Kontrollierter Shutdown statt abruptem Kill
+- **Zombie-Prozess Elimination** - Keine Prozesse mehr nach Ctrl+C
+- **Device-Lock Freigabe** - V4L2 Device wird sauber freigegeben
+- **Targeted Process Killing** - Nur relevante Prozesse killen, nicht alle python3
+- **Visual Feedback** - Farbige Output für Shutdown-Phasen
+- **Error Recovery** - Bessere Fehlerbehandlung bei blockierten Prozessen
 
 ## 🎯 Anforderungen
 

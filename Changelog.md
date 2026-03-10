@@ -2,6 +2,34 @@
 
 Versionshistorie von vogel-kamera-linux.
 
+## 🚀 v2.1.1 - Graceful Shutdown & Zwei-Phasen-Detection
+
+**Release Date:** März 2026
+
+### ✨ Neue Features
+
+#### 🔄 Detect-and-Record Mode (EMPFOHLEN!)
+- **Phase 1:** Schnelle YOLO26n Detektion OHNE Video-Speicherung
+- **Phase 2:** Nach Trigger → Volle Aufnahme mit Audio
+- **Vorteil:** Verhindert Time-Lapse, beschleunigte Preview
+- **Performance:** 80% CPU (nur Detection), 4% RAM
+
+#### 🛑 Graceful Ctrl+C Shutdown
+- **4-Phase Shutdown:** StatusReporter → Detection → Remote → SSH
+- **Keine Zombie-Prozesse** nach Shutdown
+- **Visuelle Ausgabe** mit Farbcodes
+
+#### 🔍 Process Diagnostics
+- **diagnose_remote_processes()** Funktion
+- **Zeigt:** Running processes, file handles, V4L2 status
+
+#### 🔧 Improved 3-Stage Process Cleanup
+- **Stage 1:** SIGTERM (2s warten)
+- **Stage 2:** SIGKILL (targeted, nicht kill-all)
+- **Stage 3:** Device freigeben + Verify
+
+---
+
 ## 🚀 v2.1.0 - Dual-Architecture Release
 
 **Release Date:** 2025

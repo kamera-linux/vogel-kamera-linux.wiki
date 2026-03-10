@@ -1,6 +1,6 @@
-# 🎬 Recording Modes v2.1.0
+# 🎬 Recording Modes v2.1.1
 
-v2.1.0 bietet zwei spezialisierte Aufnahme-Architekturen für unterschiedliche Anforderungen.
+v2.1.1 bietet **drei spezialisierte Aufnahme-Architekturen** für unterschiedliche Anforderungen. Die neue **Detect-and-Record Mode** ist EMPFOHLEN!
 
 ## 🎯 AUTO-RECORD vs MANUAL-RECORD
 
