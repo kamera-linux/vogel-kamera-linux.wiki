@@ -93,12 +93,11 @@ python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py --en
 ### 🔧 Problemlösung
 - **[[Troubleshooting]]** - Häufige Probleme & Lösungen
 - **[[Known-Issues]]** - Bekannte Limitierungen
-- **[[FAQ]]** - Häufig gestellte Fragen
 
 ### 📊 Sonstiges
 - **[[Changelog]]** - Versionshistorie
 - **[[Hardware-Setup]]** - 3D-Druck CAD-Dateien
-- **[[Lizenz]]** - MIT License
+- **[Lizenz](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/LICENSE)** - MIT License
 
 ## 📊 Performance-Metriken (4K Mode - 2272 Frames/15min)
 
