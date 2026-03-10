@@ -1,169 +1,215 @@
-# ⚠️ Known Issues v2.1.0
+# ⚠️ Known Issues v2.1.1
 
-Bekannte Probleme und Limitierungen von vogel-kamera-linux v2.1.0.
-
-## 🔴 Kritisch (Blockierend)
-
-### SSH Timeout bei >15 Minuten 4K-Aufnahme
-
-**Problem:** Bei langen 4K + YOLO-Aufnahmen (>15 Minuten) disconnectet die SSH-Verbindung.
-
-**Auswirkung:** 
-- AUTO-RECORD mit 4K und YOLO läuft maximal ~15 Minuten stabil
-- SSH-Daemon wird unter Last nicht rechtzeitig serviert
-- Monitoring-Prozess wird unsauber beendet
-
-**Workaround:**
-1. MANUAL-RECORD verwenden (keine KI-Last, keine Timeouts)
-2. AUTO-RECORD auf <15min begrenzen
-3. SSH Keep-Alive Parameter erhöhen im Client:
-   ```bash
-   ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=3 ...
-   ```
-
-**Status:** ✏️ Unter Untersuchung - erfordert SSH/Pi-Konfiguration Hardening
-
-**Tracking:** [GitHub Issue #XXX](https://github.com/kamera-linux/vogel-kamera-linux/issues)
+Bekannte Probleme und Limitierungen von vogel-kamera-linux v2.1.1 (unified_monitor_client.py + Detect-and-Record).
 
 ---
 
-## 🟡 Wichtig (Workarounds existieren)
+## 🟢 Behoben in v2.1.1 ✅
 
-### Remote Script Sync (Audio-Feature)
+### Graceful Shutdown & Zombie-Prozesse **FIXED** ✅
+**Status:** v2.1.1 führt 3-stufigen Cleanup durch (SIGTERM → Warten → SIGKILL)
+- Drücke Ctrl+C → sauberer Shutdown
+- Keine Zombie-Prozesse mehr
+- V4L2-Device-Lock wird korrekt freigegeben
 
-**Problem:** `--enable-audio` Argument wurde lokal hinzugefügt, aber nicht auf Remote Pi synced.
+### SSH Timeout bei langen Sessions **IMPROVED** ✅
+**Status:** Graceful Shutdown & besseres Process Management reduzieren Timeouts
+- Kann immer noch bei sehr langen Sessions (>2h) vorkommen
+- Workaround: `--repeat` nutzen für Endlosschleife statt eine lange Session
 
-**Error Message:**
-```
-unified-camera-monitor-auto.py: error: unrecognized arguments: --enable-audio
-```
-
-**Root Cause:** `version_manager.py` synchronisiert Script-Updates nicht korrekt auf Remote.
-
-**Workaround:**
-1. Auf Pi manuell `git pull` ausführen:
-   ```bash
-   cd ~/vogel-kamera-linux
-   git pull origin main
-   ```
-2. Oder: `--enable-audio` deaktivieren im Client (`unified_monitor_client.py`)
-
-**Current Status:** ✏️ Temp-Fix angewendet (Feature deaktiviert), aber Sync-Problem nicht gelöst
-
-**Fix Plan:** 
-- [ ] `version_manager.sync_remote_scripts()` debuggen
-- [ ] Oder: Git-basierter Sync statt version_manager
-- [ ] Oder: Manuelle Remote-Sync vor START
+### Pipeline Handler Blockage **FIXED** ✅
+**Status:** Verbesserter Kill-Sequence in v2.1.1
+- Diagnostik vor Cleanup zeigt laufende Prozesse
+- Targeted Killing statt aggressive Kill-All
 
 ---
 
-### Audio Recording Fallback
+## 🟡 Bekannt, aber Minor
 
-**Problem:** Wenn `ffmpeg` oder `arecord` nicht installiert, funktioniert Audio nicht.
+### Detect-and-Record Mode: Kamera-Overhead nach Trigger
+**Problem:** Nach Vogel-Trigger (Phase 1) → Recording-Start (Phase 2) kann <1s Verzögerung auftreten.
 
-**Behavior:**  
-- AUTO-RECORD versucht: ffmpeg (ALSA) → fallback arecord → schließlich video-only
-- MANUAL-RECORD: Optional, funktioniert video-only
+**Workaround:** Nur kosmetisch, kann ignoriert werden - Video wird trotzdem komplett aufgenommen.
 
-**Status:** ✅ Funktioniert, aber Audio ist dann nicht vorhanden
+**Status:** ✏️ Erwartetes Verhalten, kein Bug
 
-**Workaround:** Audio-Tools installieren:
+---
+
+### SSH Keep-Alive für sehr lange Sessions
+**Problem:** Bei >2 Stunden kontinuierliche `--repeat` Sessions kann SSH disconnecten.
+
+**Lösung:** Verwende `--cooldown` Parameter um Traffic-Spitzen zu reduzieren:
 ```bash
+python3 unified_monitor_client.py normal \
+  --detect-and-record \
+  --cooldown 20 \  # Längere Pausen zwischen Videos
+  --repeat
+```
+
+**Status:** Known Limitation (SSH-Konfiguration Sache)
+
+---
+
+### Audio nicht enthalten (wenn Audio-Tools fehlen)
+**Problem:** `ffmpeg` auf dem Pi nicht installiert → Video-only statt Video+Audio.
+
+**Workaround:**
+```bash
+# Auf dem Raspberry Pi
+ssh <your-username>@your-raspberry-pi
 sudo apt-get install ffmpeg
-sudo apt-get install alsa-utils  # für arecord
+sudo apt-get install alsa-utils
 ```
 
----
-
-## 🟢 Minor (Kosmetik/Verbesserungen)
-
-### Verbose VideoWatcher Output
-
-**Problem:** Directory-Listing "🔍 Prüfe Video-Verzeichnis" wurde jeden 30s geloggt.
-
-**Status:** ✅ **FIXED in v2.1.0** - Output suppressed in `monitors.py`
+**Status:** ✅ Graceful Fallback - funktioniert auch ohne Audio
 
 ---
 
-### Pipeline Handler Blockage (Repeated Starts)
+## 🟠 Besonderheiten in v2.1.1
 
-**Problem:** Mehrmaliges Neustarten von AUTO-RECORD konnte zu "Pipeline handler in use" Error führen.
+### Client-basierte Orchestrierung
+**Hinweis:** `unified_monitor_client.py` läuft auf **deinem PC**, nicht auf dem Pi!
+- SSH-Verbindung muss stabil sein
+- `.env` Konfiguration auf deinem PC erforderlich
+- Remote Videos werden via rsync heruntergeladen
 
-**Status:** ✅ **FIXED in v2.1.0** - `cleanup_remote_processes()` improved mit aggressive kill-Sequenz
-
----
-
-### Conversion Reliability (H264→MP4)
-
-**Problem:** Gelegentliche FFmpeg-Fehler bei Konvertierung unter Load.
-
-**Status:** ✅ **FIXED in v2.1.0** - Fallback-Kette implementiert:
-1. Versuche: H264→MP4 mit Audio (ffmpeg)
-2. Fallback: H264→MP4 video-only (guaranteed)
-3. Bei Timeout (600s): Clean shutdown
+**Workaround:** Nutze Screen/Tmux auf deinem PC für langfristige Sessions
 
 ---
 
-## 📋 Performance-Limitierungen (Keine Bugs, aber erwartete Grenzen)
+### Detect-and-Record Phase 1: "Kein Video gespeichert"
+**Ist so gewünscht!** Phase 1 speichert kein Video, nur die Detection.
+- Phase 1: Schnelle CPU-effiziente Erkennung (kein Video-Buffer)
+- Phase 2: Nach Trigger → aufnehmen
 
-- **4K @ 25fps** max bei 2272 frames / 15 min → dann SSH timeout
-- **CPU 178%** bei AUTO-RECORD 4K+YOLO → CPU throttling möglich
-- **SSD I/O** kann bei sehr hohem bitrate limitieren
-- **Pi 5 erforderlich** - Pi 4 kann AUTO-RECORD nicht halten
+Das ist der **Vorteil** von Detect-and-Record → weniger Speicher/CPU bis Vogel erkannt.
 
 ---
 
-## 🔧 Troubleshooting
+## 📊 Performance-Limitierungen (Erwartet, nicht Bugs)
 
-### "Camera is already in use"
-Meist falscher Cleanup. Lösung:
+### 4K Mode CPU-Last
+- **4K @ 25fps + Detection:** ~70% CPU auf Raspberry Pi 5
+- **Längere Sessions:** CPU-Throttling möglich bei Hitzeentwicklung
+- **Workaround:** `--cooldown` erhöhen, oder Manual-Record verwenden
+
+### Speicher pro Video
+| Mode | Dauer | Größe |
+|------|-------|-------|
+| normal (1080p) | 30s | ~8-10 MB |
+| slowmo (1536x864) | 30s | ~15-20 MB |
+| 4k | 30s | ~40-50 MB |
+
+### Pi 4 vs Pi 5 Kompatibilität
+- **Pi 5:** Alle Modi funktionieren (recommend 4GB RAM+)
+- **Pi 4:** AUTO-RECORD kann grenzwertig sein, Manual-Record ist sicherer
+
+---
+
+## 🐛 Troubleshooting häufiger Fehler
+
+### "Device or resource busy"
+**Ursache:** Alte Prozesse noch aktiv
+
+**Lösung:**
 ```bash
-pkill -9 libcamera
-pkill -9 rpicam
+# Auf dem Raspberry Pi prüfen
+ssh <your-username>@your-raspberry-pi
+ps aux | grep python3
+ps aux | grep rpicam
+
+# Falls nötig: Killen
+pkill -f "unified-camera-monitor"
+pkill -f "rpicam"
 sleep 2
-# Restart Script
-```
 
-### "Too many open files"
-Pi SSH-Datei-Limits zu niedrig:
-```bash
-sudo sysctl -a | grep fs.file-max
-sudo sysctl -w fs.file-max=2097152  # Erhöhe limit
+# Dann neu starten Client
 ```
-
-### "No audio in output file"
-Audio-Tools fehlen oder nicht accessible:
-```bash
-which ffmpeg
-which arecord
-# Falls nicht gefunden: install (siehe oben)
-```
-
-### SSH Disconnected Mid-Recording
-Siehe **SSH Timeout bei >15 Minuten** oben.
 
 ---
 
-## 📝 Feature Requests & Road Map
+### SSH Connection Timeout
+**Ursache:** Long-running Session, Pi braucht Pause
 
-- [ ] SSH timeout Fix / Recovery Logic
-- [ ] Git-basierter Remote Script Sync (statt version_manager)
-- [ ] Extended 4K >15min stability testing
-- [ ] Real-world bird detection tests
-- [ ] Pi 4 Compatibility (fallback auf niedrigere Resolution)
-- [ ] Audio-only Mode (Storage optimized)
+**Lösung:**
+1. Nutze `--repeat` mit `--cooldown` statt eine lange Session
+2. Oder: SSH Keep-Alive Parameter erhöhen:
+   ```bash
+   # Im Client-Verzeichnis - prüfe unified_monitor_client.py
+   SSH_CONNECT_TIMEOUT=30
+   SSH_COMMAND_TIMEOUT=600
+   ```
 
 ---
 
-## 📞 Meldung neuer Issues
+### "No module named 'paramiko'"
+**Ursache:** Python-Abhängigkeiten nicht installiert
 
-Falls du ein Issue findest, das hier nicht aufgelistet ist:
+**Lösung:**
+```bash
+cd ~/vogel-kamera-linux/unified-monitor-client
+pip install -r requirements.txt
+```
 
-🔗 [GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues/new)
+---
 
-Bitte include:
-- Exakte Error Message
-- `uname -a` (System info)
-- `python3 --version`
-- Welcher Mode (AUTO/MANUAL)
-- Aufnahme-Parameter
+### Video wird nicht aufgenommen (trotz Vogel sichtbar)
+**Mögliche Ursachen:**
+1. **Threshold zu hoch:** `--threshold 0.7` ist zu streng
+   - Lösung: Teste mit `--threshold 0.3`
+
+2. **Trigger-Zeit zu lang:** `--trigger 2.0` bedeutet Vogel muss 2s sichtbar sein
+   - Lösung: Reduziere auf `--trigger 0.5`
+
+3. **Cooldown verhindert neue Aufnahmen:** Warte nach jeder Aufnahme ab
+   - Lösung: Überprüfe mit Option `--verbose`
+
+---
+
+### ".env Berechtigungsfehler"
+**Ursache:** .env Datei hat falsche Berechtigungen
+
+**Lösung:**
+```bash
+chmod 600 unified-monitor-client/.env  # Nur du lesen/schreiben
+chmod 600 ~/.ssh/your-ssh-key
+```
+
+---
+
+## 📝 Noch nicht behoben (Backlog)
+
+- [ ] SSH timeout bei >2h Sessions (strukturelles Problem)
+- [ ] Graceful Audio Merge bei Netzwerk-Drops
+- [ ] Automatisches Netzwerk-Retry bei SSH-Disconnect
+- [ ] Web-UI für Remote-Monitoring (nur CLI aktuell)
+
+---
+
+## 🆘 Wenn alles nicht hilft
+
+1. **Überprüfe System-Logs:**
+   ```bash
+   ssh <your-username>@your-raspberry-pi
+   journalctl -u vogel-camera.service -n 50  # Falls Service
+   tail -100 ~/Logs/vogel-kamera/*.log
+   ```
+
+2. **Erstelle ein GitHub Issue:**
+   - [GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues)
+   - Inkludiere:
+     - Exact Befehl den du ausgeführt hast
+     - Komplette Error-Message
+     - Output von `python3 unified_monitor_client.py --help`
+
+3. **Debug-Mode aktivieren:**
+   ```bash
+   python3 unified_monitor_client.py normal \
+     --detect-and-record \
+     --verbose  # Zeigt detaillierte Logs
+   ```
+
+---
+
+**Made with ❤️ for Bird Lovers** 🐦  
+Version: 2.1.1 | Stabil mit Graceful Shutdown & Detect-and-Record
