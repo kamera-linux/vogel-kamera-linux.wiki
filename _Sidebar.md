@@ -8,7 +8,6 @@
 ## 🛠️ Setup & Konfiguration
 - **[[Hardware-Setup]]** - Raspberry Pi 5 & Kamera-Setup
 - **[[Configuration]]** - CLI-Parameter & System-Config
-- **[[Dependencies]]** - Python-Abhängigkeiten
 
 ## 🎥 Aufnahme-Modi (v2.1.1)
 - **[[Recording-Modes]]** - Detect-and-Record, Auto & Manual
@@ -17,11 +16,9 @@
 ## 🔧 Support & Troubleshooting
 - **[[Troubleshooting]]** - Häufige Probleme & Lösungen
 - **[[Known-Issues]]** - Bekannte Limitierungen
-- **[[FAQ]]** - Häufig gestellte Fragen
 
 ## 📚 Weitere Dokumentation
 - **[[Changelog]]** - Versionshistorie & Updates
-- **[[Advanced-Features]]** - Erweiterte Funktionen
 
 ---
 
