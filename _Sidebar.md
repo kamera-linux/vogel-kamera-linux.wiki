@@ -2,20 +2,20 @@
 
 ## 🚀 Schnellstart
 - **[[Home]]** - Projektübersicht
-- **[[Installation Guide]]** - Einrichtung Schritt-für-Schritt
-- **[[Usage Examples]]** - First Steps & Beispiele
+- **[[Installation-Guide]]** - Einrichtung Schritt-für-Schritt
+- **[[Usage-Examples]]** - First Steps & Beispiele
 
 ## 🛠️ Setup & Konfiguration
-- **[[Hardware Setup]]** - Raspberry Pi 5 & Kamera-Setup
+- **[[Hardware-Setup]]** - Raspberry Pi 5 & Kamera-Setup
 - **[[Configuration]]** - CLI-Parameter & System-Config
 
 ## 🎥 Aufnahme-Modi
-- **[[Recording Modes]]** - AUTO-RECORD vs MANUAL-RECORD
-- **[[Command Reference]]** - Alle Befehle und Parameter
+- **[[Recording-Modes]]** - AUTO-RECORD vs MANUAL-RECORD
+- **[[Command-Reference]]** - Alle Befehle und Parameter
 
 ## 🔧 Support & Troubleshooting
 - **[[Troubleshooting]]** - Häufige Probleme & Lösungen
-- **[[Known Issues]]** - Bekannte Limitierungen
+- **[[Known-Issues]]** - Bekannte Limitierungen
 - **[[FAQ]]** - Häufig gestellte Fragen
 
 ## 📚 Weitere Dokumentation

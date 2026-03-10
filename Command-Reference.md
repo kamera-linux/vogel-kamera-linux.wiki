@@ -413,7 +413,7 @@ python ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py --version
 ---
 
 **📖 Siehe auch:**
-- [[Usage Examples]] - Praktische Anwendungsbeispiele
-- [[Recording Modes]] - Detaillierte Modi-Erklärungen
+- [[Usage-Examples]] - Praktische Anwendungsbeispiele
+- [[Recording-Modes]] - Detaillierte Modi-Erklärungen
 - [[Troubleshooting]] - Bei Problemen
 - [[Configuration]] - .env-Konfiguration

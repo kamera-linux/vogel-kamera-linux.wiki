@@ -321,7 +321,7 @@ python3 raspberry-pi-scripts/unified-camera-monitor-auto.py --help
 
 ---
 
-**📖 Mehr Infos:** → [[Usage Examples]] für praktische Anwendungsfälle
+**📖 Mehr Infos:** → [[Usage-Examples]] für praktische Anwendungsfälle
 
 ### SSH-Konfiguration
 
@@ -640,9 +640,9 @@ python python-skripte/config.py
 
 ## 📚 Weiterführende Links
 
-- **[[Installation Guide]]** - Grundlegende Installation
-- **[[Hardware Setup]]** - Hardware-Konfiguration
-- **[[Usage Examples]]** - Konfiguration in der Praxis
+- **[[Installation-Guide]]** - Grundlegende Installation
+- **[[Hardware-Setup]]** - Hardware-Konfiguration
+- **[[Usage-Examples]]** - Konfiguration in der Praxis
 - **[[Troubleshooting]]** - Problemlösungen
 
 ---

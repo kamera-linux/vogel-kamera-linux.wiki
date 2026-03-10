@@ -81,18 +81,18 @@ python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py --en
 ## 📖 Dokumentation
 
 ### 🛠️ Setup & Installation
-- **[[Installation Guide]]** - Schritt-für-Schritt Einrichtung
-- **[[Hardware Setup]]** - Pi & Kamera-Konfiguration
+- **[[Installation-Guide]]** - Schritt-für-Schritt Einrichtung
+- **[[Hardware-Setup]]** - Pi & Kamera-Konfiguration
 - **[[Configuration]]** - CLI-Parameter und Einstellungen
 
 ### 🎥 Verwendung
-- **[[Usage Examples]]** - Praktische Beispiele
-- **[[Recording Modes]]** - AUTO vs MANUAL Detail-Vergleich
-- **[[Command Reference]]** - Alle Befehle und Optionen
+- **[[Usage-Examples]]** - Praktische Beispiele
+- **[[Recording-Modes]]** - AUTO vs MANUAL Detail-Vergleich
+- **[[Command-Reference]]** - Alle Befehle und Optionen
 
 ### 🔧 Problemlösung
 - **[[Troubleshooting]]** - Häufige Probleme & Lösungen
-- **[[Known Issues]]** - Bekannte Limitierungen
+- **[[Known-Issues]]** - Bekannte Limitierungen
 - **[[FAQ]]** - Häufig gestellte Fragen
 
 ### 📊 Sonstiges
@@ -125,4 +125,4 @@ python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py --en
 
 ---
 
-💡 **Tipp:** Verwenden Sie [[Recording Modes]] um AUTO vs MANUAL Mode zu verstehen!
+💡 **Tipp:** Verwenden Sie [[Recording-Modes]] um AUTO vs MANUAL Mode zu verstehen!

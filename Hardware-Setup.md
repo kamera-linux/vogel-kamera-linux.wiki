@@ -23,7 +23,7 @@ Komplette Anleitung für die Hardware-Einrichtung Ihres Vogel-Kamera-Systems.
 ### 🔧 3D-Gedruckte Komponenten ⭐ **Neu in v1.1.7**
 - **Vogelhaus mit Kamera + Raspi** - All-in-One Komplettlösung
 - **Vogelhaus mit Kamera** - Modulare Kamera-Integration
-- **CAD-Dateien:** Verfügbar in [[3D Konstruktion]]
+- **CAD-Dateien:** Verfügbar in [[3D-Konstruktion]]
 - **Material:** PETG oder ABS für Außeneinsatz empfohlen
 - **3D-Drucker:** Standard FDM-Drucker ausreichend
 
@@ -269,4 +269,4 @@ echo 'dtoverlay=gpio-fan,gpiopin=18,temp=65000' | sudo tee -a /boot/config.txt
 ---
 
 **📖 Weiter mit:** [[Configuration]] - Software-Konfiguration
-**🔙 Zurück zu:** [[Installation Guide]] - Haupt-Installation
+**🔙 Zurück zu:** [[Installation-Guide]] - Haupt-Installation

@@ -490,8 +490,8 @@ Host vogel-pi
 Nach erfolgreicher Installation:
 
 1. **Lese [[Configuration]]** - Erweiterte Parameter
-2. **Lese [[Recording Modes]]** - AUTO vs MANUAL Vergleich
-3. **Lese [[Usage Examples]]** - Praktische Beispiele
+2. **Lese [[Recording-Modes]]** - AUTO vs MANUAL Vergleich
+3. **Lese [[Usage-Examples]]** - Praktische Beispiele
 4. **Lese [[Troubleshooting]]** - Falls Fehler auftreten
 
 ---
@@ -531,9 +531,9 @@ sudo raspi-config
 ## 📚 Weiterführende Links
 
 - **[[Configuration]]** - Detaillierte Konfiguration
-- **[[Hardware Setup]]** - Hardware-spezifische Einrichtung
+- **[[Hardware-Setup]]** - Hardware-spezifische Einrichtung
 - **[[Troubleshooting]]** - Problemlösungen
-- **[[Usage Examples]]** - Erste Schritte nach der Installation
+- **[[Usage-Examples]]** - Erste Schritte nach der Installation
 
 ---
 

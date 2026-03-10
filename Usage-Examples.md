@@ -391,7 +391,7 @@ ffplay ~/test-audio.wav
 ---
 
 **📖 Mehr Infos:** → [[Configuration]] für detaillierte Parameterinformationen  
-**📖 Mehr Infos:** → [[Recording Modes]] für AUTO vs MANUAL Vergleich
+**📖 Mehr Infos:** → [[Recording-Modes]] für AUTO vs MANUAL Vergleich
 
 #### Status abfragen
 ```bash
@@ -649,9 +649,9 @@ netstat -an | grep :22
 
 ## 📚 Weiterführende Links
 
-- **[[Command Reference]]** - Vollständige Parameter-Liste
-- **[[Recording Modes]]** - Detaillierte Aufnahme-Modi
-- **[[Performance Tuning]]** - Optimierung und Tuning
+- **[[Command-Reference]]** - Vollständige Parameter-Liste
+- **[[Recording-Modes]]** - Detaillierte Aufnahme-Modi
+- **[[Performance-Tuning]]** - Optimierung und Tuning
 - **[[Troubleshooting]]** - Problemlösungen
 
 ---

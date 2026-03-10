@@ -347,10 +347,10 @@ df -h
 
 ## 📚 Weiterführende Links
 
-- **[[Installation Guide]]** - Neuinstallation
+- **[[Installation-Guide]]** - Neuinstallation
 - **[[Configuration]]** - Konfiguration überprüfen
 - **[[FAQ]]** - Frequently Asked Questions
-- **[[GitHub Issues]](https://github.com/kamera-linux/vogel-kamera-linux/issues)** - Community-Support
+- **[GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues)** - Community-Support
 
 ---
 
