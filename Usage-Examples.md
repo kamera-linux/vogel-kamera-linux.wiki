@@ -489,10 +489,9 @@ python3 unified_monitor_client.py normal \
 
 ## 📖 Weitere Dokumentation
 
-- **[../../unified-monitor-client/README.md](../../unified-monitor-client/README.md)** - Ausführliche technische Dokumentation
 - **[[Recording-Modes]]** - Detailvergleich aller Modi
 - **[[Configuration]]** - Detaillierte Parameter-Erklärung
-- **[../../QUICK_REFERENCE_v2.1.1.md](../../QUICK_REFERENCE_v2.1.1.md)** - Quick Reference
+- **[Quick Reference v2.1.1](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/QUICK_REFERENCE_v2.1.1.md)** - Schnelle Übersicht
 
 ---
 
