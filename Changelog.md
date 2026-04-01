@@ -2,7 +2,162 @@
 
 Versionshistorie von vogel-kamera-linux.
 
-## 🚀 v2.1.1 - Graceful Shutdown & Zwei-Phasen-Detection
+## � v2.2.6 - Bugfix: Detection-Prozess & Aufnahmen-Tageszähler
+
+**Release Date:** 31. März 2026
+
+### 🐛 Bugfixes
+
+#### Detection-Prozess Race-Condition behoben
+- Sequenz: Stop Detection → manuelle Aufnahme → Detection-Mode aktivieren startete zwei `rpicam-hello`-Prozesse gleichzeitig
+- Beide konkurrierten um die Kamera und crashten mit `rc=1`
+- Fix: Explizites Killen des vorhandenen Detection-Prozesses + 1s Wartezeit für libcamera-Freigabe in `start_detection_mode()`
+
+### ✨ Features
+
+#### Aufnahmen-Tageszähler im Web-Dashboard
+- Neue Funktion `_count_today_recordings()` zählt `.mp4`-Dateien mit heutigem mtime
+- Neues API-Feld `today_recordings` in `/api/status`
+- Dashboard-Karte „Aufnahmen heute" mit Datum daneben (persistent nach Container-Neustart)
+
+#### Ansible Hotpatch-Infrastruktur
+- Neues Playbook `hotpatch.yml`: Kopiert geänderte Dateien direkt in laufenden Container
+- `python3 build_and_deploy.py --hotpatch` ohne Docker-Build/Transfer
+
+---
+
+## ☀️ v2.2.5 - EV, AWB & Bildqualität-Sliders
+
+**Release Date:** 21. März 2026
+
+### ✨ Features
+
+#### EV-Slider (Belichtung)
+- Neuer Schieberegler „☀️ Belichtung (EV)" (−2.0 bis +2.0, Standard: 0.0)
+- Live-Anzeige, persistente Speicherung, Polling-Sync
+
+#### AWB-Selector (Weißabgleich)
+- Neue Selectbox mit 6 Modi: Auto, Daylight, Cloudy, Tungsten, Fluorescent, Indoor
+- OnChange-Handler speichert sofort, wird beim Login vorbelegt
+
+#### Bildqualität-Regler
+Fünf neue Schieberegler für erweiterte Bildkontrolle:
+
+| Parameter | Bereich | Standard | Beschreibung |
+|-----------|---------|----------|--------------|
+| Brightness | −1.0 bis +1.0 | 0.0 | Helligkeit |
+| Contrast | 0.5 bis 2.0 | 1.0 | Kontrastverhältnis |
+| Saturation | 0.0 bis 2.0 | 1.0 | Farbintensität |
+| Sharpness | 0.0 bis 2.0 | 1.0 | Schärfe |
+| Gain | 1.0 bis 8.0 | 1.0 | Digitale Verstärkung (ISO-äquivalent) |
+
+- API: `GET/POST /api/camera-settings` mit allen 8 Parametern (lens, ev, awb + 5 Bildqualität)
+- Persistenz in `/config/camera-settings.json`
+
+---
+
+## 🔭 v2.2.4 - Manueller Fokus-Slider
+
+**Release Date:** 20. März 2026
+
+### ✨ Features
+
+#### Fokus-Slider im Web-GUI
+- Neuer Schieberegler „🔭 Fokus" (0.5 – 10.0, Standard: 3.0 ≈ 33 cm)
+- Echtzeit-Abstandsanzeige (lens_position → Zentimeter)
+- `POST /api/camera-settings` mit `lens_position`-Persistenz in `/config/camera-settings.json`
+- Alle `rpicam-vid`-Aufrufe erhalten `--autofocus-mode manual --lens-position <wert>`
+
+---
+
+## 🎯 v2.2.3 - Aufnahmedauer-Fix & Dashboard-Korrekturen
+
+**Release Date:** 17. März 2026
+
+### 🐛 Bugfixes
+- Aufnahmedauer-Slider speicherte bei `change`-Event nicht → jetzt korrekt persistiert
+- Backend-Cap für Aufnahmedauer von 300 s (5 min) auf 600 s (10 min) erhöht
+- HTML-Struktur der Dashboard-Kacheln repariert
+
+### ✨ Features
+
+#### Neue Erkennungsziele: Hund, Katze, Alle 4
+- GUI: 5 Radio-Buttons `🐦 Vogel | 🧍 Mensch | 🐕 Hund | 🐈 Katze | 🐦🧍🐕🐈 Alle 4`
+
+#### Neue Status-Kacheln im Dashboard
+- „Hailo NPU" — Aktiv/Inaktiv-Pill
+- „Objekt erkannt" — letzte Klasse + Konfidenz + Uhrzeit
+- „Erkennungsziel" — aktuell konfiguriertes Ziel mit Icon
+
+---
+
+## 🔬 v2.2.2 - Hailo-NPU Detection & Engine-Switcher
+
+**Release Date:** 16. März 2026
+
+### ✨ Features
+
+#### Hailo-8 NPU Detection
+- Neues Script `unified-camera-monitor-hailo.py` für YOLOv8-Inferenz auf Hailo-8 NPU
+- 25 fps, < 5 % CPU via `rpicam-hello --post-process-file hailo_yolov8_inference.json`
+
+#### Detection-Engine-Switcher
+- `DETECTION_ENGINES`-Registry: `hailo` und `cpu_yolo`
+- Laufzeit-Umschaltung via `POST /api/detection-engine`
+- `/api/status` liefert `active_engine`
+- Web-GUI: Dropdown „Detection Engine" im Detection-Panel
+
+#### Live-Vorschau UX
+- Bei laufender Hailo-Detection: Meldung „🔬 Hailo-NPU Detection läuft – kein Live-Frame verfügbar"
+
+---
+
+## 🖥️ v2.2.1 - Web-GUI Verbesserungen & HTTPS-Komfort
+
+**Release Date:** 15. März 2026
+
+### ✨ Features
+- **Versions-Badge** in der Topbar (aus `/api/status`)
+- **Projekt-Logo** auf Login-Bildschirm und in der Topbar
+- **HTTPS-Zertifikat-Download** via `GET /cert.pem` + Chrome-Importanleitung auf Login-Seite
+- **Hilfe-Modal:** Audio-Only & Live-Vorschau-Sektionen ergänzt
+
+### 🐛 Bugfixes
+- `FROM`-Zeile im Dockerfile: `--platform` entfernt (Warnung `RedundantTargetPlatform`)
+- E2E-Test-Profilname korrigiert: `"FHD"` → `"normal_hd"`
+
+---
+
+## 🐳 v2.2.0 - Docker & Ansible Build-Infrastruktur
+
+**Release Date:** 13. März 2026
+
+### ✨ Features
+
+#### Ansible Build-Host Rolle (Gentoo)
+- Neue Rolle `ansible/roles/build-host/` richtet Build-Rechner ein
+- Installiert Docker CE, QEMU (aarch64 User-Space), docker-buildx
+- Persistente `binfmt_misc`-Registrierung
+
+#### `--setup-host` Befehl
+- `./ansible/build_and_deploy.sh --setup-host` richtet Gentoo Build-Rechner ein
+- Vollständig lokal, kein Pi-Zugriff nötig
+
+---
+
+## 🔒 v2.1.2 - Sichere Konfiguration & Datenschutz
+
+**Release Date:** 11. März 2026
+
+### 🔐 Features
+- `config.py` und `.env` in `.gitignore` → keine persönlichen Daten im Repo
+- Template-Dateien `config.example.py` und `.env.example` als Vorlage
+- Flexible SSH-Konfiguration: Prio `.env` → Fallback-Defaults
+- Dynamische Pfadkonstruktion: `/home/{SSH_USER}/..` statt hardcoded
+
+---
+
+## �🚀 v2.1.1 - Graceful Shutdown & Zwei-Phasen-Detection
 
 **Release Date:** März 2026
 
@@ -172,18 +327,11 @@ Siehe [`/legacy/README.md`](https://github.com/kamera-linux/vogel-kamera-linux/t
 
 ## 🎯 Road Map
 
-### v2.2.0 (Geplant)
-- [ ] SSH Timeout Fix + Recovery Logic
-- [ ] Git-basierter Remote Script Sync
-- [ ] Extended 4K Stability (>15 Minuten)
-- [ ] Pi 4 Kompatibilität (reduced resolution)
-- [ ] Audio-only Mode (Storage optimized)
-
 ### v2.3.0+ (Zukünftig)
-- Machine Learning Model Updates
-- Web UI Dashboard
-- Cloud Integration
+- Erweiterte Web-UI-Features
 - Multi-Pi Clustering
+- Cloud Integration
+- Machine Learning Model Updates
 
 ---
 
@@ -195,4 +343,4 @@ Siehe [`/legacy/README.md`](https://github.com/kamera-linux/vogel-kamera-linux/t
 
 ---
 
-**Zuletzt aktualisialisiert:** 2025 für v2.1.0 Release
+**Zuletzt aktualisiert:** April 2026 für v2.2.6 Release

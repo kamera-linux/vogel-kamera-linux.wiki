@@ -1,208 +1,121 @@
-# 🎬 Recording Modes v2.1.1
+# 🎬 Recording Modes v2.2.6
 
-v2.1.1 bietet **drei spezialisierte Aufnahme-Architekturen** für unterschiedliche Anforderungen. Die neue **Detect-and-Record Mode** ist EMPFOHLEN!
-
-## 🎯 AUTO-RECORD vs MANUAL-RECORD
-
-| Feature | AUTO-RECORD | MANUAL-RECORD |
-|---------|-------------|---------------|
-| **Codec** | picamera2 Dual-Stream | rpicam-vid Single-Stream |
-| **KI-Detektion** | ✅ YOLO26n Vögel | ❌ (Pure Recording) |
-| **Max. Auflösung** | 4096x2160 @ 25fps | Flexibel konfigurierbar |
-| **CPU-Last** | 178% (Dual-Stream+AI) | 60-85% (Video only) |
-| **RAM-Nutzung** | 6.3% | ~4-5% |
-| **Audio** | ✅ Parallel ffmpeg/arecord | ✅ Optional |
-| **Ideal für** | 24/7 Vogelbeobachtung | Quick & dirty Aufnahmen |
-| **Energieverbrauch** | Höher | Niedriger |
-| **Speicher/Min** | ~200-300MB | ~150-250MB |
-
-## 🤖 AUTO-RECORD (Mit KI-Detektion)
-
-### 📝 Beschreibung
-Kontinuierliche Vogelbeobachtung mit **REAL-TIME YOLO26n-Detektion**. Der Encoder läuft als Dual-Stream:
-- **Hauptstrom:** 4096x2160 für Video-Ausgabe
-- **Analyse-Strom:** Niedrigere Auflösung für schnelle KI-Verarbeitung
-
-### 🎬 Technische Spezifikationen
-
-```
-Encoder:        picamera2 (libcamera)
-Codec:          H.264
-Auflösung:      4096x2160 (Cinema 4K) @ 25fps
-KI-Backend:     YOLO26n (Vogelerkennung)
-Audio:          Parallel ffmpeg/arecord (fallback möglich)
-Conversion:     H264→MP4 mit Audio-Merge
-Timeout:        300-600s für alle Prozesse
-Threading:      3 Worker (Video + Audio + Konversion)
-```
-
-### ⚡ Schnellstart
-
-```bash
-# Standard-Start auf Raspberry Pi
-python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py
-
-# Mit Schwellenwert-Parameter
-python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py --threshold 0.5
-
-# Mit Custom Cooldown (Sekunden zwischen Erkennungen)
-python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py --cooldown 5
-
-# Vom Client: SSH Remote-Ausführung
-./start-unified-monitoring.sh
-```
-
-### 🔧 Parameter
-
-| Parameter | Standard | Bereich | Bedeutung |
-|-----------|----------|---------|-----------|
-| `--threshold` | 0.6 | 0.1-1.0 | KI-Confidence-Schwelle |
-| `--cooldown` | 10 | 1-300 | Sekunden zwischen Erkennungen |
-| `--trigger` | 10 | 1-300 | Sekunden vor erkanntem Vogel aufnehmen |
-| `--enable-audio` | false | true/false | Audio-Aufnahme aktivieren |
-
-### 📊 Performance
-
-```
-🎥 Video:   4096x2160 @ 25fps
-💻 CPU:     178% (bei 15min 4K Aufnahme)
-🧠 RAM:     6.3%
-🌡️ Temp:    58.2°C
-⏱️ Uptime:  15+ min stabil
-🎬 Frames:  2272+ frames / 15min
-🐦 Vögel:   In Echtzeit erkannt
-```
-
-### ✨ Besonderheiten
-
-- ✅ **Smart Audio-Merge**: Automatische Audiointegration mit Video
-- ✅ **Fallback-Kette**: Video-only wenn Audio-Tools fehlen
-- ✅ **Aggressive Cleanup**: Pipeline-Blockage Prevention
-- ✅ **Threading-Optimiert**: -44% Pipeline-Zeit vs. Sequential
-- ⚠️ **SSH Timeout >15min**: Bekannte Limitierung
+v2.2.6 bietet **verschiedene Aufnahme-Profile** und **Detection-Modi** – alle steuerbar über das Web-Dashboard unter `https://<pi-hostname>:8443`.
 
 ---
 
-## 📹 MANUAL-RECORD (Pure Video)
+## 🤖 Detection-Modi
 
-### 📝 Beschreibung
-Einfache, unkomplizierte Video-Aufnahme **OHNE KI-Overhead**. Ideal für:
-- Schnelle Testaufnahmen
-- Gelegentliche Beobachtung
-- Energiesparen-Modi
-- Basis-Dokumentation
+### Hailo-8 NPU Detection (empfohlen)
+- **Engine:** `hailo`
+- **Script:** `unified-camera-monitor-hailo.py`
+- **Performance:** 25 fps, < 5 % CPU
+- **Technik:** YOLOv8 HEF-Inferenz auf der Hailo-8 NPU via `rpicam-hello`
+- **Live-Vorschau:** Nicht verfügbar während Hailo-Detection (NPU monopolisiert Kamera)
 
-### 🎬 Technische Spezifikationen
+Im Dashboard erscheint bei aktiver Hailo-Detection: _„🔬 Hailo-NPU Detection läuft – kein Live-Frame verfügbar"_
 
-```
-Encoder:        rpicam-vid (libcamera-vid)
-Codec:          H.264
-Auflösung:      Flexibel (bis 4K)
-FPS:            Flexibel (bis 30fps standard)
-KI-Backend:     KEINE
-Audio:          Optional (ffmpeg/arecord)
-Conversion:     Optional
-Overhead:       60-85% CPU
-Storage:        Moderat
-```
+### CPU YOLO Detection
+- **Engine:** `cpu_yolo`
+- **Script:** `unified-camera-detect-only.py`
+- **Performance:** höhere CPU-Last
+- **Hinweis:** Im aktuellen Docker-Container deaktiviert (`picamera2` nicht im Image)
 
-### ⚡ Schnellstart
-
-```bash
-# Standard-Aufnahme
-python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py
-
-# Mit Audio
-python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py --enable-audio
-
-# Custom Dauer (Sekunden)
-python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py --duration 300
-
-# Kombiniert
-python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py --enable-audio --duration 600
-```
-
-### 🔧 Parameter
-
-| Parameter | Standard | Bereich | Bedeutung |
-|-----------|----------|---------|-----------|
-| `--enable-audio` | false | true/false | Audio-Aufnahme |
-| `--duration` | 60 | 1-3600 | Aufnahme-Dauer in Sekunden |
-| `--quality` | auto | auto/high/medium/low | Video-Qualität |
-
-### 📊 Performance
-
-```
-🎥 Video:   Flexibel (Standard: 1920x1080 @ 30fps)
-💻 CPU:     60-85% (Video only)
-🧠 RAM:     4-5%
-🌡️ Temp:    ~45-50°C
-⏱️ Uptime:  Unbegrenzt stabil
-🎬 Frames:  Kontinuierlich
-🐦 Vögel:   Nicht erkannt (reine Aufnahme)
-```
-
-### ✨ Besonderheiten
-
-- ✅ **Einfach & Zuverlässig**: Minimale Komplexität
-- ✅ **Energieeffizient**: Niedrige CPU-Last
-- ✅ **Flexible Konfiguration**: Anpassbar an Anforderungen
-- ✅ **Fallback-Ready**: Funktioniert auch ohne Audio-Tools
-- ✅ **Stabil & SSH-freundlich**: Keine Timeouts
+### Engine umschalten
+Im Web-Dashboard: Detection-Panel → Dropdown „Detection Engine" → `hailo` oder `cpu_yolo` wählen.
 
 ---
 
-## 🎯 Wahl des richtigen Modus
+## 🎯 Erkennungsziele
 
-### Verwende AUTO-RECORD wenn...
-- ✅ Du Vögel in Echtzeit erkennen möchtest
-- ✅ Du 24/7 Monitoring mit Fokus auf Vögel brauchst
-- ✅ Die Pi-Leistung verfügbar ist (Pi 5)
-- ✅ KI-Daten / Erkennungsstatistiken wertvoll sind
+Im Dashboard als Radio-Buttons wählbar:
 
-### Verwende MANUAL-RECORD wenn...
-- ✅ Du einfach aufnehmen möchtest (ohne KI-Overhead)
-- ✅ SSD-Speicher Limitierung ist
-- ✅ Längere Aufnahmen (>15min) nötig sind
-- ✅ Pi-Ressourcen begrenzt sind (alte Modelle)
-- ✅ Reine Video-Dokumentation ausreichend ist
+| Symbol | Klasse | Beschreibung |
+|--------|--------|--------------|
+| 🐦 | `bird` | Vogelarten (Standard) |
+| 🧍 | `person` | Personen |
+| 🐕 | `dog` | Hunde |
+| 🐈 | `cat` | Katzen |
+| 🐦🧍🐕🐈 | `all4` | Alle vier gleichzeitig |
 
 ---
 
-## 📊 Ressourcen-Vergleich
+## 🎬 Aufnahme-Profile
 
-```bash
-# AUTO-RECORD (4K + YOLO)
-CPU:      ████████████████░░  178%
-RAM:      ██░░░░░░░░░░░░░░░░  6.3%
-Storage:  ████░░░░░░░░░░░░░░  ~250MB/min
+Das Profil wird vor einer manuellen Aufnahme oder im Watchdog-Modus (nach Detection-Trigger) verwendet.
 
-# MANUAL-RECORD (Video only)
-CPU:      ███████░░░░░░░░░░░  70%
-RAM:      ██░░░░░░░░░░░░░░░░  4.5%
-Storage:  ███░░░░░░░░░░░░░░░  ~180MB/min
+| Profil | Auflösung | FPS | Codec | Ideal für |
+|--------|-----------|-----|-------|-----------|
+| `normal_hd` | 1920×1080 | 30 | libav/MP4 | Standard, YouTube, Social Media |
+| `slowmo` | 1536×864 | 60 | H.264 | Flugbewegungen analysieren |
+| `4k` | 4096×2160 | 25 | H.264 | Cinema-Qualität, Publikation |
+
+### Profil im Dashboard wählen
+Recording-Panel → Dropdown „Profil" → Profil auswählen → wird sofort via `POST /api/rec-settings` gespeichert.
+
+---
+
+## 📽️ Aufnahme-Ablauf
+
+### Manuelle Aufnahme
+1. Detection deaktivieren (falls aktiv)
+2. Im Dashboard: „Aufnehmen"-Button drücken
+3. Aufnahmedauer: konfigurierbar über den „Aufnahmedauer"-Slider (1–600 Sekunden)
+4. MP4-Datei landet in `VIDEO_BASE_DIR` auf dem Pi
+
+### Automatische Aufnahme (Detection-Watchdog)
+1. Detection-Modus aktivieren
+2. Hailo-NPU erkennt konfiguriertes Ziel mit Confidence > Threshold
+3. Detection-Prozess stoppt, Aufnahme startet mit aktivem Profil
+4. Nach Ende der Aufnahme: Detection-Prozess startet automatisch neu (Watchdog)
+
+```mermaid
+flowchart TD
+    A([Detection aktivieren]) --> B["Hailo-NPU läuft\nrpicam-hello"]
+    B --> C{"Objekt erkannt?\nConfidence > Threshold"}
+    C -->|Nein| B
+    C -->|Ja| D["Detection stoppen\n+ 1 s warten ✅ v2.2.6"]
+    D --> E["rpicam-vid starten\nmit aktivem Profil"]
+    E --> F["Aufnahmedauer\nabgelaufen"]
+    F --> G["Watchdog: Detection\nautomatisch neu starten"]
+    G --> B
+```
+
+#### Race-Condition-Fix (v2.2.6)
+Beim manuellen Starten von Detection kurz nach einer Aufnahme wird der Detection-Prozess jetzt explizit gestoppt + 1 s Wartezeit eingehalten, bevor ein neuer gestartet wird. Verhindert doppelte `rpicam-hello`-Prozesse.
+
+---
+
+## 🏎️ Performance-Vergleich
+
+| Modus | CPU | Kamera-last | Aufnahme möglich |
+|-------|-----|-------------|-----------------|
+| Idle | ~5 % | nein | ja |
+| Hailo-Detection | < 5 % | rpicam-hello | nein (NPU belegt) |
+| CPU-Detection | ~60 % | picamera2 | nein |
+| Aufnahme (normal_hd) | ~40 % | rpicam-vid | ja |
+| Aufnahme (4k) | ~70 % | rpicam-vid | ja |
+
+---
+
+## 📊 Ressourcen-Vergleich (Aufnahmen)
+
+```mermaid
+xychart-beta
+    title "CPU-Last pro Aufnahme-Profil (%)"
+    x-axis ["normal_hd (1080p/30fps)", "slowmo (864p/60fps)", "4k (4096×2160/25fps)"]
+    y-axis "CPU-Last (%)" 0 --> 80
+    bar [40, 45, 70]
+```
+
+```mermaid
+xychart-beta
+    title "Speicherbedarf pro Aufnahme-Profil (MB/min)"
+    x-axis ["normal_hd (1080p/30fps)", "slowmo (864p/60fps)", "4k (4096×2160/25fps)"]
+    y-axis "Speicher (MB/min)" 0 --> 300
+    bar [65, 105, 250]
 ```
 
 ---
 
-## 🔄 Wechsel zwischen Modi
-
-Einfach den Script wechseln:
-```bash
-# Zu AUTO (KI-Detektion)
-cd ~/vogel-kamera-linux/raspberry-pi-scripts/
-python3 unified-camera-monitor-auto.py
-
-# Zu MANUAL (Pure Video)
-cd ~/vogel-kamera-linux/raspberry-pi-scripts/
-python3 unified-camera-monitor.py
-```
-
-Oder vom Client:
-```bash
-# AUTO über SSH
-./start-unified-monitoring.sh auto
-
-# MANUAL über SSH
-./start-unified-monitoring.sh manual
-```
+💡 **Tipp:** Hailo-8 NPU für Detection + `normal_hd` für Aufnahme ist die empfohlene Kombination für Dauerbetrieb.

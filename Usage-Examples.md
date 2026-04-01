@@ -1,499 +1,195 @@
-# 🎥 Usage Examples v2.1.1
+# 🎥 Usage Examples v2.2.6
 
-Praktische Anwendungsbeispiele für vogel-kamera-linux v2.1.1 - Python-basierte Orchestrierung mit Detect-and-Record Mode.
-
-> ℹ️ **v2.1.1 NEU:** Detect-and-Record Zwei-Phasen-Mode (EMPFOHLEN!)  
-> Vogelerkennung → automatische Aufnahme. Verhindert Time-Lapse Probleme.  
-> **Graceful Shutdown:** Ctrl+C ohne Zombie-Prozesse!
+Praktische Anwendungsbeispiele für vogel-kamera-linux v2.2.6 – Web-Dashboard unter `https://<pi-hostname>:8443`.
 
 ---
 
-## 🆕 DETECT-AND-RECORD Mode (EMPFOHLEN!) ⭐
+## 🚀 Erster Start
 
-**Was ist das?** Zwei-Phasen-Modus: 
-1. Phase 1 - Schnelle Vogelerkennung (ohne Video speichern)
-2. Phase 2 - Nach Trigger automatisch 30s Video + Audio aufnehmen
+### 1. Web-Dashboard öffnen
 
-### Standard Setup (Einfach starten, längste Session)
-
-```bash
-cd ~/vogel-kamera-linux/unified-monitor-client
-
-# Endlosschleife: Erkennt Vogel → nimmt 30s auf → zurück zu Erkennung
-python3 unified_monitor_client.py normal \
-  --detect-and-record \
-  --threshold 0.4 \
-  --cooldown 15 \
-  --trigger 1.0 \
-  --duration 30 \
-  --repeat
+```
+https://<pi-hostname>:8443
 ```
 
-**Parameter erklärungen:**
-- `--threshold 0.4`: Erkennungs-Sicherheit (0.3=sensibel, 0.7=sicher)
-- `--cooldown 15`: 15s Pause nach Aufnahme (Speicher sparen)
-- `--trigger 1.0`: Vogel muss 1.0s sichtbar sein zum Triggern
-- `--duration 30`: Aufnahmedauer pro Vogel (in Sekunden)
-- `--repeat`: Endlosschleife (drücke Ctrl+C zum Beenden)
+Beim ersten Besuch: HTTPS-Zertifikat herunterladen und importieren (Direktlink auf der Login-Seite).
 
-**Ergebnis:** MP4-Videos im Ordner `~/Videos/Vogelhaus/`
+### 2. Einloggen
+
+Standard-Zugangsdaten aus `ansible/group_vars/all/vars.yml`. Nach dem Login ist das Dashboard sichtbar.
 
 ---
 
-### Varianten für verschiedene Szenarien
+## 🤖 Scenario: Kontinuierliche Vogelüberwachung (empfohlen)
 
-#### 🌅 Morgen-Session (sensibel, mehr Vögel erfassen)
-```bash
-python3 unified_monitor_client.py normal \
-  --detect-and-record \
-  --threshold 0.3 \
-  --cooldown 5 \
-  --trigger 0.5 \
-  --duration 60 \
-  --repeat
+**Ziel:** Automatische Aufnahme wenn Vogel erkannt wird – ganztägiger Betrieb.
+
+### Schritt 1: Erkennungsziel wählen
+
+Dashboard → Detection-Panel → Radio-Button **🐦 Vogel** auswählen.
+
+### Schritt 2: Kamera einstellen
+
+1. **Fokus-Slider** auf Entfernung zur Futterstelle einstellen (z. B. `3.0` ≈ 33 cm)
+2. **EV** auf 0.0 lassen (oder leicht erhöhen bei Gegenlicht)
+3. **AWB** auf `Daylight` bei Außenaufnahmen
+
+### Schritt 3: Aufnahme-Profil wählen
+
+Recording-Panel → **`normal_hd`** (1080p/30fps – gutes Qualitäts-/Speicher-Verhältnis)
+
+### Schritt 4: Aufnahmedauer einstellen
+
+Aufnahmedauer-Slider → **30–60 Sekunden** für typische Vogelbesuche
+
+### Schritt 5: Detection starten
+
+Toggle **„Detection"** aktivieren → Status-Kachel „Hailo NPU": **Aktiv**
+
+Das System erkennt jetzt automatisch Vögel und nimmt auf.
+
+---
+
+## 📷 Scenario: Manuelle Aufnahme
+
+**Ziel:** Einmalige Testaufnahme oder gezielte Aufnahme.
+
+1. Sicherstellen dass Detection **deaktiviert** ist
+2. Gewünschtes **Profil** wählen (`normal_hd`, `slowmo`, `4k`)
+3. **Aufnahmedauer** einstellen
+4. Button **„Aufnehmen"** drücken
+5. Aufnahme läuft für die eingestellte Dauer
+
+---
+
+## 🔭 Scenario: Fokus optimal einstellen
+
+**Ziel:** Schärfeoptimierung auf die Futterstelle.
+
+1. Detection **deaktivieren**
+2. Live-Vorschau beobachten (Snapshot-Polling 250 ms)
+3. Fokus-Slider verschieben und Schärfe in der Vorschau beobachten
+4. Richtwerte:
+   - Futterstelle 30 cm entfernt → `lens_position ≈ 3.0`
+   - Futterstelle 50 cm entfernt → `lens_position ≈ 2.0`
+   - Futterstelle 1 m entfernt → `lens_position ≈ 1.0`
+   - Futterstelle 2 m entfernt → `lens_position ≈ 0.5`
+5. Einstellung wird sofort gespeichert (persistent nach Neustart)
+
+---
+
+## ☀️ Scenario: Bildqualität optimieren
+
+### Bei Gegenlicht (Sonne hinter dem Vogel)
+
 ```
-**Für:** Morgendliche Aktivität (6-10 Uhr), mehr Detektionen gewünscht
-
----
-
-#### 🌙 Nacht-Session (konservativ, weniger False Positives)
-```bash
-python3 unified_monitor_client.py normal \
-  --detect-and-record \
-  --threshold 0.7 \
-  --cooldown 30 \
-  --trigger 2.0 \
-  --duration 45 \
-  --repeat
+EV: +0.5 bis +1.0
+AWB: Auto
+Brightness: +0.1 bis +0.2
 ```
-**Für:** Nacht-Monitoring, weniger Insekten/Wind-Fehler
 
----
+### Bei bewölktem Himmel / Schatten
 
-#### 4️⃣ 4K Cinema Qualität mit Detect-and-Record
-```bash
-python3 unified_monitor_client.py 4k \
-  --detect-and-record \
-  --threshold 0.4 \
-  --cooldown 20 \
-  --trigger 1.0 \
-  --duration 60 \
-  --repeat
 ```
-**Für:** High-Quality Videos (4096x2160), YouTube/Publikation
-
----
-
-#### ⏱️ Slow-Motion mit Detect-and-Record
-```bash
-python3 unified_monitor_client.py slowmo \
-  --detect-and-record \
-  --threshold 0.4 \
-  --cooldown 15 \
-  --trigger 1.0 \
-  --duration 30 \
-  --repeat
+AWB: Cloudy
+EV: +0.3
+Saturation: 1.1  (Farben auffrischen)
+Sharpness: 1.2
 ```
-**Für:** Flug-Bewegungen in Zeitlupe (60fps @ 1536x864)
 
----
+### Bei Lowlight / Dämmerung
 
-#### 🔄 Nur eine Aufnahme (ohne Schleife)
-```bash
-python3 unified_monitor_client.py normal \
-  --detect-and-record \
-  --threshold 0.4 \
-  --duration 30
 ```
-**Für:** Schneller Test oder begrenzte Sessions
+EV: +1.0 bis +2.0
+Gain: 3.0–5.0  (digitale Verstärkung / ISO)
+Brightness: +0.1
+Contrast: 1.2
+```
 
----
+### Für Zeitlupe (slowmo-Profil)
 
-## 🔍 AUTO-RECORD Mode (Legacy - veraltet)
-
-⚠️ **Hinweis:** Älter als Detect-and-Record. Kann zu beschleunigter Verarbeitung führen.  
-**Empfehlung:** Nutze stattdessen `--detect-and-record`
-
-```bash
-# Nicht empfohlen - nur für Vergleiche
-python3 unified_monitor_client.py normal --auto-record --threshold 0.5
+```
+Sharpness: 1.3  (Bewegungsunschärfe kompensieren)
+Contrast: 1.1
 ```
 
 ---
 
-## 📹 MANUAL-RECORD Mode (Reine Aufnahmen ohne AI)
+## 🔬 Scenario: Hailo-NPU vs. CPU-Detection wechseln
 
-Direkte Videoaufnahmen ohne Vogelerkennung.
+1. Dashboard → Detection-Panel → Dropdown **„Detection Engine"**
+2. `hailo` wählen (Standard, < 5 % CPU)
+3. oder `cpu_yolo` wählen (höhere CPU-Last, Live-Vorschau weiterhin verfügbar)
 
-### Quick Test (5 Sekunden HD)
+> **Hinweis:** `cpu_yolo` ist im aktuellen Docker-Image deaktiviert (`picamera2` nicht enthalten).
+
+---
+
+## 🐕 Scenario: Haustier-Überwachung
+
+**Ziel:** Hund oder Katze im Garten erkennen.
+
+1. Detection-Panel → Radio-Button **🐕 Hund** oder **🐈 Katze** wählen
+2. Threshold anpassen: **0.4** (etwas lockerer als bei Vögeln)
+3. Detection starten
+
+Für mehrere Tiere gleichzeitig: **🐦🧍🐕🐈 Alle 4** wählen.
+
+---
+
+## 📊 Dashboard: Status-Kacheln verstehen
+
+| Kachel | Beschreibung |
+|--------|-------------|
+| **Hailo NPU** | Aktiv/Inaktiv – zeigt ob Detection-Prozess läuft |
+| **Objekt erkannt** | Letzte Erkennung: Klasse + Konfidenz + Uhrzeit |
+| **Erkennungsziel** | Aktuell konfiguriertes Ziel mit Icon und Threshold |
+| **Aufnahmen heute** | Anzahl MP4-Dateien mit heutigem Datum + Datum daneben |
+
+---
+
+## 🔄 Updates einspielen
+
+### Hotpatch (schnellste Methode – kein Rebuild)
 ```bash
-python3 unified_monitor_client.py normal --manual-record --duration 5
+python3 ansible/build_and_deploy.py --hotpatch
 ```
 
-### Standard Session (1 Minute)
+### Vollständiges Update
 ```bash
-python3 unified_monitor_client.py normal \
-  --manual-record \
-  --duration 60 \
-  --resolution 1080p \
-  --fps 30 \
-  --bitrate 5000
-```
-
-### Lange Session (1 Stunde)
-```bash
-python3 unified_monitor_client.py normal \
-  --manual-record \
-  --duration 3600 \
-  --resolution 1080p \
-  --fps 30
-```
-
-### 4K Cinema (30 Sekunden, beste Qualität)
-```bash
-python3 unified_monitor_client.py 4k \
-  --manual-record \
-  --duration 30 \
-  --bitrate 8000
-```
-
-### Slow-Motion (2 Minuten @ 60fps)
-```bash
-python3 unified_monitor_client.py slowmo \
-  --manual-record \
-  --duration 120 \
-  --fps 60
-```
-
-### Nur Audio (15 Minuten Vogelgesang)
-```bash
-python3 unified_monitor_client.py normal \
-  --manual-record \
-  --duration 900 \
-  --audio-only
+bash ansible/build_and_deploy.sh --build
 ```
 
 ---
 
-## 🛑 Graceful Shutdown (Neu in v2.1.1)
+## 🛠️ Troubleshooting aus dem Alltag
 
-Drücke **Ctrl+C** um sauber zu beenden - keine Zombie-Prozesse mehr!
+### „Kein Bild" in der Live-Vorschau bei aktiver Detection
 
+Das ist normal bei Hailo-NPU Detection! Die NPU monopolisiert die Kamera.
+
+**Lösung:** Detection deaktivieren → Live-Vorschau erscheint wieder.
+
+### Detection startet immer wieder neu / zwei Prozesse
+
+Wurde in **v2.2.6** behoben (Race-Condition-Fix). Update einspielen:
 ```bash
-# Starten
-$ python3 unified_monitor_client.py normal --detect-and-record --repeat
-
-# Nach einiger Zeit: Ctrl+C drücken
-🛑 Abgebrochen vom Benutzer (Ctrl+C)
-🧹 Räume auf und killen alle Remote-Prozesse...
-   ✅ Status-Reporter beendet
-   ✅ Detection-Prozess beendet
-   ✅ Remote-Prozesse gekilled
-   ✅ SSH-Verbindung geschlossen
-✅ Cleanup complete - Auf Wiedersehen!
+python3 ansible/build_and_deploy.py --hotpatch
 ```
 
-**Vorteile:**
-- ✅ Keine Zombie-Prozesse
-- ✅ V4L2 Kamera-Lock wird freigegeben
-- ✅ Sofort bereit für Neustart
+### Fokus-Slider springt zurück
 
----
-
-## 🎯 Use-Case Szenarien
-
-### Szenario 1: 24/7 Vogelbeobachtung
-
-**Anforderung:** Kontinuierliche Überwachung, automatische Aufnahmen bei Vogel
-
-```bash
-# Starte in Screen/Tmux für Hintergrund-Ausführung
-screen -S vogel-camera -d -m bash -c \
-  "cd ~/vogel-kamera-linux/unified-monitor-client && \
-   python3 unified_monitor_client.py normal \
-   --detect-and-record --threshold 0.5 --duration 30 --repeat"
-
-# Später: Screen-Session anschauen
-screen -r vogel-camera
-
-# Oder einfach im Terminal
-python3 unified_monitor_client.py normal \
-  --detect-and-record --threshold 0.5 --duration 30 --repeat
-```
-
-**Videos:** Automatisch in `~/Videos/Vogelhaus/`
-
----
-
-### Szenario 2: Geplante tägliche Session
-
-**Anforderung:** Jeden Tag 1 Stunde aufnehmen (z.B. 7-8 Uhr)
-
-Via Cron-Job:
-```bash
-# Crontab bearbeiten
-crontab -e
-
-# Hinzufügen:
-0 7 * * * cd ~/vogel-kamera-linux/unified-monitor-client && \
-  python3 unified_monitor_client.py normal \
-  --manual-record --duration 3600 >> ~/Logs/daily-record.log 2>&1
-```
-
-Manuell starten:
-```bash
-# Um 7:00 Uhr starten
-python3 unified_monitor_client.py normal --manual-record --duration 3600
-```
-
----
-
-### Szenario 3: 4K Publikations-Material
-
-**Anforderung:** Hochwertige Videos für YouTube/Dokumentation
-
-```bash
-# Mehrere Sessions hintereinander
-for i in {1..6}; do
-  echo "4K Session $i..."
-  python3 unified_monitor_client.py 4k \
-    --detect-and-record \
-    --threshold 0.4 \
-    --duration 60 \
-    --repeat  # oder --manual-record --duration 600
-  
-  echo "Session $i complete. Warte 5 Minuten..."
-  sleep 300
-done
-```
-
-**Ergebnis:** 
-- 6 Sessions à ~10min = 1 Stunde 4K-Material
-- Mit automatischen Vogel-Erkennungen (Detect-and-Record)
-- ~1-2GB pro Session
-
----
-
-### Szenario 4: Flight-Analysen (Slow-Motion)
-
-**Anforderung:** Flugbewegungen in Slow-Motion (60fps)
-
-```bash
-# Warte auf Vogel and nehme Slow-Motion auf
-python3 unified_monitor_client.py slowmo \
-  --detect-and-record \
-  --threshold 0.4 \
-  --cooldown 10 \
-  --duration 20 \
-  --repeat
-```
-
-**Videos:** 60fps @ 1536x864 - perfekt für Flug-Analysen
-
----
-
-### Szenario 5: Wissenschaftliche Analyse (maximale Sensibilität)
-
-**Anforderung:** Alle Vögel erfassen, auch kleine / entfernte
-
-```bash
-# Sehr niedriger Threshold - auch False Positives
-python3 unified_monitor_client.py normal \
-  --detect-and-record \
-  --threshold 0.25 \
-  --cooldown 3 \
-  --trigger 0.3 \
-  --duration 45 \
-  --repeat
-```
-
-Mit Logging:
-```bash
-# Speichere Status für später
-python3 unified_monitor_client.py normal \
-  --detect-and-record \
-  --threshold 0.25 \
-  --repeat \
-  2>&1 | tee ~/Logs/research-$(date +%Y%m%d).log
-```
-
-**Statistiken:**
-```bash
-# Später analysieren
-find ~/Videos/Vogelhaus -type f -name "*.mp4" | wc -l  # Anzahl Videos
-du -sh ~/Videos/Vogelhaus                               # Speichergröße
-```
-
----
-
-## 🔧 Automation & Scripting
-
-### Einfacher Start-Script
-
-Datei: `~/start-vogel-camera.sh`
-```bash
-#!/bin/bash
-cd ~/vogel-kamera-linux/unified-monitor-client
-
-# Parameter von Kommandozeile oder Defaults
-MODE=${1:-detect}      # detect, manual, auto
-THRESHOLD=${2:-0.4}
-DURATION=${3:-30}
-REPEAT=${4:---repeat}  # standardmäßig Schleife
-
-case $MODE in
-  detect)
-    python3 unified_monitor_client.py normal \
-      --detect-and-record \
-      --threshold "$THRESHOLD" \
-      --duration "$DURATION" \
-      $REPEAT
-    ;;
-  manual)
-    python3 unified_monitor_client.py normal \
-      --manual-record \
-      --duration "$DURATION"
-    ;;
-  auto)
-    python3 unified_monitor_client.py normal \
-      --auto-record \
-      --threshold "$THRESHOLD" \
-      $REPEAT
-    ;;
-  *)
-    echo "Usage: $0 {detect|manual|auto} [threshold] [duration] [--repeat]"
-    exit 1
-    ;;
-esac
-```
-
-Verwendung:
-```bash
-chmod +x ~/start-vogel-camera.sh
-
-# Standard (Detect-and-Record mit Schleife)
-~/start-vogel-camera.sh
-
-# Manual für 5 Minuten
-~/start-vogel-camera.sh manual 0.5 300
-
-# Auto mit höherem Threshold
-~/start-vogel-camera.sh auto 0.7 60 --repeat
-```
-
----
-
-### Systemd Service (Autostart)
-
-Datei: `/etc/systemd/system/vogel-camera.service`
-```ini
-[Unit]
-Description=Vogel-Kamera Linux Detect-and-Record Service
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=simple
-User=<your-username>
-WorkingDirectory=/home/<your-username>/vogel-kamera-linux/unified-monitor-client
-ExecStart=/usr/bin/python3 unified_monitor_client.py normal \
-  --detect-and-record \
-  --threshold 0.4 \
-  --cooldown 15 \
-  --duration 30 \
-  --repeat
-Restart=on-failure
-RestartSec=30
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Verwendung:
-```bash
-# Installieren
-sudo systemctl enable vogel-camera.service
-
-# Starten
-sudo systemctl start vogel-camera.service
-
-# Status anschauen
-sudo systemctl status vogel-camera.service
-
-# Logs
-sudo journalctl -u vogel-camera.service -f
-```
-
----
-
-## 📊 Monitoring & Analyse
-
-### Live-Status
-```bash
-# Während Session läuft - zeigt Status alle 5 Minuten
-# (wird automatisch vom unified_monitor_client.py angezeigt)
-```
-
-### Videos analysieren
-```bash
-# Anzahl Aufnahmen aus letzter Session
-ls -1 ~/Videos/Vogelhaus/*.mp4 | tail -10
-
-# Größe und Dauer
-for f in ~/Videos/Vogelhaus/*.mp4; do
-  echo -n "$f: "
-  du -h "$f"
-done
-
-# Mit ffprobe Dauer prüfen
-ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1:divider=" " ~/Videos/Vogelhaus/*.mp4
-```
-
----
-
-## 🐛 Troubleshooting
-
-### Connection Fehler
-```bash
-# SSH-Verbindung testen
-ssh -i ~/.ssh/your-ssh-key <your-username>@your-raspberry-pi -c "echo OK"
-
-# Oder: Python-CLI check
-python3 unified_monitor_client.py --help
-```
-
-### "Device or resource busy"
-```bash
-# Alte Prozesse noch laufen?
-ssh <your-username>@your-raspberry-pi "ps aux | grep python3"
-
-# Manuell Killen (mit Vorsicht!)
-ssh <your-username>@your-raspberry-pi "pkill -f unified-camera-monitor"
-
-# Dann neu starten
-python3 unified_monitor_client.py normal --detect-and-record --repeat
-```
-
-### Keine Aufnahmen trotz Vögeln sichtbar
-```bash
-# Threshold zu hoch? Teste mit niedrigerem Wert
-python3 unified_monitor_client.py normal \
-  --detect-and-record \
-  --threshold 0.3 \
-  --repeat
-
-# Oder: Temporär zu Auto-Record wechseln zum Testen
-```
+Der Slider wird bei jedem Status-Poll überschrieben wenn er nicht aktiv angefasst wird. Das ist korrekt – nur beim Anfassen wird der Wert gesperrt.
 
 ---
 
 ## 📖 Weitere Dokumentation
 
-- **[[Recording-Modes]]** - Detailvergleich aller Modi
-- **[[Configuration]]** - Detaillierte Parameter-Erklärung
-- **[Quick Reference v2.1.1](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/QUICK_REFERENCE_v2.1.1.md)** - Schnelle Übersicht
+- **[[Configuration]]** - Alle Einstellungen im Detail
+- **[[Recording-Modes]]** - Aufnahme-Profile & Detection-Modi
+- **[[Troubleshooting]]** - Erweiterte Fehlersuche
 
 ---
 
 **Made with ❤️ for Bird Lovers** 🐦  
-Version: 2.1.1 | Stable | Mit Graceful Shutdown & Detect-and-Record
+Version: 2.2.6

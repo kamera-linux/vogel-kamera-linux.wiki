@@ -1,540 +1,235 @@
-# 🛠️ Installation Guide v2.1.1
+# 🛠️ Installation Guide v2.2.6
 
-Komplette Anleitung zur Installation von Vogel-Kamera-Linux v2.1.1 (Graceful Shutdown & Zwei-Phasen-Detection) auf Ihrem System.
+Komplette Anleitung zur Installation von vogel-kamera-linux v2.2.6 (Docker-Container + Web-GUI) auf dem Raspberry Pi via Ansible.
 
-> ℹ️ **Version Hinweis:**  
-> Dieses Guide ist für **v2.1.1** (mit Detect-and-Record Mode, Graceful Shutdown, Process Diagnostics).  
-> Für ältere Versionen siehe [[Changelog]].
+> ℹ️ **v2.2.x Architektur:**  
+> `pi_daemon_secure.py` läuft als **Docker-Container auf dem Pi**.  
+> Der Build erfolgt auf einem lokalen Rechner (Gentoo/Linux) mit Docker buildx und wird via SSH + Ansible auf den Pi übertragen.
+
+---
 
 ## 📋 Anforderungen
 
-### Hardware
+### Raspberry Pi
+- **Raspberry Pi 5** (empfohlen, 4GB+ RAM)
+- **Raspberry Pi OS Bookworm** 64-bit oder Trixie
+- **Docker CE** installiert (`curl -fsSL https://get.docker.com | sh`)
+- **SSH aktiviert** – SSH-Key vom Build-Rechner hinterlegt
+- **256GB SSD** via USB3 (für Videos)
+- **Kamera** (IMX708 oder andere Libcamera-kompatible Kamera)
+- **Hailo-8 KI-HAT** (optional, für NPU-Detection)
 
-**Minimal (MANUAL-RECORD nur):**
-- Raspberry Pi 4B+ (4GB RAM minimum)
-- 64GB MicroSD oder 128GB SSD
-- 1× Libcamera-kompatible Kamera
+### Build-Rechner (Gentoo Linux)
+- **Ansible** installiert (`emerge ansible` oder `pip install ansible`)
+- **Docker CE** installiert
+- **Docker buildx** mit QEMU aarch64 (für Cross-Compilation)
+- **SSH-Zugang** zum Pi (Key-basiert)
 
-**Empfohlen (AUTO-RECORD + 4K):**
-- **Raspberry Pi 5** ⭐ (8GB RAM)
-- **256GB SSD via USB3** (für 4K Cinema Mode)
-- **1× Libcamera-kompatible Kamera** (z.B. IMX708)
-- **USB-Soundkarte/Mikrofon** (optional, für Audio)
-- **Gigabit LAN / WiFi** (SSH + Monitoring)
-
-### Software (Raspberry Pi)
-
-**Betriebssystem:**
-- **Raspberry Pi OS (Bookworm oder Trixie)** 64-bit
-- **Git** vorinstalliert
-- **SSH aktiviert**
-
-**Python & Tools:**
-- **Python 3.13+** (Trixie Standard, erforderlich für v2.1.1)
-- **picamera2** (AUTO-RECORD Backend)
-- **rpicam-vid** (MANUAL-RECORD Backend) 
-- **FFmpeg** (mit libopus für Audio)
-- **YOLO26n Modell** (Auto-Downloader beim ersten Start)
-
-**Audio-Tools (optional):**
-- **ffmpeg** (für paralleles Audio + H264→MP4 Merge)
-- **alsa-utils** (arecord, als Fallback)
-
-### Software (Client-PC)
-
-- **Python 3.8+** (für SSH Orchestration)
-- **SSH-Client** (OpenSSH)
-- **.env Konfiguration** verwaltet
-
-## 🚀 Quick Installation (5 Minuten)
-
-### Auf Raspberry Pi:
+### Build-Rechner (anderes Linux)
 ```bash
-# 1. Repository klonen
+# Ansible
+pip install ansible
+
+# Docker CE – Distribution-spezifisch
+# Ubuntu/Debian: apt install docker.io
+# Gentoo: emerge docker
+```
+
+---
+
+## 🚀 Schnell-Setup (5 Schritte)
+
+```mermaid
+flowchart LR
+    S1["1️⃣ Repo klonen\ngit clone ..."] --> S2["2️⃣ Ansible vars.yml\nkonfigurieren"]
+    S2 --> S3["3️⃣ Build-Rechner\neinrichten\n--setup-host"]
+    S3 --> S4["4️⃣ Image bauen\n& deployen\n--build"]
+    S4 --> S5["5️⃣ Web-GUI öffnen\nhttps://pi:8443 🎉"]
+```
+
+### Schritt 1: Repository klonen
+
+```bash
 git clone https://github.com/kamera-linux/vogel-kamera-linux.git
 cd vogel-kamera-linux
-
-# 2. Abhängigkeiten installieren
-pip install -r raspberry-pi-scripts/requirements-pi.txt
-
-# 3. Testen (wähle einen Modus):
-# AUTO-RECORD (mit YOLO26n Vogelerkennung)
-python3 raspberry-pi-scripts/unified-camera-monitor-auto.py
-
-# ODER: MANUAL-RECORD (reine Video-Aufnahme)
-python3 raspberry-pi-scripts/unified-camera-monitor.py --duration 60
 ```
 
-### Vom Client-PC (Optional):
-```bash
-# 1. Client-Setup
-cd unified-monitor-client
-pip install -r requirements.txt
+### Schritt 2: Ansible-Konfiguration anlegen
 
-# 2. SSH Orchestration
-./start-unified-monitoring.sh
+```bash
+# Inventory aus Beispiel erstellen
+cp ansible/inventory/hosts.example ansible/inventory/hosts
+
+# Variablen konfigurieren
+nano ansible/group_vars/all/vars.yml
+```
+
+Wichtige Variablen in `vars.yml`:
+```yaml
+pi_host: 192.168.1.100          # Pi-IP oder Hostname
+pi_user: <your-username>         # SSH-Benutzer auf dem Pi
+pi_ssh_key: ~/.ssh/id_rsa_pi     # Lokaler SSH-Private-Key
+```
+
+### Schritt 3: Build-Rechner einrichten (einmalig, Gentoo)
+
+```bash
+bash ansible/build_and_deploy.sh --setup-host
+```
+
+Richtet Docker CE, QEMU (aarch64 User-Space) und docker-buildx ein.
+
+### Schritt 4: Image bauen und deployen
+
+```bash
+bash ansible/build_and_deploy.sh --build
+```
+
+Dieser Befehl:
+1. Baut das Docker-Image für aarch64 via buildx
+2. Überträgt das Image per SSH auf den Pi
+3. Startet den Container als `pi-daemon` (Port 8443)
+
+### Schritt 5: Web-GUI öffnen
+
+```
+https://<pi-ip>:8443
 ```
 
 ---
 
-## 📖 Detaillierte Installation
+## 🔒 SSL-Zertifikat importieren
 
-### 1. Repository klonen
+Der Container generiert beim ersten Start ein selbst-signiertes Zertifikat. Um die Browser-Warnung permanent zu entfernen:
+
+### Chrome / Chromium
+
+1. `https://<pi-hostname>:8443/cert.pem` aufrufen
+2. Datei `cert.pem` herunterladen
+3. Chrome öffnen: `chrome://settings/certificates` (oder `Einstellungen → Erweitert → Zertifikate verwalten`)
+4. Reiter **„Vertrauenswürdige Stammzertifizierungsstellen"** → **„Importieren"**
+5. `cert.pem` auswählen → bestätigen
+
+### Firefox
+
+1. `https://<pi-hostname>:8443` aufrufen
+2. „Fortfahren" → „Ausnahme hinzufügen" → dauerhaft
+
+---
+
+## 🔄 Updates deployen
+
+### Vollständiger Rebuild (nach Dockerfile-Änderungen)
 
 ```bash
-# Auf Raspberry Pi ODER Client-PC:
-git clone https://github.com/kamera-linux/vogel-kamera-linux.git
-cd vogel-kamera-linux
-
-# Version überprüfen:
-cat VERSION  # Sollte v2.1.0 sein
-python3 scripts/version.py  # Prüft Installation
+bash ansible/build_and_deploy.sh --build
 ```
 
-### 2. Raspberry Pi Setup - `Abhängigkeiten installieren
+### Update (nur Konfigurationsdateien, kein Image-Rebuild)
 
 ```bash
-# Python 3.11+ Check
-python3 --version  # Min. 3.11 erforderlich
-
-# Optional: Python 3.11+ manuell installieren (Bookworm)
-sudo apt-get update
-sudo apt-get install -y python3.11 python3.11-venv python3.11-dev
-
-# System-Pakete installieren
-sudo apt-get install -y \
-    git \
-    ffmpeg \
-    alsa-utils \
-    libopus-dev \
-    libcamera-tools
-
-# Picamera2 + rpicam-vid (meist vorinstalliert)
-sudo apt-get install -y \
-    python3-picamera2 \
-    rpicam-apps
-
-# Python-Abhängigkeiten installieren
-cd ~/vogel-kamera-linux
-pip3 install -r raspberry-pi-scripts/requirements-pi.txt
-
-# Key dependencies:
-# - click (CLI Framework)
-# - Pillow (Image Processing)
-# - numpy (Array Math)
-# - opencv-python (Optional, für Video-Analyse)
-# - ultralytics (YOLO26n Model für AUTO-RECORD)
+bash ansible/build_and_deploy.sh --update
 ```
 
-### 3. Verzeichnisse erstellen
+### Hotpatch (schnellste Option – Dateien direkt in Container)
 
 ```bash
-# Auf Raspberry Pi:
-mkdir -p ~/Videos/vogel-kamera-linux
-mkdir -p ~/Videos/vogel-kamera-linux/auto-record  # für AUTO-RECORD
-mkdir -p ~/Videos/vogel-kamera-linux/manual-record  # für MANUAL-REC
-mkdir -p ~/Logs/vogel-kamera-linux
-
-# Berechtigungen setzen:
-chmod 755 ~/Videos/vogel-kamera-linux
+python3 ansible/build_and_deploy.py --hotpatch
 ```
 
-### 4. Kamera testen
+Kopiert geänderte `pi_daemon_secure.py` und `web/index.html` direkt in den laufenden Container und startet ihn neu – ohne Docker-Build.
+
+---
+
+## 🐳 Docker-Container manuell verwalten
+
+SSH zum Pi, dann:
 
 ```bash
-# Libcamera testen:
-libcamera-hello --list-cameras
+# Container-Status prüfen
+docker ps | grep pi-daemon
 
-# Ausgabe sollte sein:
-# Camera 0 : imx708 [4608x3456] (/base/soc/i2c@88000/imx708@1a)
+# Logs ansehen
+docker logs pi-daemon -f
 
-# Oder direkt Video aufnehmen testen:
-rpicam-vid -t 10000 --width 1920 --height 1080 -o test.h264
-```
+# Container neu starten
+docker restart pi-daemon
 
-### 5. SSH-Zugang (für Remote-Monitoring vom Client)
+# Container stoppen
+docker stop pi-daemon
 
-```bash
-# Auf Raspberry Pi - SSH aktivieren (falls noch nicht aktiv):
-sudo systemctl enable ssh
-sudo systemctl start ssh
-
-# SSH testen vom Client-PC:
-ssh pi@your-raspberry-pi  # oder deine Pi IP
-
-# SSH-Schlüssel-Auth (empfohlen für Automation):
-# Auf Client-PC:
-ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_vogel_rpi
-ssh-copy-id -i ~/.ssh/id_vogel_rpi.pub pi@your-raspberry-pi
-
-# In ~/.ssh/config eintragen:
-# Host vogel-pi
-#     HostName your-raspberry-pi
-#     User pi
-#     IdentityFile ~/.ssh/id_vogel_rpi
+# Container starten
+docker start pi-daemon
 ```
 
 ---
 
-## 🤖 AUTO-RECORD Setup (Mit YOLO26n Vogelerkennung)
-
-Nur auf **Raspberry Pi** - picamera2 + YOLO erforderlich.
-
-### 1. YOLO26n Modell herunterladen
+## 🔍 Installation überprüfen
 
 ```bash
-# Automatisch beim ersten Start heruntergeladen, ABER:
-python3 raspberry-pi-scripts/unified-camera-monitor-auto.py --help
+# Auf dem Pi: Container läuft?
+docker ps | grep pi-daemon
 
-# First Run: Downloadt 88MB YOLO26n.pt Modell
-# Speicherort: ~/.cache/ultralytics/models/yolov8n.pt
-
-# Template Check:
-ls ~/.cache/ultralytics/models/ | grep yolo
+# Web-Interface erreichbar?
+curl -k https://localhost:8443/api/status
 ```
 
-### 2. Autostart konfigurieren (Optional)
-
-```bash
-# Systemd Service erstellen:
-sudo nano /etc/systemd/system/vogel-kamera-auto.service
-```
-
-Inhalt:
-```ini
-[Unit]
-Description=Vogel-Kamera AUTO-RECORD (YOLO26n Detection)
-After=network.target
-StartLimitInterval=60
-StartLimitBurst=3
-
-[Service]
-Type=simple
-User=pi
-WorkingDirectory=/home/pi/vogel-kamera-linux
-ExecStart=/usr/bin/python3 /home/pi/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py
-Restart=always
-RestartSec=10
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Aktivieren:
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable vogel-kamera-auto.service
-sudo systemctl start vogel-kamera-auto.service
-sudo systemctl status vogel-kamera-auto.service
-```
-
-### 3. Parameter konfigurieren
-
-```bash
-python3 raspberry-pi-scripts/unified-camera-monitor-auto.py \
-    --threshold 0.5 \
-    --cooldown 5 \
-    --trigger 8 \
-    --enable-audio
-
-# Parameter Bedeutung:
-# --threshold: KI-Confidence (0.1-1.0, höher = strengere Filterung)
-# --cooldown: Sekunden zwischen Erkennungen
-# --trigger: Sekunden VOR erkanntem Vogel aufnehmen
-# --enable-audio: Audio parallel zu Video aufnehmen
+Erwartete Antwort:
+```json
+{"status": "idle", "version": "2.2.6", "detection_running": false, ...}
 ```
 
 ---
 
-## 📹 MANUAL-RECORD Setup (Pure Video)
+## 🔐 Sicherheitshinweise
 
-Einfache Video-Aufnahme ohne KI, auch auf Pi 4 möglich.
+- `.env` und `config.py` sind in `.gitignore` – **nicht im Repository** gespeichert
+- Erstelle `.env` aus `.env.example`: `cp .env.example .env` und befülle mit deinen Werten
+- Setze korrekte Datei-Berechtigungen: `chmod 600 .env`
+- Der Container lauscht nur auf dem lokalen Interface (nicht öffentlich zugänglich)
 
-### 1. Einfacher Start
+---
 
+## 🆘 Häufige Probleme bei der Installation
+
+### `docker buildx build` schlägt fehl (QEMU)
 ```bash
-# Standard 1920x1080 @ 30fps:
-python3 raspberry-pi-scripts/unified-camera-monitor.py --duration 60
+# QEMU binfmt_misc prüfen
+cat /proc/sys/fs/binfmt_misc/qemu-aarch64
+# → sollte "enabled" enthalten
 
-# Mit Audio:
-python3 raspberry-pi-scripts/unified-camera-monitor.py \
-    --duration 60 \
-    --enable-audio
-
-# 4K Cinema Mode (nur Pi 5):
-python3 raspberry-pi-scripts/unified-camera-monitor.py \
-    --duration 60 \
-    --width 4096 \
-    --height 2160
+# Nochmal registrieren
+sudo systemctl restart binfmt-support  # Debian/Ubuntu
+# oder bei Gentoo:
+sudo /etc/local.d/qemu-binfmt.start
 ```
 
-### 2. Autostart für kontinuierliche Aufnahmen
-
+### SSH-Verbindung zum Pi schlägt fehl
 ```bash
-sudo nano /etc/systemd/system/vogel-kamera-manual.service
+# Testen
+ssh -i ~/.ssh/id_rsa_pi <your-username>@<pi-host> echo OK
+
+# SSH-Key auf Pi hinterlegen (falls noch nicht)
+ssh-copy-id -i ~/.ssh/id_rsa_pi.pub <your-username>@<pi-host>
 ```
 
-Inhalt:
-```ini
-[Unit]
-Description=Vogel-Kamera MANUAL-RECORD (Pure Video)
-After=network.target
-
-[Service]
-Type=simple
-User=pi
-WorkingDirectory=/home/pi/vogel-kamera-linux
-ExecStart=/usr/bin/python3 /home/pi/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py --enable-audio
-Restart=always
-RestartSec=10
-
-[Install]
-WantedBy=multi-user.target
+### Container startet nicht (Port 8443 belegt)
+```bash
+# Auf dem Pi
+sudo lsof -i :8443
+# Alten Prozess beenden
+docker rm -f pi-daemon
 ```
 
 ---
 
-## 💻 Client-PC Setup (Remote Monitoring)
+## 📖 Weitere Dokumentation
 
-Optional: SSH-basierte Remote-Kontrolle vom Client-PC.
-
-### 1. Client-Installation
-
-```bash
-# Auf Client-PC:
-cd unified-monitor-client
-python3 -m venv venv
-source venv/bin/activate
-
-pip install -r requirements.txt
-```
-
-### 2. Config Datei erstellen
-
-```bash
-cp unified_monitor_client/.env.example .env
-nano .env
-
-# Eintragen:
-# SSH_HOST=your-raspberry-pi
-# SSH_USER=pi
-# SSH_PORT=22
-# SCRIPT_PATH=/home/pi/vogel-kamera-linux/raspberry-pi-scripts/
-```
-
-### 3. Starten
-
-```bash
-# AUTO-RECORD starten:
-./start-unified-monitoring.sh auto
-
-# MANUAL-RECORD starten:
-./start-unified-monitoring.sh manual
-
-# Monitoring beenden:
-./stop-unified-monitoring.sh
-```
+- **[[Configuration]]** - Alle Konfigurationsoptionen
+- **[[Usage-Examples]]** - Erste Schritte mit dem Web-Dashboard
+- **[[Troubleshooting]]** - Erweiterte Fehlersuche
 
 ---
 
-## 🧪 Erste Tests
-
-### Test 1: Kamera-OK?
-
-```bash
-# Auf Raspberry Pi:
-libcamera-hello -t 5000
-# Sollte 5 Sekunden Kamera-Preview zeigen
-```
-
-### Test 2: AUTO-RECORD Mode
-
-```bash
-# 30 Sekunden Test:
-python3 raspberry-pi-scripts/unified-camera-monitor-auto.py
-
-# Logs prüfen:
-tail -f /tmp/monitor.log
-```
-
-### Test 3: MANUAL-RECORD Mode
-
-```bash
-# 1 Minute Video-Test:
-python3 raspberry-pi-scripts/unified-camera-monitor.py --duration 60
-
-# Videodatei prüfen:
-ls -lh ~/Videos/vogel-kamera-linux/manual-record/*.mp4 | head -1
-```
-
-### Test 4: Audio Recording
-
-```bash
-# Mit Audio (braucht arecord oder ffmpeg):
-python3 raspberry-pi-scripts/unified-camera-monitor.py \
-    --duration 30 \
-    --enable-audio
-
-# Nach Recording: .mp4 mit Audio-Track üprüfen:
-ffprobe output.mp4 | grep "Audio"
-```
-
----
-
-## ⚙️ Konfiguration & Parameter
-
-### Wichtige .env Variablen
-
-Erstelle `~/.env` auf Raspberry Pi:
-
-```bash
-# Primärer Modus (AUTO oder MANUAL)
-RECORDING_MODE=AUTO
-
-# Pfade
-VIDEO_DIR=/home/pi/Videos/vogel-kamera-linux
-LOG_DIR=/home/pi/Logs/vogel-kamera-linux
-
-# AUTO-RECORD Parameter
-YOLO_THRESHOLD=0.5
-DETECTION_COOLDOWN=5
-TRIGGER_BEFORE_DETECTION=8
-
-# Audio
-ENABLE_AUDIO=true
-AUDIO_DEVICE=default  # oder alsa device string
-
-# 4K MODE (AUTO-RECORD)
-VIDEO_WIDTH=4096
-VIDEO_HEIGHT=2160
-VIDEO_FPS=25
-
-# Timeouts
-CONVERSION_TIMEOUT=600  # 10 min max ffmpeg
-ffmpeg_TIMEOUT=300     # 5 min für audio
-```
-
----
-
-## ✅ Verifikations-Checkliste
-
-- [ ] Python 3.11+ installiert
-- [ ] Repository geklont
-- [ ] Abhängigkeiten installiert (`requirements-pi.txt`)
-- [ ] Libcamera Kamera erkannt (`libcamera-hello`)
-- [ ] AUTO-RECORD Test erfolgreich (30 sec)
-- [ ] MANUAL-RECORD Test erfolgreich (60 sec)
-- [ ] Audio-Test erfolgreich (mit `--enable-audio`)
-- [ ] SSH funktioniert (wenn Remote-Monitoring gewünscht)
-- [ ] Video-Dateien erstellt (`~/Videos/vogel-kamera-linux/`)
-
-## 🐛 Häufige Installationsprobleme
-
-### "No cameras detected"
-```bash
-# Pi Kamera nicht aktiviert:
-sudo raspi-config
-# → Interface Options → Legacy Camera → Enable
-# Dann reboot:
-sudo reboot
-```
-
-### "picamera2 not found"
-```bash
-# Bullseye/Bookworm:
-sudo apt-get install -y python3-picamera2
-
-# Oder:
-pip install picamera2
-```
-
-### "YOLO26n Download fehlgeschlagen"
-```bash
-# Manueller Download:
-mkdir -p ~/.cache/ultralytics/models
-cd ~/.cache/ultralytics/models
-wget https://github.com/ultralytics/assets/releases/download/v8.1.0/yolov8n.pt
-
-# Check:
-ls -lh yolov8n.pt
-```
-
-### "FFmpeg Audio-Track leer"
-```bash
-# Audio-Tools fehlen:
-sudo apt-get install -y alsa-utils ffmpeg
-
-# Check:
-which ffmpeg
-which arecord
-
-# Test:
-ffmpeg -f alsa -i default -t 5 test.wav
-```
-
-### SSH Timeout bei AUTO-RECORD >15 Min
-```bash
-# SSH Keep-Alive vom Client erhöhen:
-ssh -o ServerAliveInterval=5 -o ServerAliveCountMax=10 pi@your-raspberry-pi
-
-# Oder in ~/.ssh/config:
-Host vogel-pi
-    ServerAliveInterval 5
-    ServerAliveCountMax 10
-```
-
----
-
-## 📚 Nächste Schritte
-
-Nach erfolgreicher Installation:
-
-1. **Lese [[Configuration]]** - Erweiterte Parameter
-2. **Lese [[Recording-Modes]]** - AUTO vs MANUAL Vergleich
-3. **Lese [[Usage-Examples]]** - Praktische Beispiele
-4. **Lese [[Troubleshooting]]** - Falls Fehler auftreten
-
----
-
-**📝 Hinweis:** Dieses Guide ist für v2.1.0. Für ältere Versionen siehe [[Changelog]].
-
-# pip aktualisieren
-pip install --upgrade pip
-
-# Einzelne Pakete installieren
-pip install paramiko scp tqdm python-dotenv qrcode[pil]
-pip install opencv-python ultralytics  # Für Auto-Trigger
-pip install google-api-python-client  # Für YouTube-Stats
-```
-
-### SSH-Verbindung schlägt fehl
-```bash
-# SSH-Service prüfen
-sudo systemctl status ssh
-
-# Firewall prüfen
-sudo ufw status
-
-# IP-Adresse prüfen
-ip addr show
-```
-
-### Kamera nicht gefunden
-```bash
-# Kamera-Status prüfen
-rpicam-hello --list-cameras
-
-# Kamera-Interface aktivieren
-sudo raspi-config
-```
-
-## 📚 Weiterführende Links
-
-- **[[Configuration]]** - Detaillierte Konfiguration
-- **[[Hardware-Setup]]** - Hardware-spezifische Einrichtung
-- **[[Troubleshooting]]** - Problemlösungen
-- **[[Usage-Examples]]** - Erste Schritte nach der Installation
-
----
-
-💡 **Tipp:** Bei Problemen schauen Sie zuerst in die [[Troubleshooting]]-Seite!
+**Made with ❤️ for Bird Lovers** 🐦  
+Version: 2.2.6 | Docker + Ansible Deployment

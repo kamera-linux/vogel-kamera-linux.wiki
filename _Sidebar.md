@@ -1,17 +1,17 @@
-# 🐦 v2.1.1 Wiki Navigation
+# 🐦 v2.2.6 Wiki Navigation
 
 ## 🚀 Schnellstart
 - **[[Home]]** - Projektübersicht
 - **[[Installation-Guide]]** - Einrichtung Schritt-für-Schritt
-- **[[Usage-Examples]]** - Detect-and-Record & Beispiele (v2.1.1!)
+- **[[Usage-Examples]]** - Web-GUI Workflows & Beispiele (v2.2.x)
 
 ## 🛠️ Setup & Konfiguration
 - **[[Hardware-Setup]]** - Raspberry Pi 5 & Kamera-Setup
 - **[[Configuration]]** - CLI-Parameter & System-Config
 
-## 🎥 Aufnahme-Modi (v2.1.1)
-- **[[Recording-Modes]]** - Detect-and-Record, Auto & Manual
-- **[[Command-Reference]]** - Alle Befehle und Parameter
+## 🎥 Aufnahme-Modi (v2.2.x)
+- **[[Recording-Modes]]** - Normal, Slowmo, 4K, Hailo-NPU Detection
+- **[[Command-Reference]]** - API-Endpunkte & Befehle
 
 ## 🔧 Support & Troubleshooting
 - **[[Troubleshooting]]** - Häufige Probleme & Lösungen

@@ -1,215 +1,107 @@
-# ⚠️ Known Issues v2.1.1
+# ⚠️ Known Issues v2.2.6
 
-Bekannte Probleme und Limitierungen von vogel-kamera-linux v2.1.1 (unified_monitor_client.py + Detect-and-Record).
-
----
-
-## 🟢 Behoben in v2.1.1 ✅
-
-### Graceful Shutdown & Zombie-Prozesse **FIXED** ✅
-**Status:** v2.1.1 führt 3-stufigen Cleanup durch (SIGTERM → Warten → SIGKILL)
-- Drücke Ctrl+C → sauberer Shutdown
-- Keine Zombie-Prozesse mehr
-- V4L2-Device-Lock wird korrekt freigegeben
-
-### SSH Timeout bei langen Sessions **IMPROVED** ✅
-**Status:** Graceful Shutdown & besseres Process Management reduzieren Timeouts
-- Kann immer noch bei sehr langen Sessions (>2h) vorkommen
-- Workaround: `--repeat` nutzen für Endlosschleife statt eine lange Session
-
-### Pipeline Handler Blockage **FIXED** ✅
-**Status:** Verbesserter Kill-Sequence in v2.1.1
-- Diagnostik vor Cleanup zeigt laufende Prozesse
-- Targeted Killing statt aggressive Kill-All
+Bekannte Probleme und Limitierungen von vogel-kamera-linux v2.2.6 (Docker-Container + Web-GUI).
 
 ---
 
-## 🟡 Bekannt, aber Minor
+## ✅ In v2.2.x behoben
 
-### Detect-and-Record Mode: Kamera-Overhead nach Trigger
-**Problem:** Nach Vogel-Trigger (Phase 1) → Recording-Start (Phase 2) kann <1s Verzögerung auftreten.
+### Detection-Prozess Race-Condition **FIXED in v2.2.6** ✅
+**War:** Stop Detection → manuelle Aufnahme → Detection-Modus aktivieren startete zwei `rpicam-hello`-Prozesse gleichzeitig → Kamera-Konflikt (rc=1).  
+**Behoben:** Expliziter Kill des vorhandenen Prozesses + 1 s Wartezeit in `start_detection_mode()`.
 
-**Workaround:** Nur kosmetisch, kann ignoriert werden - Video wird trotzdem komplett aufgenommen.
+### Aufnahmedauer wurde nicht gespeichert **FIXED in v2.2.3** ✅
+**War:** `rec-dur`-Slider feuerte kein `change`-Event → Watchdog nutzte immer alte/Default-Dauer.  
+**Behoben:** `change`-Event-Listener ergänzt.
 
-**Status:** ✏️ Erwartetes Verhalten, kein Bug
-
----
-
-### SSH Keep-Alive für sehr lange Sessions
-**Problem:** Bei >2 Stunden kontinuierliche `--repeat` Sessions kann SSH disconnecten.
-
-**Lösung:** Verwende `--cooldown` Parameter um Traffic-Spitzen zu reduzieren:
-```bash
-python3 unified_monitor_client.py normal \
-  --detect-and-record \
-  --cooldown 20 \  # Längere Pausen zwischen Videos
-  --repeat
-```
-
-**Status:** Known Limitation (SSH-Konfiguration Sache)
+### Watchdog startete Detection nach Aufnahme nicht neu **FIXED in v2.2.3** ✅
+**Behoben:** `start_detection_mode()` early-return-Guard korrigiert.
 
 ---
 
-### Audio nicht enthalten (wenn Audio-Tools fehlen)
-**Problem:** `ffmpeg` auf dem Pi nicht installiert → Video-only statt Video+Audio.
+## 🟡 Bekannte Limitierungen
 
-**Workaround:**
-```bash
-# Auf dem Raspberry Pi
-ssh <your-username>@your-raspberry-pi
-sudo apt-get install ffmpeg
-sudo apt-get install alsa-utils
-```
-
-**Status:** ✅ Graceful Fallback - funktioniert auch ohne Audio
+### Keine Live-Vorschau während Hailo-NPU-Detection
+**Verhalten:** Während Hailo-Detection ist `rpicam-hello` aktiv und belegt die Kamera. Der `/api/snapshot`-Endpunkt gibt HTTP 503 zurück.  
+**Dashboard-Meldung:** „🔬 Hailo-NPU Detection läuft – kein Live-Frame verfügbar"  
+**Workaround:** Detection deaktivieren → Live-Vorschau ist sofort verfügbar.  
+**Status:** ✏️ Erwartetes Verhalten (Hardware-Einschränkung der Hailo-NPU)
 
 ---
 
-## 🟠 Besonderheiten in v2.1.1
-
-### Client-basierte Orchestrierung
-**Hinweis:** `unified_monitor_client.py` läuft auf **deinem PC**, nicht auf dem Pi!
-- SSH-Verbindung muss stabil sein
-- `.env` Konfiguration auf deinem PC erforderlich
-- Remote Videos werden via rsync heruntergeladen
-
-**Workaround:** Nutze Screen/Tmux auf deinem PC für langfristige Sessions
+### cpu_yolo Engine im Container deaktiviert
+**Verhalten:** `cpu_yolo` ist im Dropdown sichtbar, aber als `disabled` markiert.  
+**Ursache:** `picamera2` ist nicht im Docker-Image enthalten (zu groß, NPU ist bevorzugt).  
+**Workaround:** Hailo-8 NPU verwenden oder direkt auf dem Pi außerhalb des Containers ausführen.  
+**Status:** By design
 
 ---
 
-### Detect-and-Record Phase 1: "Kein Video gespeichert"
-**Ist so gewünscht!** Phase 1 speichert kein Video, nur die Detection.
-- Phase 1: Schnelle CPU-effiziente Erkennung (kein Video-Buffer)
-- Phase 2: Nach Trigger → aufnehmen
-
-Das ist der **Vorteil** von Detect-and-Record → weniger Speicher/CPU bis Vogel erkannt.
+### HTTPS-Zertifikat Browser-Warnung (frisches Setup)
+**Verhalten:** Beim ersten Aufruf von `https://<pi>:8443` zeigt der Browser eine Sicherheitswarnung.  
+**Lösung:** Zertifikat über `https://<pi>:8443/cert.pem` herunterladen und in Chrome importieren (Anleitung auf der Login-Seite).  
+**Status:** ✏️ Erwartetes Verhalten (selbst-signiertes Zertifikat)
 
 ---
 
-## 📊 Performance-Limitierungen (Erwartet, nicht Bugs)
-
-### 4K Mode CPU-Last
-- **4K @ 25fps + Detection:** ~70% CPU auf Raspberry Pi 5
-- **Längere Sessions:** CPU-Throttling möglich bei Hitzeentwicklung
-- **Workaround:** `--cooldown` erhöhen, oder Manual-Record verwenden
-
-### Speicher pro Video
-| Mode | Dauer | Größe |
-|------|-------|-------|
-| normal (1080p) | 30s | ~8-10 MB |
-| slowmo (1536x864) | 30s | ~15-20 MB |
-| 4k | 30s | ~40-50 MB |
-
-### Pi 4 vs Pi 5 Kompatibilität
-- **Pi 5:** Alle Modi funktionieren (recommend 4GB RAM+)
-- **Pi 4:** AUTO-RECORD kann grenzwertig sein, Manual-Record ist sicherer
+### Fokus-Slider synchronisiert sich bei aktivem Anfassen nicht
+**Verhalten:** Der Status-Poll (alle 2 s) überschreibt den Slider-Wert – es sei denn der Slider wird gerade bewegt (Touch/Mouse-Hold).  
+**Status:** ✏️ Korrekt implementiert (verhindert Konflikte beim manuellen Einstellen)
 
 ---
 
-## 🐛 Troubleshooting häufiger Fehler
+## 🔵 Bekannte Eigenheiten
 
-### "Device or resource busy"
-**Ursache:** Alte Prozesse noch aktiv
-
-**Lösung:**
-```bash
-# Auf dem Raspberry Pi prüfen
-ssh <your-username>@your-raspberry-pi
-ps aux | grep python3
-ps aux | grep rpicam
-
-# Falls nötig: Killen
-pkill -f "unified-camera-monitor"
-pkill -f "rpicam"
-sleep 2
-
-# Dann neu starten Client
-```
+### Aufnahmen-Tageszähler nach Mitternacht
+Der Zähler „Aufnahmen heute" basiert auf dem mtime der MP4-Dateien. Dateien die kurz nach Mitternacht noch geschrieben werden, könnten dem Vortag zugerechnet werden.  
+**Status:** Minor, kein Plan zur Behebung
 
 ---
 
-### SSH Connection Timeout
-**Ursache:** Long-running Session, Pi braucht Pause
-
-**Lösung:**
-1. Nutze `--repeat` mit `--cooldown` statt eine lange Session
-2. Oder: SSH Keep-Alive Parameter erhöhen:
-   ```bash
-   # Im Client-Verzeichnis - prüfe unified_monitor_client.py
-   SSH_CONNECT_TIMEOUT=30
-   SSH_COMMAND_TIMEOUT=600
-   ```
+### Sehr lange Aufnahmen (>10 min) nicht konfigurierbar
+Das Backend-Limit für Aufnahmedauer ist 600 s (10 Minuten). Längere Aufnahmen erfordern manuelle Anpassung in `pi_daemon_secure.py`.
 
 ---
 
-### "No module named 'paramiko'"
-**Ursache:** Python-Abhängigkeiten nicht installiert
+## 📊 Performance-Hinweise (keine Bugs)
 
-**Lösung:**
-```bash
-cd ~/vogel-kamera-linux/unified-monitor-client
-pip install -r requirements.txt
-```
+### CPU-Last bei 4K-Aufnahme
+4K (4096×2160) Aufnahmen benötigen ~70 % CPU. Bei sehr langer Laufzeit kann CPU-Throttling auftreten.  
+**Empfehlung:** `normal_hd` für Dauerbetrieb verwenden.
 
----
+### Speicherbedarf
+| Profil | Speicher/min |
+|--------|-------------|
+| normal_hd | ~50–80 MB |
+| slowmo | ~90–120 MB |
+| 4k | ~200–300 MB |
 
-### Video wird nicht aufgenommen (trotz Vogel sichtbar)
-**Mögliche Ursachen:**
-1. **Threshold zu hoch:** `--threshold 0.7` ist zu streng
-   - Lösung: Teste mit `--threshold 0.3`
-
-2. **Trigger-Zeit zu lang:** `--trigger 2.0` bedeutet Vogel muss 2s sichtbar sein
-   - Lösung: Reduziere auf `--trigger 0.5`
-
-3. **Cooldown verhindert neue Aufnahmen:** Warte nach jeder Aufnahme ab
-   - Lösung: Überprüfe mit Option `--verbose`
-
----
-
-### ".env Berechtigungsfehler"
-**Ursache:** .env Datei hat falsche Berechtigungen
-
-**Lösung:**
-```bash
-chmod 600 unified-monitor-client/.env  # Nur du lesen/schreiben
-chmod 600 ~/.ssh/your-ssh-key
-```
-
----
-
-## 📝 Noch nicht behoben (Backlog)
-
-- [ ] SSH timeout bei >2h Sessions (strukturelles Problem)
-- [ ] Graceful Audio Merge bei Netzwerk-Drops
-- [ ] Automatisches Netzwerk-Retry bei SSH-Disconnect
-- [ ] Web-UI für Remote-Monitoring (nur CLI aktuell)
+Eine 256-GB-SSD fasst bei `normal_hd` und 60 s Aufnahmen ca. 3.000+ Aufnahmen.
 
 ---
 
 ## 🆘 Wenn alles nicht hilft
 
-1. **Überprüfe System-Logs:**
-   ```bash
-   ssh <your-username>@your-raspberry-pi
-   journalctl -u vogel-camera.service -n 50  # Falls Service
-   tail -100 ~/Logs/vogel-kamera/*.log
-   ```
+### Container-Logs prüfen
+```bash
+ssh <your-username>@<pi-host>
+docker logs pi-daemon -f --tail 100
+```
 
-2. **Erstelle ein GitHub Issue:**
-   - [GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues)
-   - Inkludiere:
-     - Exact Befehl den du ausgeführt hast
-     - Komplette Error-Message
-     - Output von `python3 unified_monitor_client.py --help`
+### Container neu bauen und deployen
+```bash
+bash ansible/build_and_deploy.sh --build
+```
 
-3. **Debug-Mode aktivieren:**
-   ```bash
-   python3 unified_monitor_client.py normal \
-     --detect-and-record \
-     --verbose  # Zeigt detaillierte Logs
-   ```
+### GitHub Issue erstellen
+- [GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues)
+- Bitte angeben:
+  - Version (`cat VERSION` im Repo)
+  - Betroffene Funktion
+  - Container-Logs (relevanter Ausschnitt)
+  - Schritte zum Reproduzieren
 
 ---
 
 **Made with ❤️ for Bird Lovers** 🐦  
-Version: 2.1.1 | Stabil mit Graceful Shutdown & Detect-and-Record
+Version: 2.2.6

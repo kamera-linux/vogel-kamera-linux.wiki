@@ -1,356 +1,279 @@
-# 🔧 Troubleshooting
+# 🔧 Troubleshooting v2.2.6
 
-Lösungen für häufige Probleme bei Vogel-Kamera-Linux.
-
-## 🚨 Häufige Probleme
-
-### ❌ "Hostname nicht konfiguriert"
-
-**Problem:** `.env`-Datei fehlt oder ist nicht korrekt konfiguriert.
-
-**Lösung:**
-```bash
-# 1. Prüfen ob .env existiert
-ls -la python-skripte/.env
-
-# 2. Falls nicht vorhanden, erstellen
-cp python-skripte/.env.example python-skripte/.env
-
-# 3. Konfiguration bearbeiten
-nano python-skripte/.env
-
-# 4. Konfiguration testen
-python python-skripte/config.py
-```
-
-### ❌ SSH-Verbindung fehlgeschlagen
-
-**Symptome:**
-- "Permission denied (publickey)"
-- "Connection refused"
-- "No route to host"
-
-**Diagnose:**
-```bash
-# SSH-Verbindung mit Debug-Informationen testen
-ssh -v -i ~/.ssh/id_rsa_rpi pi@your-raspberry-pi-hostname
-
-# Ping-Test
-ping your-raspberry-pi-hostname
-
-# Port-Test
-nc -zv your-raspberry-pi-hostname 22
-```
-
-**Lösungen:**
-
-1. **SSH-Schlüssel-Berechtigung:**
-```bash
-chmod 600 ~/.ssh/id_rsa_rpi
-chmod 644 ~/.ssh/id_rsa_rpi.pub
-```
-
-2. **SSH-Service auf Raspberry Pi prüfen:**
-```bash
-sudo systemctl status ssh
-sudo systemctl enable ssh
-sudo systemctl start ssh
-```
-
-3. **Firewall prüfen:**
-```bash
-# Auf dem Raspberry Pi
-sudo ufw status
-sudo ufw allow ssh
-```
-
-### ❌ "python-dotenv not found"
-
-**Problem:** Python-Abhängigkeiten nicht installiert.
-
-**Lösung:**
-```bash
-# Virtuelle Umgebung erstellen (empfohlen)
-python3 -m venv venv
-source venv/bin/activate  # Linux/macOS
-# oder: venv\Scripts\activate  # Windows
-
-# Alle Abhängigkeiten installieren
-pip install -r requirements.txt
-
-# Oder einzeln:
-pip install python-dotenv paramiko scp tqdm qrcode[pil]
-
-# Python-Version prüfen
-python3 --version  # Sollte >= 3.8 sein
-```
-
-### ❌ Kamera nicht gefunden
-
-**Symptome:**
-- "No cameras available"
-- "Camera initialization failed"
-
-**Diagnose:**
-```bash
-# Auf dem Raspberry Pi:
-rpicam-hello --list-cameras
-lsusb  # Für USB-Kameras
-```
-
-**Lösungen:**
-
-1. **Kamera-Interface aktivieren:**
-```bash
-sudo raspi-config
-# → Interface Options → Camera → Enable
-sudo reboot
-```
-
-2. **USB-Kamera-Test:**
-```bash
-# Verfügbare Video-Geräte anzeigen
-ls /dev/video*
-
-# Test mit v4l2
-v4l2-ctl --list-devices
-```
-
-### ❌ Audio-Gerät nicht gefunden
-
-**Diagnose:**
-```bash
-# Auf dem Raspberry Pi:
-arecord -l
-arecord -L
-```
-
-**Lösung:**
-```bash
-# USB-Audio-Interface verwenden
-sudo nano /etc/asound.conf
-
-# Inhalt:
-pcm.!default {
-    type hw
-    card 1  # USB-Audio-Karte
-}
-ctl.!default {
-    type hw
-    card 1
-}
-```
-
-## 🐛 Spezifische Fehlermeldungen
-
-### "Remote directory does not exist"
-
-**Lösung:**
-```bash
-# Verzeichnisse auf Raspberry Pi erstellen
-ssh -i ~/.ssh/id_rsa_rpi pi@your-raspberry-pi-hostname \
-    "mkdir -p ~/Videos/Vogelhaus/{AI-HAD,Audio,Zeitlupe} ~/Audio/Kamerawagen"
-```
-
-### "SCP transfer failed"
-
-**Ursachen:**
-- Speicherplatz voll
-- Berechtigungsfehler
-- Netzwerkprobleme
-
-**Diagnose:**
-```bash
-# Speicherplatz prüfen
-ssh -i ~/.ssh/id_rsa_rpi pi@your-raspberry-pi-hostname "df -h"
-
-# Berechtigungen prüfen
-ssh -i ~/.ssh/id_rsa_rpi pi@your-raspberry-pi-hostname "ls -la ~/Videos/"
-```
-
-### "Command timed out"
-
-**Problem:** Netzwerk-Timeout oder überlasteter Raspberry Pi.
-
-**Lösungen:**
-```bash
-# SSH-Timeout erhöhen in ~/.ssh/config
-Host vogelkamera
-    ServerAliveInterval 60
-    ServerAliveCountMax 3
-    ConnectTimeout 30
-
-# Oder im Skript:
-# Kürzere Aufnahmen verwenden
---duration 1  # Statt --duration 60
-```
-
-## ⚡ Performance-Probleme
-
-### Langsame Übertragung
-
-**Optimierungen:**
-```bash
-# SSH-Kompression aktivieren
-ssh -C -i ~/.ssh/id_rsa_rpi pi@your-raspberry-pi-hostname
-
-# Niedrigere Qualität verwenden
---width 1280 --height 720  # Statt 4K
---fps 15  # Statt 30
---codec h264  # Statt h265
-```
-
-### Hohe CPU-Last
-
-**Raspberry Pi entlasten:**
-```bash
-# GPU-Split erhöhen
-sudo raspi-config
-# → Advanced Options → Memory Split → 128
-
-# CPU-Taktung prüfen
-vcgencmd measure_clock arm
-vcgencmd measure_temp
-```
-
-## 🔍 Debug-Techniken
-
-### Logging aktivieren
-```bash
-# Detaillierte Ausgabe
-python python-skripte/ai-had-kamera-remote-param-vogel-libcamera-single-AI-Modul.py \
-    --duration 1 \
-    --width 1920 \
-    --height 1080 \
-    --verbose  # Falls verfügbar
-
-# Oder mit Python-Logging:
-python -v python-skripte/config.py
-```
-
-### Netzwerk-Diagnose
-```bash
-# Latenz messen
-ping -c 10 your-raspberry-pi-hostname
-
-# Bandbreite testen
-iperf3 -c your-raspberry-pi-hostname
-
-# SSH-Verbindung überwachen
-ssh -i ~/.ssh/id_rsa_rpi pi@your-raspberry-pi-hostname "top"
-```
-
-### Konfiguration prüfen
-```bash
-# Umgebungsvariablen anzeigen
-python -c "from python-skripte.config import Config; c=Config(); print(vars(c))"
-
-# SSH-Konfiguration testen
-ssh -T -i ~/.ssh/id_rsa_rpi pi@your-raspberry-pi-hostname
-```
-
-## 🛠️ System-Diagnose
-
-### Python-Umgebung
-```bash
-# Python-Version und Pakete
-python --version
-pip list | grep -E "(paramiko|scp|tqdm|dotenv|qrcode)"
-
-# Virtual Environment Status
-which python
-echo $VIRTUAL_ENV
-```
-
-### Raspberry Pi Status
-```bash
-# System-Info
-ssh -i ~/.ssh/id_rsa_rpi pi@your-raspberry-pi-hostname "uname -a"
-
-# Temperatur und Spannung
-ssh -i ~/.ssh/id_rsa_rpi pi@your-raspberry-pi-hostname "vcgencmd measure_temp && vcgencmd measure_volts"
-
-# Speicher-Status
-ssh -i ~/.ssh/id_rsa_rpi pi@your-raspberry-pi-hostname "free -h"
-```
-
-## 📊 Log-Analyse
-
-### SSH-Logs
-```bash
-# Auf dem Raspberry Pi:
-sudo tail -f /var/log/auth.log | grep ssh
-
-# Fehlgeschlagene Verbindungen
-sudo grep "authentication failure" /var/log/auth.log
-```
-
-### System-Logs
-```bash
-# Kernel-Messages
-dmesg | grep -i camera
-
-# Service-Status
-journalctl -u ssh.service
-```
-
-## 🆘 Notfall-Kommandos
-
-### System zurücksetzen
-```bash
-# SSH-Konfiguration zurücksetzen
-rm ~/.ssh/known_hosts
-ssh-keygen -R your-raspberry-pi-hostname
-
-# .env-Datei neu erstellen
-rm python-skripte/.env
-cp python-skripte/.env.example python-skripte/.env
-```
-
-### Emergency-Zugang
-```bash
-# Passwort-Authentifizierung temporär aktivieren
-# Auf dem Raspberry Pi:
-sudo nano /etc/ssh/sshd_config
-# PasswordAuthentication yes
-sudo systemctl restart ssh
-```
-
-## 📞 Support-Informationen sammeln
-
-### Diagnose-Skript
-```bash
-#!/bin/bash
-# debug_info.sh
-
-echo "=== Vogel-Kamera-Linux Debug Info ==="
-echo "Datum: $(date)"
-echo
-
-echo "=== Python-Umgebung ==="
-python --version
-pip list | grep -E "(paramiko|scp|tqdm|dotenv|qrcode)"
-echo
-
-echo "=== Konfiguration ==="
-python python-skripte/config.py 2>&1
-echo
-
-echo "=== SSH-Test ==="
-ssh -o ConnectTimeout=5 -i ~/.ssh/id_rsa_rpi pi@your-raspberry-pi-hostname "echo 'SSH OK'" 2>&1
-echo
-
-echo "=== System-Info ==="
-uname -a
-df -h
-```
-
-## 📚 Weiterführende Links
-
-- **[[Installation-Guide]]** - Neuinstallation
-- **[[Configuration]]** - Konfiguration überprüfen
-- **[GitHub Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues)** - Community-Support
+Lösungen für häufige Probleme mit vogel-kamera-linux v2.2.6 (Docker-Container + Web-GUI).
 
 ---
 
-💡 **Tipp:** Bei hartnäckigen Problemen erstellen Sie ein [GitHub Issue](https://github.com/kamera-linux/vogel-kamera-linux/issues) mit den Debug-Informationen!
+## �️ Diagnose-Schnelleinstieg
+
+```mermaid
+flowchart TD
+    Start([Problem aufgetreten]) --> Q1{Dashboard\nerreichbar?}
+
+    Q1 -->|Nein| D1["docker ps | grep pi-daemon"]
+    D1 --> Q2{Container\nläuft?}
+    Q2 -->|Nein| F1["docker start pi-daemon"]
+    Q2 -->|Ja| F2["Port 8443 blockiert?\ncurl -k https://pi:8443"]
+
+    Q1 -->|Ja| Q3{Login\nerfolgreich?}
+    Q3 -->|Nein| F3["docker logs pi-daemon --tail 50"]
+
+    Q3 -->|Ja| Q4{Aufnahme oder\nDetection Problem?}
+    Q4 -->|Aufnahme| F4["Detection deaktivieren\ndann nochmal probieren"]
+    Q4 -->|Detection| F5["hailortcli fw-control identify\nHailo-8 erkannt?"]
+    F5 -->|Nein| F6["sudo apt reinstall hailo-all\nPi neu starten"]
+    F5 -->|Ja| F7["docker restart pi-daemon"]
+
+    F1 & F2 & F3 & F4 & F6 & F7 --> End([Logs prüfen:\ndocker logs pi-daemon -f])
+```
+
+---
+
+## �🚨 Web-Dashboard / Verbindung
+
+### ❌ Browser zeigt „Verbindung nicht sicher" / HTTPS-Warnung
+
+**Ursache:** Selbst-signiertes SSL-Zertifikat noch nicht im Browser importiert.
+
+**Lösung:**
+1. `https://<pi-host>:8443/cert.pem` aufrufen → Datei herunterladen
+2. Chrome: `Einstellungen → Sicherheit → Zertifikate → Vertrauenswürdige Stammzertifizierungsstellen → Importieren`
+3. `cert.pem` auswählen und bestätigen
+4. Browser-Tab neu laden
+
+---
+
+### ❌ Dashboard nicht erreichbar (ERR_CONNECTION_REFUSED)
+
+**Ursache:** Container läuft nicht.
+
+**Diagnose:**
+```bash
+ssh <your-username>@<pi-host>
+docker ps | grep pi-daemon
+```
+
+**Lösung:**
+```bash
+# Container starten
+docker start pi-daemon
+
+# Falls Container fehlt: neu deployen
+bash ansible/build_and_deploy.sh --update
+```
+
+---
+
+### ❌ Dashboard lädt, aber Login schlägt fehl
+
+**Diagnose:** Container-Logs auf Fehler prüfen:
+```bash
+docker logs pi-daemon --tail 50
+```
+
+**Häufige Ursachen:**
+- Falsches Passwort (aus `vars.yml`)
+- Konfigurationsfehler → Container mit `--build` neu deployen
+
+---
+
+## 🎬 Aufnahme-Probleme
+
+### ❌ Aufnahme startet nicht / Button reagiert nicht
+
+**Mögliche Ursachen:**
+1. Detection ist noch aktiv → Detection-Toggle deaktivieren
+2. Kamera von anderem Prozess belegt
+
+**Diagnose:**
+```bash
+ssh <your-username>@<pi-host>
+# Kamera-Prozesse prüfen
+ps aux | grep rpicam
+```
+
+**Lösung:**
+```bash
+# Laufende rpicam-Prozesse beenden
+docker restart pi-daemon
+```
+
+---
+
+### ❌ Aufnahme bricht ab mit "rc=1" / Kamera-Fehler
+
+**Ursache (v2.2.6 behoben):** Zwei `rpicam-hello`-Prozesse konkurrierten. Sollte nach Update nicht mehr auftreten.
+
+**Falls nach Update immer noch:**
+```bash
+docker logs pi-daemon | grep -i "rpicam\|rc=1\|camera"
+```
+
+**Lösung:**
+```bash
+# Container neu starten
+docker restart pi-daemon
+# oder vollständig neu deployen
+bash ansible/build_and_deploy.sh --hotpatch
+```
+
+---
+
+### ❌ Aufnahme-Dauer stimmt nicht (immer 15 s)
+
+**Ursache (v2.2.3 behoben):** Aufnahmedauer-Slider speicherte nicht.
+
+**Sicherstellen dass v2.2.3 oder neuer läuft:**
+```bash
+curl -k https://<pi-host>:8443/api/status | python3 -m json.tool | grep version
+```
+
+**Falls veraltet:** Update einspielen:
+```bash
+bash ansible/build_and_deploy.sh --hotpatch
+```
+
+---
+
+## 🔬 Detection-Probleme
+
+### ❌ Detection startet nicht / Hailo NPU bleibt „Inaktiv"
+
+**Diagnose:**
+```bash
+docker logs pi-daemon | tail -30
+```
+
+**Häufige Ursachen:**
+1. Hailo-8 KI-HAT nicht erkannt:
+   ```bash
+   # Auf dem Pi (außerhalb Container):
+   hailortcli fw-control identify
+   ```
+2. Detection-Script-Pfad falsch (→ `ansible/group_vars/all/vars.yml` prüfen: `pi_detection_script`)
+
+---
+
+### ❌ Detection läuft, aber keine Aufnahmen
+
+**Mögliche Ursachen:**
+1. Threshold zu hoch (0.8+) → auf 0.4–0.5 senken
+2. Erkennungsziel falsch gewählt
+3. Kabelverbindung / Kamera-Ausrichtung
+
+**Diagnose:** Dashboard → „Objekt erkannt"-Kachel beobachten.
+
+---
+
+### ❌ Zwei Detection-Prozesse / Kamera-Konflikt
+
+**Ursache:** Race-Condition – sollte in v2.2.6 behoben sein.
+
+**Schnell-Fix:**
+```bash
+ssh <your-username>@<pi-host>
+docker restart pi-daemon
+```
+
+---
+
+## 📷 Live-Vorschau
+
+### ❌ „Kein Live-Frame verfügbar" / kein Bild
+
+**Normales Verhalten bei Hailo-Detection:**  
+Die Hailo-NPU belegt die Kamera exklusiv. Das ist kein Fehler.
+
+**Lösung:** Detection deaktivieren → Live-Vorschau erscheint.
+
+---
+
+### ❌ Live-Vorschau friert ein
+
+**Diagnose:**
+```bash
+docker logs pi-daemon | grep snapshot
+```
+
+**Lösung:** Container neu starten:
+```bash
+docker restart pi-daemon
+```
+
+---
+
+## 🔧 Ansible / Deployment
+
+### ❌ `--build` schlägt fehl (QEMU / buildx)
+
+```bash
+# QEMU binfmt prüfen
+cat /proc/sys/fs/binfmt_misc/qemu-aarch64
+
+# Bei Gentoo: QEMU-Registrierung neu starten
+sudo /etc/local.d/qemu-binfmt.start
+```
+
+---
+
+### ❌ SSH-Verbindung zu Pi schlägt fehl
+
+```bash
+# Verbindung testen
+ssh -i ~/.ssh/id_rsa_pi -v <your-username>@<pi-host> echo OK
+
+# Key auf Pi hinterlegen
+ssh-copy-id -i ~/.ssh/id_rsa_pi.pub <your-username>@<pi-host>
+```
+
+---
+
+### ❌ `--hotpatch` schlägt fehl
+
+```bash
+# Ansible-Verbindung testen
+cd ansible
+ansible -i inventory/hosts pi -m ping
+```
+
+Wenn Verbindung OK aber Hotpatch fehlschlägt:
+```bash
+# Vollständiges Update statt Hotpatch
+bash build_and_deploy.sh --update
+```
+
+---
+
+## 📊 Allgemeine Systemdiagnose
+
+### Container-Logs (wichtigste Anlaufstelle)
+```bash
+ssh <your-username>@<pi-host>
+docker logs pi-daemon -f --tail 100
+```
+
+### API-Status prüfen
+```bash
+curl -k https://<pi-host>:8443/api/status
+```
+
+### Pi-Systemressourcen
+```bash
+ssh <your-username>@<pi-host>
+htop
+df -h  # Speicherplatz
+vcgencmd measure_temp  # Temperatur
+```
+
+---
+
+## 📖 Weitere Dokumentation
+
+- **[[Known-Issues]]** - Bekannte Limitierungen
+- **[[Installation-Guide]]** - Deployment-Anleitung
+- **[[Command-Reference]]** - API-Endpunkte
+
+---
+
+**Made with ❤️ for Bird Lovers** 🐦  
+Version: 2.2.6

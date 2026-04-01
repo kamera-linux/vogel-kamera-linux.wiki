@@ -1,117 +1,202 @@
-# 🔧 Hardware Setup
+# 🔧 Hardware Setup v2.2.6
 
-Komplette Anleitung für die Hardware-Einrichtung Ihres Vogel-Kamera-Systems.
+Übersicht der verwendeten Hardware und Einrichtungsanleitung für das Vogel-Kamera-System.
 
-## 📋 Benötigte Hardware
+---
 
-### 🖥️ Hauptkomponenten
-| Komponente | Modell | Beschreibung |
-|------------|--------|--------------|
-| **Computer** | Raspberry Pi 5 (empfohlen) | Minimum: Raspberry Pi 4B mit 4GB RAM |
-| **Kamera** | Raspberry Pi Camera Module 3 | Oder kompatible USB-Kamera |
-| **Audio** | USB-Mikrofon | Für Audioaufnahmen |
-| **Speicher** | microSD (32GB+) | Schnelle Klasse 10 oder besser |
-| **Stromversorgung** | USB-C 5V/3A | Offizielle Raspberry Pi Stromversorgung |
+## 🔩 Hardware-Stückliste (Referenzsystem)
 
-### 🔌 Zusätzliche Hardware
-- **Ethernet-Kabel** oder **WLAN-Adapter**
-- **HDMI-Kabel** für initiale Einrichtung
-- **Tastatur & Maus** für Setup
-- **Gehäuse** für Raspberry Pi (wetterfest für Außeneinsatz)
-- **microSD-Kartenleser**
+> *Ausgelesen vom laufenden System `raspberrypi-5-ai-had`, Stand März 2026.*
 
-### 🔧 3D-Gedruckte Komponenten ⭐ **Neu in v1.1.7**
-- **Vogelhaus mit Kamera + Raspi** - All-in-One Komplettlösung
-- **Vogelhaus mit Kamera** - Modulare Kamera-Integration
-- **CAD-Dateien:** [Verfügbar im 3D-Konstruktion Ordner](https://github.com/kamera-linux/vogel-kamera-linux/tree/main/3d-konstruktion)
-- **Material:** PETG oder ABS für Außeneinsatz empfohlen
-- **3D-Drucker:** Standard FDM-Drucker ausreichend
+### 🖥️ Einplatinencomputer
 
-## 🛠️ Raspberry Pi Einrichtung
+| Komponente | Details |
+|---|---|
+| **Board** | Raspberry Pi 5 Model B Rev 1.1 |
+| **SoC** | Broadcom BCM2712 (Cortex-A76, 4 Kerne, 1,8 GHz) |
+| **RAM** | 8 GB LPDDR4X *(empfohlen)* · alternativ: 4 GB |
+| **Netzwerk** | WLAN (Broadcom brcmfmac, 2.4/5 GHz) · Gigabit Ethernet (RP1 PCIe) |
 
-### 1️⃣ Betriebssystem Installation
-```bash
-# Raspberry Pi Imager herunterladen
-# https://www.raspberrypi.com/software/
+### 🤖 KI-Beschleuniger (AI HAT+)
 
-# Empfohlenes OS: Raspberry Pi OS (64-bit)
-# SSH aktivieren während der Installation
+| Komponente | Details |
+|---|---|
+| **KI-HAT** | Raspberry Pi AI HAT+ |
+| **NPU** | Hailo-8 AI Processor (PCIe Rev 01, **26 TOPS**) |
+| **HailoRT** | 4.23.0 (Laufzeitbibliothek + PCIe-Treiber) |
+| **TAPPAS Core** | 5.1.0 |
+| **Metapaket** | `hailo-all` 5.1.1 |
+| **Post-Processing** | `rpicam-apps-hailo-postprocess` 1.11.1-1 |
+
+> 💡 Der Hailo-8 übernimmt die YOLOv8-Inferenz bei < 5 % CPU-Last. Ohne KI-HAT ist nur `cpu_yolo` (höhere CPU-Last) verfügbar.
+
+### 📷 Kamera
+
+| Komponente | Details |
+|---|---|
+| **Sensor** | Sony IMX708 Wide |
+| **Modul** | Raspberry Pi Camera Module 3 (Wide) |
+| **Schnittstelle** | CSI-2 (integrierter Anschluss am Pi 5) |
+| **Autofokus** | DW9807 VCM (Voice Coil Motor) – manuell über Web-GUI steuerbar |
+| **Max. Auflösung** | 4608 × 2592 (ca. 12 MP) |
+| **Video-Modi** | 4K @ 25 fps · 1080p @ 30 fps · 1080p Zeitlupe 60 fps |
+
+### 💾 Speicher
+
+| Komponente | Details |
+|---|---|
+| **SSD** | 256 GB MicroSD (oder USB3-SSD empfohlen für Dauerbetrieb) |
+| **SWAP** | zram0 2 GB (komprimierter RAM-Swap, kein Swap-File nötig) |
+
+### 🎙️ Audio
+
+| Komponente | Details |
+|---|---|
+| **USB-Soundkarte** | Texas Instruments PCM2902 Audio Codec (USB) |
+| **Einsatz** | Parallele Audio-Aufnahme (WAV) während Video-Aufnahme |
+
+### 🔋 Stromversorgung
+
+| Komponente | Details |
+|---|---|
+| **Powerbank** | Anker 737 Power Bank (PowerCore 26K) · 25.600 mAh |
+| **Ausgang** | 140 W USB-C PD (kompatibel mit Pi 5 Anforderung 27 W) |
+| **Laufzeit** | ~8–12 h (ohne Nachladen, je nach Last) |
+
+### 💿 Betriebssystem
+
+| Komponente | Details |
+|---|---|
+| **OS** | Debian GNU/Linux 13 (Trixie) |
+| **Kernel** | 6.12.x+rpt-rpi-2712 (Raspberry Pi optimiert) |
+| **Docker** | CE – `pi-daemon` Container (Port 8443) |
+
+> ⚠️ **Bookworm (Debian 12):** Für Bookworm-Systeme den [`bookworm-legacy`-Branch (v1.2.x)](https://github.com/kamera-linux/vogel-kamera-linux/tree/bookworm-legacy) verwenden.
+
+---
+
+## 🏗️ System-Architektur
+
+```mermaid
+flowchart TD
+    Browser["🌐 Browser"] -->|"HTTPS Port 8443"| Docker["🐳 Docker-Container"]
+    Docker --> Daemon["pi_daemon_secure.py\nFlask · JWT · TOTP 2FA"]
+    Daemon -->|"startet/stoppt"| Detection["unified-camera-monitor-hailo.py"]
+    Daemon -->|"startet"| Vid["rpicam-vid\nAufnahmen"]
+    Detection -->|"subprocess"| Hailo["rpicam-hello\n+ Hailo-8 NPU\nYOLOv8 HEF"]
 ```
 
-### 2️⃣ Erste Konfiguration
-```bash
-# Nach dem ersten Boot
-sudo raspi-config
+---
 
-# Wichtige Einstellungen:
-# - SSH aktivieren (Interface Options > SSH > Enable)
-# - Kamera aktivieren (Interface Options > Camera > Enable)
-# - GPU Memory auf 128MB setzen (Advanced Options > Memory Split)
-# - VNC aktivieren für Remote-Desktop (Interface Options > VNC)
+## 🛠️ Raspberry Pi Einrichtung (Trixie)
+
+### 1. Betriebssystem installieren
+
+[Raspberry Pi Imager](https://www.raspberrypi.com/software/) → **Raspberry Pi OS (64-bit, Debian Trixie)** auswählen.
+
+Während der Installation aktivieren:
+- SSH mit Public-Key
+- WLAN/Netzwerk konfigurieren
+- Hostname setzen
+
+### 2. Docker CE installieren
+
+```bash
+# Auf dem Pi
+curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker $USER
 ```
 
-### 3️⃣ System aktualisieren
+### 3. Hailo-8 KI-HAT einrichten
+
 ```bash
-sudo apt update && sudo apt upgrade -y
-sudo reboot
+# Hailo-Software-Stack installieren
+sudo apt install hailo-all
+
+# Überprüfen
+hailortcli fw-control identify
+# → Sollte "Hailo-8" und Firmware-Version ausgeben
+
+# Kernel-Modul prüfen
+lsmod | grep hailo
+# → hailo_pci  ...
 ```
 
-## 📷 Kamera-Setup
+### 4. Kamera testen
 
-### 🎥 Raspberry Pi Camera Module
 ```bash
-# Kamera-Status prüfen
+# Kamera erkannt?
 libcamera-hello --list-cameras
+# → Sollte "imx708" oder ähnlich anzeigen
 
-# Test-Aufnahme
-libcamera-still -o test.jpg
-libcamera-vid -t 10000 -o test.h264
-
-# Kamera-Konfiguration überprüfen
-vcgencmd get_camera
+# Kurzer Test
+libcamera-hello -t 5000
 ```
 
-### 📊 Kamera-Auflösungen
-| Modus | Auflösung | FPS | Verwendung |
-|-------|-----------|-----|------------|
-| **4K** | 3840×2160 | 30 | Hohe Qualität |
-| **1080p** | 1920×1080 | 60 | Standard Video |
-| **720p** | 1280×720 | 120 | Zeitlupe |
-| **480p** | 640×480 | 200+ | Test/Debug |
+### 5. SSH-Key vom Build-Rechner hinterlegen
 
-### 🔧 Kamera-Optimierung
 ```bash
-# GPU Memory für bessere Performance
-echo 'gpu_mem=128' | sudo tee -a /boot/config.txt
+# Auf dem Build-Rechner
+ssh-copy-id -i ~/.ssh/id_rsa_pi.pub <your-username>@<pi-host>
 
-# Kamera-spezifische Einstellungen
-echo 'camera_auto_detect=1' | sudo tee -a /boot/config.txt
-echo 'dtoverlay=imx708' | sudo tee -a /boot/config.txt  # Für Camera Module 3
-
-sudo reboot
+# Test
+ssh -i ~/.ssh/id_rsa_pi <your-username>@<pi-host> echo OK
 ```
+
+---
+
+## 📷 Kamera-Konfiguration
+
+### Autofokus (IMX708)
+
+Der IMX708 unterstützt motorisierten Autofokus (VCM). Das System steuert ihn manuell über `lens_position`:
+
+```mermaid
+xychart-beta
+    title "lens_position → Fokus-Entfernung"
+    x-axis ["0.5", "1.0", "2.0", "3.0 (Standard)", "5.0", "10.0"]
+    y-axis "Entfernung (cm)" 0 --> 210
+    bar [200, 100, 50, 33, 20, 10]
+```
+
+Einstellung im Web-Dashboard: **Fokus-Slider** (0.5–10.0).
+
+### Kamera-Auflösungen (rpicam-vid)
+
+| Profil | Auflösung | FPS | Codec |
+|--------|-----------|-----|-------|
+| `normal_hd` | 1920×1080 | 30 | libav/MP4 |
+| `slowmo` | 1536×864 | 60 | H.264 |
+| `4k` | 4096×2160 | 25 | H.264 |
+
+### `/boot/firmware/config.txt` (relevante Einträge)
+
+```ini
+camera_auto_detect=1
+dtoverlay=imx708           # Camera Module 3
+# Hailo-8 wird automatisch über hailo_pci erkannt
+```
+
+---
 
 ## 🎙️ Audio-Setup
 
-### 🔌 USB-Mikrofon konfigurieren
+### USB-Soundkarte prüfen
+
 ```bash
-# Audio-Geräte anzeigen
 arecord -l
+# → Sollte "PCM2902" oder ähnlich auflisten
 
-# Audio-Test
-arecord -D hw:1,0 -f cd test.wav -d 5
-aplay test.wav
-
-# Audio-Qualität einstellen
-# 44.1kHz, 16-bit, Mono für Vogelaufnahmen optimal
+# Test-Aufnahme (5 Sekunden)
+arecord -D hw:1,0 -f cd -d 5 /tmp/test.wav && aplay /tmp/test.wav
 ```
 
-### 🎛️ Audio-Optimierung
-```bash
-# ALSA-Konfiguration
-sudo nano /etc/asound.conf
+### ALSA-Standardgerät setzen (falls nötig)
 
-# Inhalt:
+```bash
+sudo nano /etc/asound.conf
+```
+```
 pcm.!default {
     type hw
     card 1
@@ -123,150 +208,86 @@ ctl.!default {
 }
 ```
 
-## 🌐 Netzwerk-Setup
+---
 
-### 📡 WLAN-Konfiguration
-```bash
-sudo nano /etc/wpa_supplicant/wpa_supplicant.conf
+## 🌐 Netzwerk
 
-# Inhalt:
-network={
-    ssid="IhrWLANName"
-    psk="IhrWLANPasswort"
-}
+### SSH-Konfiguration (Build-Rechner)
+
+`~/.ssh/config`:
+```
+Host vogel-pi
+    HostName <pi-hostname>
+    User <your-username>
+    Port 22
+    IdentityFile ~/.ssh/id_rsa_pi
+    ServerAliveInterval 30
+    ServerAliveCountMax 5
 ```
 
-### 🔒 SSH-Konfiguration
+### Feste IP-Adresse (empfohlen für Dauerbetrieb)
+
+Im Router DHCP-Reservation für die Pi-MAC-Adresse einrichten, oder auf dem Pi:
+
 ```bash
-# SSH-Schlüssel generieren (auf Client-Computer)
-ssh-keygen -t rsa -b 4096 -C "vogel-kamera"
-
-# Öffentlichen Schlüssel auf Raspberry Pi kopieren
-ssh-copy-id pi@RASPBERRY_PI_IP
-
-# SSH-Konfiguration testen
-ssh pi@RASPBERRY_PI_IP
+# /etc/dhcpcd.conf
+interface eth0
+static ip_address=192.168.1.100/24
+static routers=192.168.1.1
 ```
-
-## 🏠 Gehäuse & Montage
-
-### 🌧️ Wetterschutz
-- **IP65-Gehäuse** für Außenmontage
-- **Belüftung** gegen Kondensation
-- **Kabel-Durchführungen** wasserdicht
-- **Stromversorgung** über PoE oder langes USB-C Kabel
-
-### 📐 Montage-Tipps
-```bash
-# Kamera-Position optimieren
-# - 2-3 Meter Abstand zum Vogelhaus
-# - 45° Winkel nach unten
-# - Schutz vor direkter Sonneneinstrahlung
-# - Freie Sicht ohne Hindernisse
-```
-
-## 🔍 Hardware-Tests
-
-### ⚡ Performance-Test
-```bash
-# CPU-Temperatur prüfen
-vcgencmd measure_temp
-
-# GPU-Speicher prüfen
-vcgencmd get_mem gpu
-
-# System-Auslastung
-htop
-
-# Speicher-Performance
-sudo hdparm -t /dev/mmcblk0
-```
-
-### 📊 Benchmark-Script
-```bash
-# Erstelle Test-Script
-cat > hardware_test.sh << 'EOF'
-#!/bin/bash
-echo "=== Hardware-Test ==="
-echo "CPU Temperatur: $(vcgencmd measure_temp)"
-echo "GPU Speicher: $(vcgencmd get_mem gpu)"
-echo "Kamera Status: $(vcgencmd get_camera)"
-echo "Netzwerk IP: $(hostname -I)"
-echo "Freier Speicher: $(df -h / | tail -1 | awk '{print $4}')"
-
-# Kamera-Test
-echo "Teste Kamera..."
-libcamera-still -o /tmp/test.jpg --immediate
-if [ -f /tmp/test.jpg ]; then
-    echo "✅ Kamera funktioniert"
-    rm /tmp/test.jpg
-else
-    echo "❌ Kamera-Problem"
-fi
-
-# Audio-Test
-echo "Teste Audio..."
-timeout 2 arecord -D hw:1,0 -f cd /tmp/test.wav 2>/dev/null
-if [ -f /tmp/test.wav ]; then
-    echo "✅ Audio funktioniert"
-    rm /tmp/test.wav
-else
-    echo "❌ Audio-Problem"
-fi
-EOF
-
-chmod +x hardware_test.sh
-./hardware_test.sh
-```
-
-## 🚨 Fehlerbehebung
-
-### 🎥 Kamera-Probleme
-```bash
-# Kamera wird nicht erkannt
-sudo dmesg | grep -i camera
-sudo lsusb  # für USB-Kameras
-
-# Neustart des Kamera-Dienstes
-sudo systemctl restart raspberrypi-kernel
-
-# Ribbon-Kabel prüfen (fest eingesteckt?)
-```
-
-### 🎙️ Audio-Probleme
-```bash
-# USB-Audio wird nicht erkannt
-sudo dmesg | grep -i audio
-sudo lsusb
-
-# Audio-Treiber neu laden
-sudo modprobe snd-usb-audio
-```
-
-### 🌡️ Überhitzung vermeiden
-```bash
-# Passive Kühlung
-# - Kühlkörper auf CPU
-# - Gehäuse mit Belüftung
-# - Schatten-Position
-
-# Aktive Kühlung (optional)
-echo 'dtoverlay=gpio-fan,gpiopin=18,temp=65000' | sudo tee -a /boot/config.txt
-```
-
-## ✅ Checkliste Hardware-Setup
-
-- [ ] Raspberry Pi OS installiert und aktualisiert
-- [ ] SSH aktiviert und Schlüssel konfiguriert
-- [ ] Kamera erkannt und getestet
-- [ ] Audio-Gerät funktioniert
-- [ ] Netzwerk-Verbindung stabil
-- [ ] GPU-Speicher auf 128MB gesetzt
-- [ ] Gehäuse montiert und wetterfest
-- [ ] Performance-Test erfolgreich
-- [ ] Alle Tests bestanden
 
 ---
 
-**📖 Weiter mit:** [[Configuration]] - Software-Konfiguration
-**🔙 Zurück zu:** [[Installation-Guide]] - Haupt-Installation
+## 🏠 Gehäuse & Montage
+
+### 3D-gedruckte Lösung ⭐
+
+- **Vogelhaus mit Kamera + Raspi** – All-in-One Komplettlösung
+- **CAD-Dateien:** [`3d-konstruktion/`](https://github.com/kamera-linux/vogel-kamera-linux/tree/main/3d-konstruktion)
+- **Material:** PETG oder ASA für Außeneinsatz empfohlen
+- **Drucker:** Standard FDM (0.4 mm Düse)
+
+### Aufstellungs-Tipps
+
+- Abstand zum Futterhaus: 20–50 cm (Fokus entsprechend einstellen)
+- Kamera-Winkel: leicht nach unten geneigt
+- Hailo-NPU erzeugt Wärme → ausreichend Belüftung im Gehäuse
+- Kabel wasserdicht einführen (IP65-Kabeldurchführungen)
+
+---
+
+## ✅ Hardware-Checkliste
+
+- [ ] Pi 5 bootet korrekt (Trixie)
+- [ ] SSH vom Build-Rechner funktioniert (Key-basiert)
+- [ ] Docker CE installiert und läuft
+- [ ] Hailo-8 erkannt (`hailortcli fw-control identify`)
+- [ ] Kamera erkannt (`libcamera-hello --list-cameras`)
+- [ ] USB-Mikrofon erkannt (`arecord -l`)
+- [ ] Netzwerk-Verbindung stabil (WLAN oder Ethernet)
+- [ ] 256 GB Speicher gemountet und beschreibbar
+
+---
+
+## 🔍 Diagnose
+
+```bash
+# CPU-Temperatur
+vcgencmd measure_temp
+
+# Gesamtsystem
+cat /proc/cpuinfo | grep Model
+free -h
+df -h
+
+# Hailo-8 Status
+hailortcli fw-control identify
+
+# Docker-Status
+docker ps
+docker logs pi-daemon --tail 30
+```
+
+---
+
+**📖 Weiter mit:** [[Installation-Guide]] – Docker & Ansible Deployment

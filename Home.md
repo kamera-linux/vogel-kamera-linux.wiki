@@ -1,94 +1,86 @@
-# 🐦 Vogel-Kamera-Linux v2.1.1
+# 🐦 Vogel-Kamera-Linux v2.2.6
 
-Willkommen im Wiki für **vogel-kamera-linux v2.1.1** - Professionelle Vogelbeobachtung mit Raspberry Pi!
+Willkommen im Wiki für **vogel-kamera-linux v2.2.6** - Professionelle Vogelbeobachtung mit Raspberry Pi, Docker & Web-GUI!
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v2.1.1 🚀 **Graceful Shutdown & Zwei-Phasen-Detection**
-- **Python:** 3.13+ erforderlich
-- **Unterstützte Hardware:** Raspberry Pi 5 + Libcamera-Kamera
+- **Aktuelle Version:** v2.2.6 🐛 **Bugfix: Detection-Prozess & Aufnahmen-Tageszähler**
+- **Python:** 3.13+ (im Docker-Container)
+- **Unterstützte Hardware:** Raspberry Pi 5 + Libcamera-Kamera (optional: Hailo-8 NPU)
 - **Storage:** 256GB SSD empfohlen
 - **Lizenz:** MIT
-- **Letztes Update:** März 2026
+- **Letztes Update:** April 2026
 
-## ✨ Was ist neu in v2.1.1?
+## ✨ Was ist neu in v2.2.x?
 
-> 🎯 **Graceful Shutdown & Intelligente Zwei-Phasen-Detection:** Sauberes Cleanup, Detect-and-Record Mode und Process Diagnostics
+> 🐳 **Web-GUI & Docker-Infrastruktur:** Der Pi-Daemon läuft als Docker-Container auf dem Pi und stellt ein HTTPS Web-Interface bereit.
 
-### 🎬 Dual-Architektur-System
+### 🖥️ Web-GUI Features (aktuell)
 
-| Feature | AUTO-RECORD | MANUAL-RECORD |
-|---------|-------------|---------------|
-| **Encoder** | picamera2 Dual-Stream | rpicam-vid Single-Stream |
-| **KI-Detektion** | ✅ YOLO26n Vogerkennung | ❌ (Pure Recording) |
-| **Auflösung** | 4096x2160 @ 25fps | Flexible Modi |
-| **Overhead** | 178% CPU, 6.3% RAM | 60-85% CPU, niedrig |
-| **Ideal für** | 24/7 Vogeldetection | Einfache Aufnahmen |
-| **Audio** | ✅ Parallel ffmpeg/arecord | ✅ Optional |
+| Feature | Status |
+|---------|--------|
+| **HTTPS Web-Dashboard** | ✅ Port 8443 |
+| **Live-Vorschau** | ✅ Snapshot-Polling (250 ms) |
+| **Hailo-8 NPU Detection** | ✅ Engine-Switcher (hailo / cpu_yolo) |
+| **Erkennungsziele** | ✅ Vogel / Mensch / Hund / Katze / Alle 4 |
+| **Manueller Fokus-Slider** | ✅ lens_position 0.5–10.0 |
+| **EV / AWB** | ✅ Belichtung & Weißabgleich |
+| **Bildqualität-Sliders** | ✅ Brightness, Contrast, Saturation, Sharpness, Gain |
+| **Aufnahmen-Tageszähler** | ✅ „Aufnahmen heute"-Karte im Dashboard |
+| **Ansible Build + Deploy** | ✅ --build / --update / --hotpatch |
 
 ### 🚀 Performance-Highlights
 
-- ✅ **Threading-Optimiert** - 3 parallele Task-Worker (Video + Audio + Konversion)
-- ✅ **Smart Audio-Merge** - H264→MP4 mit automatischer Audiointegration
-- ✅ **Fallback-Kette** - Video-only wenn Audio-Tools fehlen
-- ✅ **4K Unterstützung** - Cinema 4K (4096x2160) bis 25fps
-- ✅ **Timeouts** - Alle Prozesse haben Shutdown-Timer (300-600s)
-- ✅ **Stabil unter Last** - 2272+ Frames über 15 Minuten bei 4K
-
-### � Kritische Verbesserungen v2.1.1
-
-- **Graceful Shutdown** - Kontrollierter Shutdown statt abruptem Kill
-- **Zombie-Prozess Elimination** - Keine Prozesse mehr nach Ctrl+C
-- **Device-Lock Freigabe** - V4L2 Device wird sauber freigegeben
-- **Targeted Process Killing** - Nur relevante Prozesse killen, nicht alle python3
-- **Visual Feedback** - Farbige Output für Shutdown-Phasen
-- **Error Recovery** - Bessere Fehlerbehandlung bei blockierten Prozessen
+- ✅ **Hailo-8 NPU** – 25 fps YOLOv8-Inferenz bei < 5 % CPU
+- ✅ **Docker-Container** – Isolation, einfaches Update via Ansible
+- ✅ **Kamera-Einstellungen persistent** – Fokus, EV, AWB & Bildqualität überleben Container-Neustart
+- ✅ **Hotpatch** – Dateien ohne vollständigen Rebuild in Container kopieren
 
 ## 🎯 Anforderungen
 
 ### Hardware
 - **Raspberry Pi 5** (empfohlen)
 - **256GB SSD** via USB3
-- **Libcamera-unterstützte Kamera**
+- **Libcamera-unterstützte Kamera** (z. B. IMX708)
+- **Hailo-8 KI-HAT** (optional, für NPU-Beschleunigung)
 - **USB-Soundkarte** (optional, für Audio)
 
 ### Software
-- **Python 3.11+**
-- **FFmpeg** mit H.264/AAC Support
-- **picamera2** für AUTO-RECORD
-- **rpicam-vid** für MANUAL-RECORD
+- **Docker CE** auf dem Pi (wird via Ansible eingerichtet)
+- **Ansible** auf dem Build-Rechner
+- **Docker buildx** mit QEMU aarch64 (Cross-Compilation für aarch64)
 
 ## 🚀 Schnellstart
 
-### AUTO-RECORD (Mit YOLO-Vogeldetection)
+### Deploy mit Ansible
 ```bash
-# Pi: Direkt starten
-python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor-auto.py
+# Einmalig: Build-Rechner einrichten (Gentoo)
+bash ansible/build_and_deploy.sh --setup-host
 
-# Client: Remote SSH
-./start-unified-monitoring.sh
+# Image bauen und auf Pi deployen
+bash ansible/build_and_deploy.sh --build
+
+# Nur geänderte Dateien hotpatchen (schnell)
+python3 ansible/build_and_deploy.py --hotpatch
 ```
 
-### MANUAL-RECORD (Pure Video)
-```bash
-# Pi: Standard-Modus
-python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py
-
-# Mit Audio
-python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py --enable-audio
+### Web-GUI öffnen
 ```
+https://<pi-hostname>:8443
+```
+SSL-Zertifikat beim ersten Besuch herunterladen und in Chrome importieren.
 
 ## 📖 Dokumentation
 
 ### 🛠️ Setup & Installation
-- **[[Installation-Guide]]** - Schritt-für-Schritt Einrichtung
+- **[[Installation-Guide]]** - Schritt-für-Schritt Einrichtung (Docker + Ansible)
 - **[[Hardware-Setup]]** - Pi & Kamera-Konfiguration
-- **[[Configuration]]** - CLI-Parameter und Einstellungen
+- **[[Configuration]]** - Web-GUI & Systemkonfiguration
 
 ### 🎥 Verwendung
-- **[[Usage-Examples]]** - Praktische Beispiele
-- **[[Recording-Modes]]** - AUTO vs MANUAL Detail-Vergleich
-- **[[Command-Reference]]** - Alle Befehle und Optionen
+- **[[Usage-Examples]]** - Praktische Beispiele (Web-GUI)
+- **[[Recording-Modes]]** - Aufnahme-Modi im Überblick
+- **[[Command-Reference]]** - API-Endpunkte & Befehle
 
 ### 🔧 Problemlösung
 - **[[Troubleshooting]]** - Häufige Probleme & Lösungen
@@ -96,25 +88,7 @@ python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py --en
 
 ### 📊 Sonstiges
 - **[[Changelog]]** - Versionshistorie
-- **[[Hardware-Setup]]** - 3D-Druck CAD-Dateien
 - **[Lizenz](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/LICENSE)** - MIT License
-
-## 📊 Performance-Metriken (4K Mode - 2272 Frames/15min)
-
-```
-🎥 Video:  4096x2160 @ 25fps
-💻 CPU:    178% (Dual-Stream YOLO)
-🧠 RAM:    6.3%
-🌡️ Temp:   58.2°C
-⏱️ Uptime: 15+ Minutes stabil
-🐦 Vögel:  In Echtzeit erkannt
-```
-
-## ⚠️ Bekannte Limitierungen
-
-- **SSH Timeout** (>15min): Erfordert SSH-Hardening auf Pi
-- **Audio Fallback** : Funktioniert auch ohne arecord/ffmpeg
-- **Remote Sync** : Audio-Feature erfordert manuellen git pull auf Pi
 
 ## 📞 Support & Links
 
@@ -124,4 +98,4 @@ python3 ~/vogel-kamera-linux/raspberry-pi-scripts/unified-camera-monitor.py --en
 
 ---
 
-💡 **Tipp:** Verwenden Sie [[Recording-Modes]] um AUTO vs MANUAL Mode zu verstehen!
+💡 **Tipp:** Bei Problemen mit dem HTTPS-Zertifikat → [[Installation-Guide]] Abschnitt „SSL-Zertifikat importieren".
