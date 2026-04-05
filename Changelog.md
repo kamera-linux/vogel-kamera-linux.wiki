@@ -2,7 +2,34 @@
 
 Versionshistorie von vogel-kamera-linux.
 
-## � v2.2.6 - Bugfix: Detection-Prozess & Aufnahmen-Tageszähler
+## 🚀 v2.3.0 - NPU Throttle-Level · Dashboard Stats · Favicon
+
+**Release Date:** 5. April 2026
+
+### ✨ Features
+
+#### NPU Throttle-Level Anzeige
+- Bisher: abstrakte Throttle-Zone (0–2); ab v2.3.0: **Throttle-Level** mit Taktfrequenz
+- `– Normal` (grün, 400 MHz), `L0` (350 MHz, ≥ 104 °C) bis `L3` (200 MHz, ≥ 116 °C)
+- Liest `_get_health_information().current_temperature_throttling_level` aus der Hailo-Python-API
+
+#### Neue Dashboard-Kacheln (4 Gruppen)
+- **Uptime** — Betriebszeit seit Boot (z. B. `2 Tage 14:32`)
+- **Container RAM** — RSS-Speicher des `pi-daemon`-Prozesses in MB
+- **Netzwerk** — neue Gruppe mit „Empfangen" & „Gesendet" (kumulativ seit Boot)
+- Dashboard jetzt in 4 semantische Gruppen gegliedert: Kamera & Erkennung / NPU / System / Netzwerk
+
+#### Browser-Favicon
+- `logo.png` als Browser-Tab-Icon (`<link rel="icon">`) und iOS-Homescreen-Icon (`<link rel="apple-touch-icon">`)
+
+#### Hilfe-Modal überarbeitet
+- Vollständig neu strukturiert: spiegelt die 4 Dashboard-Gruppen wider
+- Throttle-Level-Tabelle (L0–L3 mit Temperaturschwellen und MHz) ergänzt
+- Veralteter Eintrag „Leistungsaufnahme" entfernt
+
+---
+
+## 🐛 v2.2.6 - Bugfix: Detection-Prozess & Aufnahmen-Tageszähler
 
 **Release Date:** 31. März 2026
 

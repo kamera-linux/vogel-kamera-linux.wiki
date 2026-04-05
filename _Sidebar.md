@@ -1,15 +1,15 @@
-# 🐦 v2.2.6 Wiki Navigation
+# 🐦 v2.3.0 Wiki Navigation
 
 ## 🚀 Schnellstart
 - **[[Home]]** - Projektübersicht
 - **[[Installation-Guide]]** - Einrichtung Schritt-für-Schritt
-- **[[Usage-Examples]]** - Web-GUI Workflows & Beispiele (v2.2.x)
+- **[[Usage-Examples]]** - Web-GUI Workflows & Beispiele (v2.3.x)
 
 ## 🛠️ Setup & Konfiguration
 - **[[Hardware-Setup]]** - Raspberry Pi 5 & Kamera-Setup
 - **[[Configuration]]** - CLI-Parameter & System-Config
 
-## 🎥 Aufnahme-Modi (v2.2.x)
+## 🎥 Aufnahme-Modi (v2.3.x)
 - **[[Recording-Modes]]** - Normal, Slowmo, 4K, Hailo-NPU Detection
 - **[[Command-Reference]]** - API-Endpunkte & Befehle
 
