@@ -1,30 +1,26 @@
-# 🐦 Vogel-Kamera-Linux v2.3.0
+# 🐦 Vogel-Kamera-Linux v2.3.1
 
-Willkommen im Wiki für **vogel-kamera-linux v2.3.0** - Professionelle Vogelbeobachtung mit Raspberry Pi, Docker & Web-GUI!
+Willkommen im Wiki für **vogel-kamera-linux v2.3.1** - Professionelle Vogelbeobachtung mit Raspberry Pi, Docker & Web-GUI!
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v2.3.0 🚀 **NPU Throttle-Level · Dashboard Stats · Favicon**
+- **Aktuelle Version:** v2.3.1 🐛 **Hailo-Deadlock-Fix · Container-Status-Kachel**
 - **Python:** 3.13+ (im Docker-Container)
 - **Unterstützte Hardware:** Raspberry Pi 5 + Libcamera-Kamera (optional: Hailo-8 NPU)
 - **Storage:** 256GB SSD empfohlen
 - **Lizenz:** MIT
 - **Letztes Update:** April 2026
 
-## ✨ Was ist neu in v2.3.0?
+## ✨ Was ist neu in v2.3.1?
 
-> 🚀 **NPU Throttle-Level · Dashboard Stats · Favicon:** Erweitertes Monitoring mit NPU Throttle-Level-Anzeige, neuen System- & Netzwerk-Kacheln und Browser-Favicon.
+> 🐛 **Hailo-Deadlock-Fix · Container-Status-Kachel:** Kritischer Bugfix für eingefrorenen Web-Server + neue Health-Kachel im Dashboard.
 
-### 🔬 Neu in v2.3.0
+### 🔬 Neu in v2.3.1
 
 | Feature | Status |
 |---------|--------|
-| **NPU Throttle-Level** | ✅ `– Normal` / `L0`–`L3` mit MHz-Anzeige |
-| **Uptime-Kachel** | ✅ Betriebszeit seit Boot (z. B. `2 Tage 14:32`) |
-| **Container RAM** | ✅ RSS-Speicher des `pi-daemon`-Prozesses |
-| **Netzwerk-Kacheln** | ✅ Empfangen & Gesendet seit Boot |
-| **Browser-Favicon** | ✅ `logo.png` als Tab- & Homescreen-Icon |
-| **Hilfe-Modal überarbeitet** | ✅ 4 Gruppen: Kamera / NPU / System / Netzwerk |
+| **Hailo-Deadlock-Fix** | ✅ Hailo-Temp jetzt in Background-Thread (kein HTTP-Freeze mehr) |
+| **Container-Status-Kachel** | ✅ `✓ Healthy` (grün) / `✗ Unhealthy` (rot) im Dashboard |
 
 ### 🖥️ Web-GUI Features (aktuell)
 

@@ -2,7 +2,29 @@
 
 Versionshistorie von vogel-kamera-linux.
 
-## 🚀 v2.3.0 - NPU Throttle-Level · Dashboard Stats · Favicon
+## � v2.3.1 - Hailo-Deadlock-Fix · Container-Status-Kachel
+
+**Release Date:** 6. April 2026
+
+### 🐛 Bugfixes
+
+#### Hailo-Temp Deadlock behoben (kritisch)
+- Wenn `rpicam-hello` `/dev/hailo0` hielt, ging `Device()` in D-State (Uninterruptible Sleep)
+- SIGKILL nach Timeout wirkungslos → `communicate()` blockierte im HTTP-Thread → Web-Server fror ein
+- 20+ hängende `python3`-Prozesse, Container `unhealthy`
+- **Fix:** Background-Daemon-Thread `_hailo_temp_updater()` — HTTP-Handler liest nur aus Dict, nie blockierend
+- `subprocess.Popen` + `start_new_session=True` + `os.killpg` ohne zweites `communicate()`
+
+### ✨ Features
+
+#### Container-Status-Kachel im Dashboard
+- Neue Kachel „Container Status" im System-Bereich
+- `✓ Healthy` (grün) wenn API antwortet, `✗ Unhealthy` (rot) bei Verbindungsabbruch
+- `apiFetch()` um `try/catch` erweitert (kein unbehandelter Promise-Rejection-Fehler)
+
+---
+
+## �🚀 v2.3.0 - NPU Throttle-Level · Dashboard Stats · Favicon
 
 **Release Date:** 5. April 2026
 
