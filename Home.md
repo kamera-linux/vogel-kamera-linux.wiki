@@ -1,26 +1,28 @@
-# 🐦 Vogel-Kamera-Linux v2.3.1
+# 🐦 Vogel-Kamera-Linux v2.3.2
 
-Willkommen im Wiki für **vogel-kamera-linux v2.3.1** - Professionelle Vogelbeobachtung mit Raspberry Pi, Docker & Web-GUI!
+Willkommen im Wiki für **vogel-kamera-linux v2.3.2** - Professionelle Vogelbeobachtung mit Raspberry Pi, Docker & Web-GUI!
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v2.3.1 🐛 **Hailo-Deadlock-Fix · Container-Status-Kachel**
+- **Aktuelle Version:** v2.3.2 🔧 **Gentoo Docker-Buildx-Fix · QEMU binfmt-Handler**
 - **Python:** 3.13+ (im Docker-Container)
 - **Unterstützte Hardware:** Raspberry Pi 5 + Libcamera-Kamera (optional: Hailo-8 NPU)
 - **Storage:** 256GB SSD empfohlen
 - **Lizenz:** MIT
-- **Letztes Update:** April 2026
+- **Letztes Update:** Mai 2026
 
-## ✨ Was ist neu in v2.3.1?
+## ✨ Was ist neu in v2.3.2?
 
-> 🐛 **Hailo-Deadlock-Fix · Container-Status-Kachel:** Kritischer Bugfix für eingefrorenen Web-Server + neue Health-Kachel im Dashboard.
+> 🔧 **Gentoo Docker-Buildx-Fix · QEMU binfmt-Handler:** Behebt kritischen gRPC HTTP/2 Fehler beim ARM64-Build auf Gentoo. Docker Buildx funktioniert jetzt stabil mit automatischen binfmt-Handler-Updates.
 
-### 🔬 Neu in v2.3.1
+### 🔬 Neu in v2.3.2
 
 | Feature | Status |
 |---------|--------|
-| **Hailo-Deadlock-Fix** | ✅ Hailo-Temp jetzt in Background-Thread (kein HTTP-Freeze mehr) |
-| **Container-Status-Kachel** | ✅ `✓ Healthy` (grün) / `✗ Unhealthy` (rot) im Dashboard |
+| **gRPC-Fehler behoben** | ✅ `error reading server preface: http2: frame too large` gelöst |
+| **Automatische binfmt-Updates** | ✅ `ensure_qemu_binfmt_handlers()` vor jedem Build |
+| **Robuster Builder-Fallback** | ✅ `docker buildx use default` statt `docker-container` Driver |
+| **Erweiterte Gentoo-Dokumentation** | ✅ Kernel-Parameter & Troubleshooting in ansible/README.md |
 
 ### 🖥️ Web-GUI Features (aktuell)
 

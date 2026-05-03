@@ -2,7 +2,48 @@
 
 Versionshistorie von vogel-kamera-linux.
 
-## � v2.3.1 - Hailo-Deadlock-Fix · Container-Status-Kachel
+## 🔧 v2.3.2 - Gentoo Docker-Buildx-Fix · QEMU binfmt-Handler
+
+**Release Date:** 3. Mai 2026
+
+### 🐛 Bugfixes
+
+#### Docker Buildx gRPC-Fehler auf Gentoo behoben (3 Wochen alt)
+- **Fehler:** `error reading server preface: http2: frame too large` bei `docker buildx create --name pi-builder`
+- **Ursache:** QEMU aarch64 Segfault unter Gentoo's hardened Kernel (ASLR-Patches mit `randomize_va_space=2`)
+- **Symptome:** Nur auf Gentoo, Ubuntu/Debian funktioniert; betroffen buildx v0.19.0–v0.21.2
+- **Fix:** 
+  - Aktualisiere QEMU binfmt-Handler via `tonistiigi/binfmt --install all`
+  - Nutze `default` docker-driver Builder statt `docker-container` (keine gRPC-Koordination nötig)
+  - Kernel-Konfiguration: `vm.mmap_rnd_bits=28`, `kernel.randomize_va_space=0`
+
+### ✨ Features
+
+#### Automatische QEMU binfmt-Handler-Aktualisierung
+- Neue Python-Funktion `ensure_qemu_binfmt_handlers()` in `build_and_deploy.py`
+- Läuft automatisch vor jedem `--build` / `--update`
+- Stellt sicher, dass QEMU aarch64 mit neuesten Patches verfügbar ist
+- `docker run --privileged tonistiiji/binfmt --uninstall qemu-*` + `--install all`
+
+#### Robuster Builder-Fallback
+- **Alt:** `docker buildx create --name pi-builder --use` → gRPC-Fehler auf Gentoo
+- **Neu:** `docker buildx use default` → stabil auf allen Systemen
+- Der `default` docker-driver Builder existiert bereits, keine unnötige Koordination
+
+#### Erweiterte Ansible-Dokumentation
+- Neue Sektion in `ansible/README.md`: "QEMU binfmt-Handler · Laufzeit-Updates"
+- Dokumentiert Kernel-Parameter (mmap_rnd_bits, randomize_va_space)
+- Troubleshooting für ASLR-Probleme auf Gentoo
+
+### 📊 Test-Ergebnisse
+- **Platform:** Gentoo x86_64 (Hardened Kernel v6.8+), Python 3.13, Docker 28.2.2
+- **Build-Zeit:** ~760s (12,7 Min) für ARM64-Image
+- **Kein gRPC-Fehler** bei mehrfachen Build-Durchläufen
+- **E2E-Test bestanden:** Container stabil, HTTPS, API, Recording funktioniert
+
+---
+
+## 🐛 v2.3.1 - Hailo-Deadlock-Fix · Container-Status-Kachel
 
 **Release Date:** 6. April 2026
 
