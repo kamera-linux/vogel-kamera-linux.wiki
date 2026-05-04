@@ -1,4 +1,4 @@
-# 🐦 v2.3.2 Wiki Navigation
+# 🐦 v2.3.3 Wiki Navigation
 
 ## 🚀 Schnellstart
 - **[[Home]]** - Projektübersicht

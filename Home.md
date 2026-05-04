@@ -1,28 +1,30 @@
-# 🐦 Vogel-Kamera-Linux v2.3.2
+# 🐦 Vogel-Kamera-Linux v2.3.3
 
-Willkommen im Wiki für **vogel-kamera-linux v2.3.2** - Professionelle Vogelbeobachtung mit Raspberry Pi, Docker & Web-GUI!
+Willkommen im Wiki für **vogel-kamera-linux v2.3.3** - Professionelle Vogelbeobachtung mit Raspberry Pi, Docker & Web-GUI!
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v2.3.2 🔧 **Gentoo Docker-Buildx-Fix · QEMU binfmt-Handler**
+- **Aktuelle Version:** v2.3.3 🏥 **Health-Check System · Daemon Resilience**
 - **Python:** 3.13+ (im Docker-Container)
 - **Unterstützte Hardware:** Raspberry Pi 5 + Libcamera-Kamera (optional: Hailo-8 NPU)
 - **Storage:** 256GB SSD empfohlen
 - **Lizenz:** MIT
 - **Letztes Update:** Mai 2026
 
-## ✨ Was ist neu in v2.3.2?
+## ✨ Was ist neu in v2.3.3?
 
-> 🔧 **Gentoo Docker-Buildx-Fix · QEMU binfmt-Handler:** Behebt kritischen gRPC HTTP/2 Fehler beim ARM64-Build auf Gentoo. Docker Buildx funktioniert jetzt stabil mit automatischen binfmt-Handler-Updates.
+> 🏥 **Health-Check System · Daemon Resilience:** Unauthentifizierter `/api/health` Endpoint für Docker Integration, Systemd Health-Check Service mit automatischer Überwachung und umfassende Dokumentation.
 
-### 🔬 Neu in v2.3.2
+### 🏥 Neu in v2.3.3
 
 | Feature | Status |
 |---------|--------|
-| **gRPC-Fehler behoben** | ✅ `error reading server preface: http2: frame too large` gelöst |
-| **Automatische binfmt-Updates** | ✅ `ensure_qemu_binfmt_handlers()` vor jedem Build |
-| **Robuster Builder-Fallback** | ✅ `docker buildx use default` statt `docker-container` Driver |
-| **Erweiterte Gentoo-Dokumentation** | ✅ Kernel-Parameter & Troubleshooting in ansible/README.md |
+| **`/api/health` Endpoint** | ✅ Unauthentifiziert, ~50ms Response |
+| **Health-Check Service** | ✅ Systemd Service mit Auto-Monitoring |
+| **Bash-Monitor-Script** | ✅ Auto-Restart bei Ausfall |
+| **Docker HEALTHCHECK** | ✅ Vollständig integriert |
+| **Daemon-Resilience** | ✅ Verbessert unter Last |
+| **Dokumentation** | ✅ 4 neue Guides (Cheatsheet, Optimization, Diagramme) |
 
 ### 🖥️ Web-GUI Features (aktuell)
 
