@@ -1,30 +1,30 @@
-# 🐦 Vogel-Kamera-Linux v2.3.3
+# 🐦 Vogel-Kamera-Linux v2.3.4
 
-Willkommen im Wiki für **vogel-kamera-linux v2.3.3** - Professionelle Vogelbeobachtung mit Raspberry Pi, Docker & Web-GUI!
+Willkommen im Wiki für **vogel-kamera-linux v2.3.4** - Professionelle Vogelbeobachtung mit Raspberry Pi, Docker & Web-GUI!
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v2.3.3 🏥 **Health-Check System · Daemon Resilience**
+- **Aktuelle Version:** v2.3.4 🎤 **Audio-Qualität Upgrade · Professional Recording**
 - **Python:** 3.13+ (im Docker-Container)
 - **Unterstützte Hardware:** Raspberry Pi 5 + Libcamera-Kamera (optional: Hailo-8 NPU)
 - **Storage:** 256GB SSD empfohlen
 - **Lizenz:** MIT
 - **Letztes Update:** Mai 2026
 
-## ✨ Was ist neu in v2.3.3?
+## ✨ Was ist neu in v2.3.4?
 
-> 🏥 **Health-Check System · Daemon Resilience:** Unauthentifizierter `/api/health` Endpoint für Docker Integration, Systemd Health-Check Service mit automatischer Überwachung und umfassende Dokumentation.
+> 🎤 **Audio-Qualität Upgrade:** Professionelle Audio-Aufnahme mit ffmpeg (48kHz), Audio-Filter (Hochpass @ 80Hz + Volume 1.5x), automatisches Fallback und robustere Fehlerbehandlung für alle Aufnahme-Modi.
 
-### 🏥 Neu in v2.3.3
+### 🎤 Neu in v2.3.4
 
 | Feature | Status |
 |---------|--------|
-| **`/api/health` Endpoint** | ✅ Unauthentifiziert, ~50ms Response |
-| **Health-Check Service** | ✅ Systemd Service mit Auto-Monitoring |
-| **Bash-Monitor-Script** | ✅ Auto-Restart bei Ausfall |
-| **Docker HEALTHCHECK** | ✅ Vollständig integriert |
-| **Daemon-Resilience** | ✅ Verbessert unter Last |
-| **Dokumentation** | ✅ 4 neue Guides (Cheatsheet, Optimization, Diagramme) |
+| **48kHz Audio überall** | ✅ Video+Audio, Audio-only, Fallback |
+| **ffmpeg Audio-Aufnahme** | ✅ Statt arecord (professioneller) |
+| **Audio-Filter** | ✅ Hochpass @ 80Hz + Volume 1.5x |
+| **Automatisches Fallback** | ✅ Arecord wenn ffmpeg fehlt |
+| **Robuste Fehlerbehandlung** | ✅ Non-blocking I/O, besseres Logging |
+| **Dokumentation** | ✅ AUDIO_QUALITY_IMPROVEMENTS.md + Checkliste |
 
 ### 🖥️ Web-GUI Features (aktuell)
 
@@ -38,6 +38,7 @@ Willkommen im Wiki für **vogel-kamera-linux v2.3.3** - Professionelle Vogelbeob
 | **EV / AWB** | ✅ Belichtung & Weißabgleich |
 | **Bildqualität-Sliders** | ✅ Brightness, Contrast, Saturation, Sharpness, Gain |
 | **Aufnahmen-Tageszähler** | ✅ „Aufnahmen heute"-Karte im Dashboard |
+| **Audio-Aufnahmen (manuell)** | ✅ 🎤 Button mit 48kHz Qualität |
 | **Ansible Build + Deploy** | ✅ --build / --update / --hotpatch |
 
 ### 🚀 Performance-Highlights

@@ -1,6 +1,6 @@
-# 🎬 Recording Modes v2.2.6
+# 🎬 Recording Modes v2.3.4
 
-v2.2.6 bietet **verschiedene Aufnahme-Profile** und **Detection-Modi** – alle steuerbar über das Web-Dashboard unter `https://<pi-hostname>:8443`.
+v2.3.4 bietet **verschiedene Aufnahme-Profile**, **Detection-Modi** und **professionelle Audio-Aufnahme** – alle steuerbar über das Web-Dashboard unter `https://<pi-hostname>:8443`.
 
 ---
 
@@ -97,6 +97,84 @@ Beim manuellen Starten von Detection kurz nach einer Aufnahme wird der Detection
 | Aufnahme (4k) | ~70 % | rpicam-vid | ja |
 
 ---
+
+## 🎤 Audio-Aufnahme v2.3.4+
+
+### Manueller Audio-Button (Web-Dashboard)
+
+Im Dashboard unter **Recording-Panel** → Knopf **🎤 Audio**:
+
+| Parameter | Standard | Bereich |
+|-----------|----------|--------|
+| **Aufnahmedauer** | 60 Sekunden | 1–600 Sekunden |
+| **Sample-Rate** | 48 kHz | 48 kHz (Standard) |
+| **Kanal** | Mono | Mono |
+| **Format** | WAV (PCM S16) | PCM S16 |
+| **Audio-Filterung** | Ja | Highpass @ 80Hz + Volume 1.5x |
+
+### Audio-Engine
+
+#### Primär: ffmpeg (48 kHz, gefiltert)
+```bash
+ffmpeg -f alsa -i default \
+  -t <duration> \
+  -af "highpass=f=80,volume=1.5" \
+  -acodec pcm_s16le -ar 48000 -ac 1 -y \
+  <output.wav>
+```
+
+**Vorteile:**
+- ✅ 48 kHz professionelle Sample-Rate
+- ✅ Hochpass-Filter @ 80 Hz entfernt Brummtöne (50/60 Hz)
+- ✅ Volume 1.5x optimiert Aussteuerung
+- ✅ Konsistent mit Video-Audio Pipeline
+
+#### Fallback: arecord (falls ffmpeg fehlt)
+```bash
+arecord -f S16_LE -r 48000 -c 1 -t wav \
+  -d <duration> <output.wav>
+```
+
+**Fallback-Logik:**
+- Daemon prüft `shutil.which('ffmpeg')` beim Start
+- Wenn verfügbar → ffmpeg (Standard)
+- Wenn nicht → arecord 48 kHz ohne Filter
+
+### Audio-Qualität-Vergleich
+
+| Merkmal | Alte Version (v2.3.3) | v2.3.4+ |
+|---------|--------|--------|
+| **Sample-Rate** | 44.1 kHz (arecord) | 48 kHz (ffmpeg) |
+| **Video-Sync** | Mismatch möglich | ✅ Perfekt |
+| **Brummtöne (50/60 Hz)** | Vorhanden | ✅ Herausgefiltert |
+| **Vogelgesang-Frequenz** | Bis ~22 kHz | **Bis ~24 kHz** |
+| **Dateigröße (1 Min)** | ~5.3 MB | ~5.8 MB (mit Filterung) |
+| **Fehlerbehandlung** | Einfach | ✅ Robust (Non-blocking I/O) |
+
+### Verwendungsbeispiele
+
+#### Audio-Aufnahme manuell (Dashboard)
+1. **🎤 Audio-Button** drücken
+2. Aufnahmedauer auf Slider einstellen (Standard: 60s)
+3. **Start** klicken
+4. Grüner Fortschrittsbalken zeigt Aufnahme-Status
+5. `.wav`-Datei landet in `VIDEO_BASE_DIR` (z. B. `/videos/`)
+
+#### Automatische Audio bei Detection-Watchdog
+- Momentan: nur Video bei Detection-Trigger
+- **Geplant:** Parallel-Audio-Aufnahme während Detection-Recording (geplant für v2.4.0)
+
+### Troubleshooting
+
+**Problem:** Audio-Datei ist sehr klein oder leer
+- **Lösung:** Microphone angeschlossen? Sound-Eingang testen: `arecord -vvv -d 5 /tmp/test.wav`
+
+**Problem:** "ffmpeg not found" Warnung in Logs
+- **Lösung:** ffmpeg im Container installieren: `pip install av` oder `apt install ffmpeg`
+
+**Problem:** Audio-Aufnahme startet nicht
+- **Logs prüfen:** `docker logs --tail 50 vogel-kamera`
+- **Daemon Status:** `curl -k https://<pi>:8443/api/status`
 
 ## 📊 Ressourcen-Vergleich (Aufnahmen)
 

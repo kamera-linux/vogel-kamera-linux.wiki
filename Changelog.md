@@ -2,6 +2,59 @@
 
 Versionshistorie von vogel-kamera-linux.
 
+## 🎤 v2.3.4 - Audio Quality Upgrade · Professional Recording
+
+**Release Date:** 5. Mai 2026
+
+### ✨ Features
+
+#### Professionelle Audio-Aufnahme mit ffmpeg
+- **Neu:** ffmpeg als primäre Audio-Engine statt arecord
+- **Sample-Rate:** 48kHz überall (Video+Audio, Audio-only, Fallback)
+- **Audio-Filter:** `highpass=f=80` (Brummtöne weg) + `volume=1.5` (bessere Aussteuerung)
+- **Automatisches Fallback:** Nutzt arecord mit 48kHz wenn ffmpeg nicht verfügbar
+- **Einheitliche Pipeline:** Gleiche Audio-Qualität bei allen Aufnahme-Modi
+
+#### Robustere Fehlerbehandlung
+- Non-blocking stderr-Lesen → verhindert Deadlocks
+- Besseres Error-Logging in Web-UI und Daemon-Logs
+- Explizites Process-Timeout + Kill-Group-Management
+- Tool-Verfügbarkeit-Check via `shutil.which('ffmpeg')`
+
+### 🐛 Bugfixes
+
+#### Audio-Datei nicht erstellt Fehler
+- **Fehler:** `Error opening output file /videos/2026_19_05_093547_audio_1min.wav`
+- **Ursache:** Zu komplexe ffmpeg-Filter (`anoisremove`, `acompressor`) waren fehleranfällig
+- **Fix:** Vereinfachte, robuste Filter (highpass + volume)
+
+#### Deadlock bei Audio-Prozessen
+- **Problem:** Blockierendes stderr-Lesen führte zu Daemon-Freezes
+- **Fix:** Non-blocking I/O mit Timeout-Handling
+
+### 📊 Qualitäts-Verbesserung
+
+| Aspekt | v2.3.3 | v2.3.4 |
+|--------|--------|--------|
+| **Sample-Rate** | 44.1 kHz | **48 kHz** |
+| **Audio-Pipeline** | Unterschiedlich | **Einheitlich** |
+| **Filterung** | Keine | **Ja (Highpass)** |
+| **Video-Sync** | Mismatch möglich | **Perfekt** |
+| **Fehler-Diagnostik** | Vage | **Detailliert** |
+
+### 📚 Dokumentation
+- **AUDIO_QUALITY_IMPROVEMENTS.md** – Technische Übersicht & Hintergründe
+- **AUDIO_UPGRADE_CHECKLIST.md** – Test-Checkliste & Troubleshooting
+- **Recording-Modes.md** erweitert – Audio-Aufnahme dokumentiert
+
+### 🔧 Geänderte Dateien
+- `unified-monitor-client/pi_daemon_secure.py` – `record_audio()` komplett überarbeitet
+- `legacy/raspberry-pi-scripts/unified-camera-monitor-manual.py` – `_start_audio_recording()` + Threads
+- `legacy/raspberry-pi-scripts/unified-camera-monitor.py` – `run_audio()` Thread
+- `VERSION`, `raspberry-pi-scripts/VERSION`, `pi_daemon_secure.py APP_VERSION` → 2.3.4
+
+---
+
 ## 🔧 v2.3.2 - Gentoo Docker-Buildx-Fix · QEMU binfmt-Handler
 
 **Release Date:** 3. Mai 2026
