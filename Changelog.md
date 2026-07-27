@@ -1,8 +1,104 @@
 # 📝 Changelog
 
 Versionshistorie von vogel-kamera-linux.
+## 🏥 v2.3.7 - Health-Check Resilience & Proactive Monitoring
 
-## 🎤 v2.3.4 - Audio Quality Upgrade · Professional Recording
+**Release Date:** 27. Juli 2026
+
+### 🔧 Bug Fixes
+
+#### Health-Check Timeout erhöht
+- Health-Check timeout: 4s → 12s (urllib timeout)
+- Startup grace period: 20s → 30s
+- **Problem behoben:** Container war am 27.07 ~1.5h unhealthy bei Performance-Spitzen
+- **Resultat:** Container ist jetzt resilient gegen kurzzeitige Slowdowns
+
+### ✨ Features
+
+#### Proaktives Health-Monitoring (systemd-Timer)
+- Automatische Überwachung alle 30 Sekunden
+- Status-Änderungen werden in journalctl geloggt
+- Integriert in `build_and_deploy.sh --deploy` und `--update`
+- Kann mit E-Mail-Alerts erweitert werden
+
+#### Monitoring-Scripts
+- `scripts/container_health_monitor.py` – Health-Check Skript
+- `ansible/playbooks/setup_pi_daemon_health_monitoring.yml` – Installation
+- systemd Service + Timer Templates
+
+### 📊 Vergleich: Vorher vs. Nachher
+
+| Metrik | Vorher | Nachher |
+|--------|--------|---------|
+| Health-Check Timeout | 4s | 12s |
+| Startup Grace Period | 20s | 30s |
+| Monitoring | Passiv (nur Restart) | Aktiv (alle 30s) |
+| Resilienz | Niedrig | Hoch |
+
+---
+
+## 🐧 v2.3.6 - Ansible Toolchain Verbesserung
+
+**Release Date:** 27. Juli 2026
+
+### 🔧 Bug Fixes
+
+#### Ansible Tool-Lookup priorisiert lokale Venvs
+- **Problem:** Alte Installationen in `~/.local/bin/` überlagerten lokale Venvs
+- **Lösung:** Neue Lookup-Priorität:
+  1. Lokale Venvs (`ansible-venv-local/bin/`)
+  2. Home Venvs (`~/ansible-venv/bin/`)
+  3. System PATH
+  4. Fallback: alte Installationen
+- **Result:** Zuverlässigere Ansible-Ausführung auf verschiedenen Build-Hosts
+
+### 📊 Auswirkung
+- ✅ Verhindert Versionskonflikte
+- ✅ Funktioniert auf Gentoo und anderen Distros
+- ✅ Lokale Venvs haben Priorität
+
+---
+## � v2.3.5 - Slow-Motion Upgrade · High-Performance Recording
+
+**Release Date:** 5. Mai 2026
+
+### ✨ Features
+
+#### Zwei optimierte Zeitlupen-Modi
+- **Slowmo HQ (2304×1296 @ 56fps)** – 1.9× Verlangsamung, bessere Qualität (empfohlen)
+  - 40% höhere Auflösung als alt (1920→2304)
+  - Ideal für Vogelflügel-Analyse und wissenschaftliche Auswertung
+  - CPU-Last: ~60%
+  
+- **Slowmo 120fps (1536×864 @ 120fps)** – 4× Verlangsamung, ultra-highspeed
+  - Maximale Framerate für extreme Zeitlupen
+  - Ideal für schnelle Flügelbewegungen, Flugeinsätze, Balztänze
+  - CPU-Last: ~75%
+
+#### Verbesserter Modus-Umgang
+- Automatische Auflösungswahl basierend auf FPS-Anforderung
+- Beide Modi im Web-Dashboard im Recording-Profil-Dropdown wählbar
+- Modi persistent gespeichert (via `/config/rec-settings.json`)
+- Gutes CPU-Auslastungs-Balance
+
+### 📊 Geänderte Dateien
+- `pi_daemon_secure.py` – RECORDING_PROFILES erweitert + Resolution Map
+- `legacy/config.py` + `config.example.py` – Descriptions
+- `legacy/raspberry-pi-scripts`: 3 Scripts mit `--slowmo` & `--slowmo-fast` Flags
+- `wiki-repo/Recording-Modes.md` – Performance-Vergleich
+
+### 📈 Performance-Analyse
+
+| Modus | Auflösung | FPS | Verlangsamung | CPU | Dateigröße |
+|-------|-----------|-----|--------------|-----|-----------|
+| **slowmo (HQ)** ⭐ | 2304×1296 | 56 | 1.9× | 60% | 18-20 MB/min |
+| slowmo_fast | 1536×864 | 120 | 4× | 75% | 12-14 MB/min |
+| normal_hd (alt) | 1920×1080 | 30 | 1× | 40% | 6 MB/min |
+| 4k | 4096×2160 | 25 | 1× | 70% | 25 MB/min |
+
+---
+
+## �🎤 v2.3.4 - Audio Quality Upgrade · Professional Recording
 
 **Release Date:** 5. Mai 2026
 

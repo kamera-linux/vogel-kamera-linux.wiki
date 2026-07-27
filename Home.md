@@ -1,30 +1,40 @@
-# 🐦 Vogel-Kamera-Linux v2.3.4
+# 🐦 Vogel-Kamera-Linux v2.3.7
 
-Willkommen im Wiki für **vogel-kamera-linux v2.3.4** - Professionelle Vogelbeobachtung mit Raspberry Pi, Docker & Web-GUI!
+Willkommen im Wiki für **vogel-kamera-linux v2.3.7** - Professionelle Vogelbeobachtung mit Raspberry Pi, Docker & Web-GUI!
 
 ## 📊 Projekt-Status
 
-- **Aktuelle Version:** v2.3.4 🎤 **Audio-Qualität Upgrade · Professional Recording**
+- **Aktuelle Version:** v2.3.7 🏥 **Health-Check Resilience & Proactive Monitoring**
 - **Python:** 3.13+ (im Docker-Container)
 - **Unterstützte Hardware:** Raspberry Pi 5 + Libcamera-Kamera (optional: Hailo-8 NPU)
 - **Storage:** 256GB SSD empfohlen
 - **Lizenz:** MIT
-- **Letztes Update:** Mai 2026
+- **Letztes Update:** Juli 2026
 
-## ✨ Was ist neu in v2.3.4?
+## ✨ Was ist neu in v2.3.7?
 
-> 🎤 **Audio-Qualität Upgrade:** Professionelle Audio-Aufnahme mit ffmpeg (48kHz), Audio-Filter (Hochpass @ 80Hz + Volume 1.5x), automatisches Fallback und robustere Fehlerbehandlung für alle Aufnahme-Modi.
+> 🏥 **Health-Check Resilience:** Automatisches Monitoring alle 30 Sekunden, erhöhte Timeouts (4s→12s) für Robustheit, proaktive Alerts bei Status-Änderungen. **Behebt:** Container war unhealthy bei Performance-Spitzen.
 
-### 🎤 Neu in v2.3.4
+### 🏥 Neu in v2.3.7
 
 | Feature | Status |
 |---------|--------|
-| **48kHz Audio überall** | ✅ Video+Audio, Audio-only, Fallback |
-| **ffmpeg Audio-Aufnahme** | ✅ Statt arecord (professioneller) |
-| **Audio-Filter** | ✅ Hochpass @ 80Hz + Volume 1.5x |
-| **Automatisches Fallback** | ✅ Arecord wenn ffmpeg fehlt |
-| **Robuste Fehlerbehandlung** | ✅ Non-blocking I/O, besseres Logging |
-| **Dokumentation** | ✅ AUDIO_QUALITY_IMPROVEMENTS.md + Checkliste |
+| **Health-Check Timeout erhöht (4s→12s)** | ✅ Robustheit gegen Slowdowns |
+| **Startup Grace Period (20s→30s)** | ✅ Korrekte Startup-Erkennung |
+| **Proaktives Monitoring (alle 30s)** | ✅ systemd-Timer + journalctl |
+| **Automatisches Status-Alerting** | ✅ Unhealthy-Events in Logs |
+| **Ansible Integration** | ✅ Auto-Installation via `build_and_deploy.sh` |
+| **Behoben: Container unhealthy bei Last** | ✅ 27.07.2026 Incident gelöst |
+
+### 📊 Weitere Updates
+
+**v2.3.6 - Ansible Toolchain Verbesserung** (27.07.2026)
+- Tool-Lookup priorisiert lokale Venvs
+- Verhindert Versionskonflikte auf verschiedenen Systemen
+
+**v2.3.5 - Slow-Motion Upgrade** (05.05.2026)
+- Zwei Zeitlupen-Modi (1.9× und 4×)
+- 40% höhere Auflösung für bessere Qualität
 
 ### 🖥️ Web-GUI Features (aktuell)
 
@@ -38,7 +48,7 @@ Willkommen im Wiki für **vogel-kamera-linux v2.3.4** - Professionelle Vogelbeob
 | **EV / AWB** | ✅ Belichtung & Weißabgleich |
 | **Bildqualität-Sliders** | ✅ Brightness, Contrast, Saturation, Sharpness, Gain |
 | **Aufnahmen-Tageszähler** | ✅ „Aufnahmen heute"-Karte im Dashboard |
-| **Audio-Aufnahmen (manuell)** | ✅ 🎤 Button mit 48kHz Qualität |
+| **Slowmo-Modi (neu)** | ✅ 🎬 HQ (2304×1296 @ 56fps) + 120fps |
 | **Ansible Build + Deploy** | ✅ --build / --update / --hotpatch |
 
 ### 🚀 Performance-Highlights

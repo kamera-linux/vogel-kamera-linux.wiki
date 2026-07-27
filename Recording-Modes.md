@@ -47,11 +47,16 @@ Das Profil wird vor einer manuellen Aufnahme oder im Watchdog-Modus (nach Detect
 | Profil | Auflösung | FPS | Codec | Ideal für |
 |--------|-----------|-----|-------|-----------|
 | `normal_hd` | 1920×1080 | 30 | libav/MP4 | Standard, YouTube, Social Media |
-| `slowmo` | 1536×864 | 60 | H.264 | Flugbewegungen analysieren |
+| `slowmo` | 2304×1296 | 56 | H.264 | **Zeitlupe HQ (bessere Qualität, 1.9× langsamer)** |
+| `slowmo_fast` | 1536×864 | 120 | H.264 | **Zeitlupe Ultra-Highspeed (4× langsamer)** |
 | `4k` | 4096×2160 | 25 | H.264 | Cinema-Qualität, Publikation |
 
 ### Profil im Dashboard wählen
 Recording-Panel → Dropdown „Profil" → Profil auswählen → wird sofort via `POST /api/rec-settings` gespeichert.
+
+**Zeitlupe-Hinweis:**
+- **`slowmo` (HQ):** 2304×1296 @ 56fps = **1.9× langsamer** (bessere Qualität, empfohlen für Vogelflügel-Analyse)
+- **`slowmo_fast` (120fps):** 1536×864 @ 120fps = **4× langsamer** (ultra-smooth für schnelle Bewegungen)
 
 ---
 
@@ -94,6 +99,8 @@ Beim manuellen Starten von Detection kurz nach einer Aufnahme wird der Detection
 | Hailo-Detection | < 5 % | rpicam-hello | nein (NPU belegt) |
 | CPU-Detection | ~60 % | picamera2 | nein |
 | Aufnahme (normal_hd) | ~40 % | rpicam-vid | ja |
+| Aufnahme (slowmo HQ) | ~60 % | rpicam-vid | ja |
+| Aufnahme (slowmo 120fps) | ~75 % | rpicam-vid | ja |
 | Aufnahme (4k) | ~70 % | rpicam-vid | ja |
 
 ---

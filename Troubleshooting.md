@@ -1,6 +1,6 @@
-# 🔧 Troubleshooting v2.2.6
+# 🔧 Troubleshooting v2.3.7
 
-Lösungen für häufige Probleme mit vogel-kamera-linux v2.2.6 (Docker-Container + Web-GUI).
+Lösungen für häufige Probleme mit vogel-kamera-linux v2.3.7 (Docker-Container + Web-GUI + Monitoring).
 
 ---
 
@@ -28,7 +28,53 @@ flowchart TD
 ```
 
 ---
+## 📊 Health-Monitoring (v2.3.7+)
 
+Das automatische Health-Monitoring prüft den Container-Status alle 30 Sekunden und loggt Veränderungen.
+
+### ✅ Monitoring Status prüfen
+
+```bash
+ssh roimme@<pi-host>
+
+# Timer Status
+sudo systemctl status pi-daemon-health-check.timer
+
+# Letzte Health-Checks anzeigen
+sudo journalctl -u pi-daemon-health-check.service -n 20
+```
+
+### ❌ Container ist unhealthy markiert
+
+**Diagnose:**
+```bash
+# Docker Health-Status
+docker ps | grep pi-daemon
+
+# Health-Logs in journalctl
+sudo journalctl -u pi-daemon-health-check.service -f
+```
+
+**Häufige Ursachen in v2.3.6 und älter:**
+- Health-Check timeout zu kurz (4s statt 12s)
+- Flask-Server nicht erreichbar bei hoher Last
+
+**Lösung:** Update auf v2.3.7+ oder neu deployen:
+```bash
+./ansible/build_and_deploy.sh --update --no-cache
+```
+
+### 📈 Monitoring-Logs auslesen
+
+```bash
+# Alle Health-Events der letzten Stunde
+sudo journalctl -u pi-daemon-health-check.service --since "1 hour ago"
+
+# Follow-Modus (Live)
+sudo journalctl -u pi-daemon-health-check.service -f
+```
+
+---
 ## �🚨 Web-Dashboard / Verbindung
 
 ### ❌ Browser zeigt „Verbindung nicht sicher" / HTTPS-Warnung

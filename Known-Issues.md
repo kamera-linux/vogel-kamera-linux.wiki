@@ -1,10 +1,29 @@
-# ⚠️ Known Issues v2.2.6
+# ⚠️ Known Issues v2.3.7
 
-Bekannte Probleme und Limitierungen von vogel-kamera-linux v2.2.6 (Docker-Container + Web-GUI).
+Bekannte Probleme und Limitierungen von vogel-kamera-linux v2.3.7 (Docker-Container + Web-GUI).
 
 ---
 
-## ✅ In v2.2.x behoben
+## ✅ In v2.3.7 behoben
+
+### Container wurde unhealthy bei Performance-Spitzen **FIXED in v2.3.7** ✅
+**War:** Health-Check timeout (4s) zu kurz → Container wurde unhealthy bei hoher Last (27.07.2026, ~1.5h).  
+**Behoben in v2.3.7:**
+- Health-Check timeout: 4s → 12s
+- Startup grace period: 20s → 30s
+- Proaktives Monitoring eingerichtet (alle 30s)
+
+---
+
+## ✅ In v2.3.6 behoben
+
+### Ansible Tool-Lookup auf verschiedenen Systemen fehlgeschlagen **FIXED in v2.3.6** ✅
+**War:** Alte Python-Installationen in `~/.local/bin/` überlagerten lokale Venvs.  
+**Behoben:** Lokale Venvs haben jetzt Priorität bei Tool-Lookup.
+
+---
+
+## ✅ In v2.2.6 behoben
 
 ### Detection-Prozess Race-Condition **FIXED in v2.2.6** ✅
 **War:** Stop Detection → manuelle Aufnahme → Detection-Modus aktivieren startete zwei `rpicam-hello`-Prozesse gleichzeitig → Kamera-Konflikt (rc=1).  
