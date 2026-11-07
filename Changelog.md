@@ -1,6 +1,73 @@
 # 📝 Changelog
 
 Versionshistorie von vogel-kamera-linux.
+
+> Vollständige Liste mit technischen Details:
+> [CHANGELOG.md im Repository](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/CHANGELOG.md) ·
+> [Releases](https://github.com/kamera-linux/vogel-kamera-linux/releases)
+
+## 🔜 Nächste Version (in Arbeit)
+
+- **Fix:** Erkennungsziel Hund, Katze oder „alle vier“ wurde nach einem Neustart auf „Vogel“
+  zurückgesetzt.
+
+---
+
+## 🔒 v2.4.1 - Security-Audit
+
+**Release Date:** 7. November 2026
+
+Alle Funde aus dem [Security-Audit](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/docs/SECURITY-AUDIT-2026-11.md)
+behoben – **Update empfohlen**. Siehe [[Security]].
+
+- **Sync-Ziele:** Host, Benutzer und Pfad werden geprüft; vorher war mit Login Befehlsausführung
+  als root über einen präparierten Benutzernamen möglich
+- **Host-Key-Prüfung** bei der Video-Übertragung (`/etc/pi-daemon/known_hosts`)
+- **Neue Ansible-Rolle `hardening`** (bei jedem `--update`): SSH nur mit Schlüssel und ohne
+  root-Login, `/etc/pi-daemon` und TLS-Schlüssel nicht mehr für alle les-/schreibbar,
+  alte Firewall-Regeln (8554, 5201) entfernt
+- **Feste Paketversionen** im Image (Supply-Chain-Schutz)
+- **Web-GUI:** Security-Header (CSP u. a.), vollständiges HTML-Escaping
+- `docs/SECURITY.md` neu geschrieben, 22 neue Sicherheitstests
+
+⚠️ Nach dem Update ist SSH auf den Pi nur noch mit Schlüssel möglich.
+
+---
+
+## 🔋 v2.4.0 - Powerbank-Überwachung
+
+**Release Date:** 7. November 2026
+
+- **Anker Prime Power Bank (27K, 250W)** per Bluetooth: Akkustand, Leistung je Anschluss,
+  Ladeleistung und Temperatur in der neuen Gruppe „Powerbank“
+- **Akku-Schutz:** Gotify-Warnung bei 10 %, bei 5 % werden Aufnahmen beendet und der Pi
+  heruntergefahren
+- Kein Anker-Konto nötig; Aktivierung über `PI_POWERBANK_MAC` in `ansible/.env`
+- **Fix:** `--update` übernahm neue Umgebungsvariablen nicht
+
+Details: [[Powerbank]]
+
+---
+
+## 🔒 v2.3.9 - Sicherheit, Code-Struktur & CI
+
+**Release Date:** 6. November 2026
+
+- Login-Token steht nicht mehr in URLs (Download, Live-Vorschau)
+- Daemon aufgeteilt in das Paket `unified-monitor-client/pi_daemon/`
+- CI: ruff, shellcheck und pytest bei jedem Push
+- Release-Skript: Release-Notes und Versionen korrekt
+
+---
+
+## 🔧 v2.3.8 - Ansible Toolchain & E2E-Tests
+
+**Release Date:** 22. August 2026
+
+- Ansible-Python-Interpreter fest eingestellt (keine Warnungen mehr)
+- `--e2e`: bessere TOTP-Erzeugung und Fehlermeldungen
+
+---
 ## 🏥 v2.3.7 - Health-Check Resilience & Proactive Monitoring
 
 **Release Date:** 27. Juli 2026
@@ -58,7 +125,7 @@ Versionshistorie von vogel-kamera-linux.
 - ✅ Lokale Venvs haben Priorität
 
 ---
-## � v2.3.5 - Slow-Motion Upgrade · High-Performance Recording
+## 🎬 v2.3.5 - Slow-Motion Upgrade · High-Performance Recording
 
 **Release Date:** 5. Mai 2026
 
@@ -98,7 +165,7 @@ Versionshistorie von vogel-kamera-linux.
 
 ---
 
-## �🎤 v2.3.4 - Audio Quality Upgrade · Professional Recording
+## 🎤 v2.3.4 - Audio Quality Upgrade · Professional Recording
 
 **Release Date:** 5. Mai 2026
 
@@ -214,7 +281,7 @@ Versionshistorie von vogel-kamera-linux.
 
 ---
 
-## �🚀 v2.3.0 - NPU Throttle-Level · Dashboard Stats · Favicon
+## 🚀 v2.3.0 - NPU Throttle-Level · Dashboard Stats · Favicon
 
 **Release Date:** 5. April 2026
 
@@ -396,7 +463,7 @@ Fünf neue Schieberegler für erweiterte Bildkontrolle:
 
 ---
 
-## �🚀 v2.1.1 - Graceful Shutdown & Zwei-Phasen-Detection
+## 🚀 v2.1.1 - Graceful Shutdown & Zwei-Phasen-Detection
 
 **Release Date:** März 2026
 

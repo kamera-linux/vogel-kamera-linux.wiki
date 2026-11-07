@@ -1,325 +1,119 @@
-# 🔧 Troubleshooting v2.3.7
+# 🔧 Troubleshooting
 
-Lösungen für häufige Probleme mit vogel-kamera-linux v2.3.7 (Docker-Container + Web-GUI + Monitoring).
+Erste Anlaufstelle sind fast immer die **Container-Logs** auf dem Pi:
 
----
-
-## �️ Diagnose-Schnelleinstieg
+```bash
+ssh <user>@<pi-host>
+docker logs pi-daemon --tail 100
+```
 
 ```mermaid
 flowchart TD
-    Start([Problem aufgetreten]) --> Q1{Dashboard\nerreichbar?}
-
-    Q1 -->|Nein| D1["docker ps | grep pi-daemon"]
-    D1 --> Q2{Container\nläuft?}
-    Q2 -->|Nein| F1["docker start pi-daemon"]
-    Q2 -->|Ja| F2["Port 8443 blockiert?\ncurl -k https://pi:8443"]
-
-    Q1 -->|Ja| Q3{Login\nerfolgreich?}
-    Q3 -->|Nein| F3["docker logs pi-daemon --tail 50"]
-
-    Q3 -->|Ja| Q4{Aufnahme oder\nDetection Problem?}
-    Q4 -->|Aufnahme| F4["Detection deaktivieren\ndann nochmal probieren"]
-    Q4 -->|Detection| F5["hailortcli fw-control identify\nHailo-8 erkannt?"]
-    F5 -->|Nein| F6["sudo apt reinstall hailo-all\nPi neu starten"]
-    F5 -->|Ja| F7["docker restart pi-daemon"]
-
-    F1 & F2 & F3 & F4 & F6 & F7 --> End([Logs prüfen:\ndocker logs pi-daemon -f])
-```
-
----
-## 📊 Health-Monitoring (v2.3.7+)
-
-Das automatische Health-Monitoring prüft den Container-Status alle 30 Sekunden und loggt Veränderungen.
-
-### ✅ Monitoring Status prüfen
-
-```bash
-ssh roimme@<pi-host>
-
-# Timer Status
-sudo systemctl status pi-daemon-health-check.timer
-
-# Letzte Health-Checks anzeigen
-sudo journalctl -u pi-daemon-health-check.service -n 20
-```
-
-### ❌ Container ist unhealthy markiert
-
-**Diagnose:**
-```bash
-# Docker Health-Status
-docker ps | grep pi-daemon
-
-# Health-Logs in journalctl
-sudo journalctl -u pi-daemon-health-check.service -f
-```
-
-**Häufige Ursachen in v2.3.6 und älter:**
-- Health-Check timeout zu kurz (4s statt 12s)
-- Flask-Server nicht erreichbar bei hoher Last
-
-**Lösung:** Update auf v2.3.7+ oder neu deployen:
-```bash
-./ansible/build_and_deploy.sh --update --no-cache
-```
-
-### 📈 Monitoring-Logs auslesen
-
-```bash
-# Alle Health-Events der letzten Stunde
-sudo journalctl -u pi-daemon-health-check.service --since "1 hour ago"
-
-# Follow-Modus (Live)
-sudo journalctl -u pi-daemon-health-check.service -f
-```
-
----
-## �🚨 Web-Dashboard / Verbindung
-
-### ❌ Browser zeigt „Verbindung nicht sicher" / HTTPS-Warnung
-
-**Ursache:** Selbst-signiertes SSL-Zertifikat noch nicht im Browser importiert.
-
-**Lösung:**
-1. `https://<pi-host>:8443/cert.pem` aufrufen → Datei herunterladen
-2. Chrome: `Einstellungen → Sicherheit → Zertifikate → Vertrauenswürdige Stammzertifizierungsstellen → Importieren`
-3. `cert.pem` auswählen und bestätigen
-4. Browser-Tab neu laden
-
----
-
-### ❌ Dashboard nicht erreichbar (ERR_CONNECTION_REFUSED)
-
-**Ursache:** Container läuft nicht.
-
-**Diagnose:**
-```bash
-ssh <your-username>@<pi-host>
-docker ps | grep pi-daemon
-```
-
-**Lösung:**
-```bash
-# Container starten
-docker start pi-daemon
-
-# Falls Container fehlt: neu deployen
-bash ansible/build_and_deploy.sh --update
+    S([Problem]) --> Q1{Web-GUI erreichbar?}
+    Q1 -->|nein| A1["docker ps --filter name=pi-daemon"]
+    A1 --> Q2{Container läuft?}
+    Q2 -->|nein| F1["sudo systemctl restart pi-daemon\ndocker logs pi-daemon"]
+    Q2 -->|ja| F2["curl -k https://localhost:8443/api/health\nauf dem Pi"]
+    Q1 -->|ja| Q3{Login klappt?}
+    Q3 -->|nein| F3["Uhrzeit Pi/Handy prüfen\n5 Versuche/Minute"]
+    Q3 -->|ja| Q4{Was geht nicht?}
+    Q4 -->|Aufnahme| F4["Detection-Modus aus?\nLogs: rpicam"]
+    Q4 -->|Detection| F5["hailortcli fw-control identify"]
+    Q4 -->|Powerbank| F6["[[Powerbank]] → Probleme"]
 ```
 
 ---
 
-### ❌ Dashboard lädt, aber Login schlägt fehl
+## 🌐 Web-GUI & Login
 
-**Diagnose:** Container-Logs auf Fehler prüfen:
-```bash
-docker logs pi-daemon --tail 50
-```
-
-**Häufige Ursachen:**
-- Falsches Passwort (aus `vars.yml`)
-- Konfigurationsfehler → Container mit `--build` neu deployen
-
----
-
-## 🎬 Aufnahme-Probleme
-
-### ❌ Aufnahme startet nicht / Button reagiert nicht
-
-**Mögliche Ursachen:**
-1. Detection ist noch aktiv → Detection-Toggle deaktivieren
-2. Kamera von anderem Prozess belegt
-
-**Diagnose:**
-```bash
-ssh <your-username>@<pi-host>
-# Kamera-Prozesse prüfen
-ps aux | grep rpicam
-```
-
-**Lösung:**
-```bash
-# Laufende rpicam-Prozesse beenden
-docker restart pi-daemon
-```
+| Problem | Ursache / Lösung |
+|---------|------------------|
+| Browser warnt „Verbindung nicht sicher“ | Selbst signiertes Zertifikat – bestätigen oder `/cert.pem` importieren ([[Installation-Guide]]) |
+| `ERR_CONNECTION_REFUSED` | Container läuft nicht: `sudo systemctl restart pi-daemon`, dann `docker logs pi-daemon` |
+| „Ungültige Anmeldedaten“ trotz richtigem Passwort | TOTP-Code abgelaufen oder Uhrzeit falsch: `timedatectl` auf dem Pi, Uhrzeit am Handy prüfen |
+| „Zu viele Anfragen“ | Mehr als 5 Login-Versuche pro Minute – eine Minute warten |
+| Nach einiger Zeit wieder Login-Seite | Login ist 8 h gültig und gilt nur für den Tab (`pi_token_expiry_h`) |
+| Version oben passt nicht zum Update | Tab neu laden; sonst `curl -k https://<pi-host>:8443/api/health` – zeigt die laufende Version |
 
 ---
 
-### ❌ Aufnahme bricht ab mit "rc=1" / Kamera-Fehler
+## 🎬 Aufnahmen
 
-**Ursache (v2.2.6 behoben):** Zwei `rpicam-hello`-Prozesse konkurrierten. Sollte nach Update nicht mehr auftreten.
+| Problem | Ursache / Lösung |
+|---------|------------------|
+| „Aufnehmen“ ausgegraut, lila Hinweis | Detection-Modus läuft – manuelle Aufnahmen sind dann gesperrt |
+| `409 Recording läuft bereits` | Vorherige Aufnahme hängt: **Kill**-Schaltfläche, sonst `sudo systemctl restart pi-daemon` |
+| Kamera-Fehler / roter Hinweis „Hardware“ | Sensor hängt (IMX708). Der Daemon versucht einen Reset; hilft das nicht: Pi neu starten |
+| Video ohne Ton | Normal-Profile nehmen über `plughw:0,0` auf – USB-Mikrofon muss Karte 0 sein (`arecord -l`). Zeitlupe hat nie Ton |
+| Zeitlupe-Datei fehlt in der Liste | Konvertierung läuft noch; Anzeige „ausstehend“ beachten oder **🔄 Konvertieren** |
+| Speicher voll | „Freier Speicher“ im Dashboard; alte Aufnahmen löschen oder übertragen |
 
-**Falls nach Update immer noch:**
-```bash
-docker logs pi-daemon | grep -i "rpicam\|rc=1\|camera"
-```
-
-**Lösung:**
-```bash
-# Container neu starten
-docker restart pi-daemon
-# oder vollständig neu deployen
-bash ansible/build_and_deploy.sh --hotpatch
-```
+Logs filtern: `docker logs pi-daemon 2>&1 | grep -i -E "rpicam|aufnahme|fehler"`
 
 ---
 
-### ❌ Aufnahme-Dauer stimmt nicht (immer 15 s)
+## 🔬 Detection
 
-**Ursache (v2.2.3 behoben):** Aufnahmedauer-Slider speicherte nicht.
+| Problem | Ursache / Lösung |
+|---------|------------------|
+| Hailo bleibt „Inaktiv“ | `hailortcli fw-control identify` auf dem Pi. Fehler → `sudo apt install --reinstall hailo-all`, Neustart |
+| Keine Aufnahmen trotz Vögeln | Confidence zu hoch (→ 0.35–0.45), falsches Ziel gewählt, Fokus unscharf |
+| Ständig Aufnahmen ohne Vogel | Confidence erhöhen (0.55–0.65) |
+| Live-Vorschau schwarz | Normal während Detection – Hailo belegt die Kamera. Detection stoppen |
+| Erkennungsziel nach Neustart wieder „Vogel“ | Fehler bis v2.4.1: Hund/Katze/alle vier wurden beim Laden zurückgesetzt. Behoben im Code, kommt mit der nächsten Version – bis dahin nach Neustart neu wählen |
 
-**Sicherstellen dass v2.2.3 oder neuer läuft:**
-```bash
-curl -k https://<pi-host>:8443/api/status | python3 -m json.tool | grep version
-```
-
-**Falls veraltet:** Update einspielen:
-```bash
-bash ansible/build_and_deploy.sh --hotpatch
-```
-
----
-
-## 🔬 Detection-Probleme
-
-### ❌ Detection startet nicht / Hailo NPU bleibt „Inaktiv"
-
-**Diagnose:**
-```bash
-docker logs pi-daemon | tail -30
-```
-
-**Häufige Ursachen:**
-1. Hailo-8 KI-HAT nicht erkannt:
-   ```bash
-   # Auf dem Pi (außerhalb Container):
-   hailortcli fw-control identify
-   ```
-2. Detection-Script-Pfad falsch (→ `ansible/group_vars/all/vars.yml` prüfen: `pi_detection_script`)
+NPU-Temperatur und Throttle-Level stehen im Dashboard (Gruppe „NPU“). Bei Throttling:
+Belüftung verbessern.
 
 ---
 
-### ❌ Detection läuft, aber keine Aufnahmen
+## 📤 Übertragung (Sync-Ziele)
 
-**Mögliche Ursachen:**
-1. Threshold zu hoch (0.8+) → auf 0.4–0.5 senken
-2. Erkennungsziel falsch gewählt
-3. Kabelverbindung / Kamera-Ausrichtung
-
-**Diagnose:** Dashboard → „Objekt erkannt"-Kachel beobachten.
-
----
-
-### ❌ Zwei Detection-Prozesse / Kamera-Konflikt
-
-**Ursache:** Race-Condition – sollte in v2.2.6 behoben sein.
-
-**Schnell-Fix:**
-```bash
-ssh <your-username>@<pi-host>
-docker restart pi-daemon
-```
+| Problem | Ursache / Lösung |
+|---------|------------------|
+| „Ungültiger Host/Benutzer/Pfad“ beim Speichern | Seit v2.4.1 werden Eingaben geprüft: keine Leerzeichen, keine Sonderzeichen außer `/ . _ ~ + @ , = -`, nicht mit `-` beginnen |
+| Test: `Permission denied` | Öffentlicher Schlüssel fehlt auf dem Ziel in `~/.ssh/authorized_keys` |
+| Test: `Host key verification failed` / `REMOTE HOST IDENTIFICATION HAS CHANGED` | Ziel wurde neu installiert → Zeile in `/etc/pi-daemon/known_hosts` auf dem Pi löschen: `sudo ssh-keygen -R <host> -f /etc/pi-daemon/known_hosts` |
+| Altes Ziel wird übersprungen | Log: `Sync-Ziel … übersprungen` – Eingaben im Ziel korrigieren und speichern |
 
 ---
 
-## 📷 Live-Vorschau
+## 🔋 Powerbank
 
-### ❌ „Kein Live-Frame verfügbar" / kein Bild
-
-**Normales Verhalten bei Hailo-Detection:**  
-Die Hailo-NPU belegt die Kamera exklusiv. Das ist kein Fehler.
-
-**Lösung:** Detection deaktivieren → Live-Vorschau erscheint.
+Siehe [[Powerbank]] → Probleme.
 
 ---
 
-### ❌ Live-Vorschau friert ein
+## 🔧 Deployment
 
-**Diagnose:**
-```bash
-docker logs pi-daemon | grep snapshot
-```
-
-**Lösung:** Container neu starten:
-```bash
-docker restart pi-daemon
-```
-
----
-
-## 🔧 Ansible / Deployment
-
-### ❌ `--build` schlägt fehl (QEMU / buildx)
-
-```bash
-# QEMU binfmt prüfen
-cat /proc/sys/fs/binfmt_misc/qemu-aarch64
-
-# Bei Gentoo: QEMU-Registrierung neu starten
-sudo /etc/local.d/qemu-binfmt.start
-```
+| Problem | Ursache / Lösung |
+|---------|------------------|
+| Build: `exec format error` | QEMU für arm64 fehlt: `cat /proc/sys/fs/binfmt_misc/qemu-aarch64`; Gentoo: `--setup-host` |
+| `Permission denied (publickey)` | Seit v2.4.1 nur noch SSH mit Schlüssel. `PI_SSH_KEY` in `ansible/.env` prüfen |
+| SSH-Passwort-Login wird gebraucht | `pi_ssh_hardening: false` in `vars.yml`, `/etc/ssh/sshd_config.d/10-vogel-kamera.conf` auf dem Pi löschen, `sudo systemctl reload ssh` |
+| `Decryption failed` (Vault) | Vault-Passwort in `~/.pi-daemon-vault-pass` falsch |
+| Neue Einstellung kommt nicht an | Immer mit `--update` ausrollen; `--hotpatch` überträgt nur Code |
+| `ansible-playbook: Defekter Interpreter` | venv zeigt auf altes Python – venv löschen und neu anlegen ([[Installation-Guide]]) |
 
 ---
 
-### ❌ SSH-Verbindung zu Pi schlägt fehl
+## 🏥 Health-Monitoring
+
+Ein systemd-Timer prüft den Container alle 30 s.
 
 ```bash
-# Verbindung testen
-ssh -i ~/.ssh/id_rsa_pi -v <your-username>@<pi-host> echo OK
-
-# Key auf Pi hinterlegen
-ssh-copy-id -i ~/.ssh/id_rsa_pi.pub <your-username>@<pi-host>
+systemctl status pi-daemon-health-check.timer
+journalctl -u pi-daemon-health-check.service -n 20
+tail -f /var/log/pi-daemon/health_*.log
 ```
+
+Container „unhealthy“: `docker logs pi-daemon --tail 100`, dann `sudo systemctl restart pi-daemon`.
+Mit Gotify ([GOTIFY_SETUP.md](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/GOTIFY_SETUP.md))
+kommt eine Push-Nachricht aufs Handy.
 
 ---
 
-### ❌ `--hotpatch` schlägt fehl
+## 📞 Weiter kommst du nicht?
 
-```bash
-# Ansible-Verbindung testen
-cd ansible
-ansible -i inventory/hosts pi -m ping
-```
-
-Wenn Verbindung OK aber Hotpatch fehlschlägt:
-```bash
-# Vollständiges Update statt Hotpatch
-bash build_and_deploy.sh --update
-```
-
----
-
-## 📊 Allgemeine Systemdiagnose
-
-### Container-Logs (wichtigste Anlaufstelle)
-```bash
-ssh <your-username>@<pi-host>
-docker logs pi-daemon -f --tail 100
-```
-
-### API-Status prüfen
-```bash
-curl -k https://<pi-host>:8443/api/status
-```
-
-### Pi-Systemressourcen
-```bash
-ssh <your-username>@<pi-host>
-htop
-df -h  # Speicherplatz
-vcgencmd measure_temp  # Temperatur
-```
-
----
-
-## 📖 Weitere Dokumentation
-
-- **[[Known-Issues]]** - Bekannte Limitierungen
-- **[[Installation-Guide]]** - Deployment-Anleitung
-- **[[Command-Reference]]** - API-Endpunkte
-
----
-
-**Made with ❤️ for Bird Lovers** 🐦  
-Version: 2.2.6
+[Issue anlegen](https://github.com/kamera-linux/vogel-kamera-linux/issues) mit Version
+(`/api/health`), betroffener Funktion, Log-Ausschnitt und Schritten zum Nachstellen.

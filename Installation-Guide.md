@@ -1,235 +1,196 @@
-# 🛠️ Installation Guide v2.2.6
+# 🛠️ Installation Guide
 
-Komplette Anleitung zur Installation von vogel-kamera-linux v2.2.6 (Docker-Container + Web-GUI) auf dem Raspberry Pi via Ansible.
-
-> ℹ️ **v2.2.x Architektur:**  
-> `pi_daemon_secure.py` läuft als **Docker-Container auf dem Pi**.  
-> Der Build erfolgt auf einem lokalen Rechner (Gentoo/Linux) mit Docker buildx und wird via SSH + Ansible auf den Pi übertragen.
-
----
-
-## 📋 Anforderungen
-
-### Raspberry Pi
-- **Raspberry Pi 5** (empfohlen, 4GB+ RAM)
-- **Raspberry Pi OS Bookworm** 64-bit oder Trixie
-- **Docker CE** installiert (`curl -fsSL https://get.docker.com | sh`)
-- **SSH aktiviert** – SSH-Key vom Build-Rechner hinterlegt
-- **256GB SSD** via USB3 (für Videos)
-- **Kamera** (IMX708 oder andere Libcamera-kompatible Kamera)
-- **Hailo-8 KI-HAT** (optional, für NPU-Detection)
-
-### Build-Rechner (Gentoo Linux)
-- **Ansible** installiert (`emerge ansible` oder `pip install ansible`)
-- **Docker CE** installiert
-- **Docker buildx** mit QEMU aarch64 (für Cross-Compilation)
-- **SSH-Zugang** zum Pi (Key-basiert)
-
-### Build-Rechner (anderes Linux)
-```bash
-# Ansible
-pip install ansible
-
-# Docker CE – Distribution-spezifisch
-# Ubuntu/Debian: apt install docker.io
-# Gentoo: emerge docker
-```
-
----
-
-## 🚀 Schnell-Setup (5 Schritte)
+Einrichtung von vogel-kamera-linux v2.4 auf einem Raspberry Pi 5. Alles wird von deinem Rechner
+(„Build-Rechner“) aus erledigt: Er baut das Docker-Image für den Pi, überträgt es per SSH und
+richtet den Pi per Ansible ein.
 
 ```mermaid
 flowchart LR
-    S1["1️⃣ Repo klonen\ngit clone ..."] --> S2["2️⃣ Ansible vars.yml\nkonfigurieren"]
-    S2 --> S3["3️⃣ Build-Rechner\neinrichten\n--setup-host"]
-    S3 --> S4["4️⃣ Image bauen\n& deployen\n--build"]
-    S4 --> S5["5️⃣ Web-GUI öffnen\nhttps://pi:8443 🎉"]
+    PC["💻 Build-Rechner\nDocker buildx + Ansible"] -->|"SSH: Image + Konfiguration"| Pi
+    subgraph Pi["🍓 Raspberry Pi 5"]
+        C["🐳 Container pi-daemon\nWeb-GUI · Kamera · Hailo-8"]
+    end
+    B["🌐 Browser"] -->|"HTTPS :8443"| C
 ```
 
-### Schritt 1: Repository klonen
+---
+
+## 📋 Voraussetzungen
+
+### Raspberry Pi
+- Raspberry Pi 5 (4 GB+, empfohlen 8 GB) mit **Raspberry Pi OS Trixie 64-bit**
+- Kamera (getestet: Camera Module 3 Wide, IMX708), optional Hailo-8 AI HAT+ und USB-Mikrofon
+- SSH aktiviert, dein öffentlicher SSH-Schlüssel ist hinterlegt
+- Hailo- und Kamera-Software auf dem Pi installiert – siehe [[Hardware-Setup]]
+
+Docker, Firewall, Zertifikat und Härtung richtet Ansible selbst ein.
+
+### Build-Rechner (Linux)
+- Docker CE mit **buildx** und QEMU für arm64 (Gentoo: `--setup-host` erledigt das)
+- Python 3 mit Ansible in einem venv:
+  ```bash
+  python3 -m venv ansible-venv-local --copies
+  ansible-venv-local/bin/pip install ansible python-dotenv pyotp bcrypt
+  ```
+  Das Deploy-Skript findet `ansible-venv-local/`, `.venv/` oder `~/ansible-venv/` automatisch.
+
+---
+
+## 🚀 Einrichtung in 6 Schritten
+
+### 1. Repository klonen
 
 ```bash
 git clone https://github.com/kamera-linux/vogel-kamera-linux.git
 cd vogel-kamera-linux
 ```
 
-### Schritt 2: Ansible-Konfiguration anlegen
+### 2. Persönliche Einstellungen: `ansible/.env`
 
 ```bash
-# Inventory aus Beispiel erstellen
-cp ansible/inventory/hosts.example ansible/inventory/hosts
-
-# Variablen konfigurieren
-nano ansible/group_vars/all/vars.yml
+cp ansible/.env.example ansible/.env
+nano ansible/.env
 ```
 
-Wichtige Variablen in `vars.yml`:
+```bash
+PI_HOST=raspberrypi.local          # Hostname oder IP des Pi
+PI_USER=pi                         # SSH-Benutzer auf dem Pi
+PI_SSH_KEY=~/.ssh/id_ed25519_pi    # privater SSH-Schlüssel für den Pi
+VAULT_PASS_FILE=~/.pi-daemon-vault-pass
+# PI_POWERBANK_MAC=00:7F:1D:xx:xx:xx   # optional, siehe [[Powerbank]]
+```
+
+`ansible/.env` wird nicht ins Git eingecheckt. Alle Variablen: [[Configuration]].
+
+SSH-Schlüssel noch nicht auf dem Pi?
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519_pi
+ssh-copy-id -i ~/.ssh/id_ed25519_pi.pub pi@raspberrypi.local
+ssh -i ~/.ssh/id_ed25519_pi pi@raspberrypi.local echo OK
+```
+
+> ⚠️ Ab v2.4.1 schaltet die Installation den **SSH-Login mit Passwort ab**. Prüfe vorher, dass
+> der Login mit Schlüssel funktioniert.
+
+### 3. Secrets im Ansible-Vault
+
+Der Login der Web-GUI braucht drei Secrets. Sie liegen verschlüsselt in
+`ansible/group_vars/all/vault.yml`. Die Datei im Repository gehört dem Projekt-Autor – lege
+deine eigene an:
+
+```bash
+# Vault-Passwort festlegen (merken!)
+echo 'MeinVaultPasswort' > ~/.pi-daemon-vault-pass && chmod 600 ~/.pi-daemon-vault-pass
+
+# Werte erzeugen
+P=ansible-venv-local/bin/python
+$P -c "import secrets; print('JWT:', secrets.token_urlsafe(48))"
+$P -c "import pyotp; print('TOTP:', pyotp.random_base32())"
+$P -c "import bcrypt, getpass; print('HASH:', bcrypt.hashpw(getpass.getpass('Passwort: ').encode(), bcrypt.gensalt()).decode())"
+```
+
+```bash
+rm ansible/group_vars/all/vault.yml
+ansible-venv-local/bin/ansible-vault create ansible/group_vars/all/vault.yml \
+  --vault-password-file ~/.pi-daemon-vault-pass
+```
+
+Inhalt:
+
 ```yaml
-pi_host: 192.168.1.100          # Pi-IP oder Hostname
-pi_user: <your-username>         # SSH-Benutzer auf dem Pi
-pi_ssh_key: ~/.ssh/id_rsa_pi     # Lokaler SSH-Private-Key
+vault_pi_daemon_jwt_secret:    "<JWT-Wert>"
+vault_pi_daemon_totp_secret:   "<TOTP-Wert>"
+vault_pi_daemon_password_hash: "<HASH-Wert, beginnt mit $2b$12$>"
 ```
 
-### Schritt 3: Build-Rechner einrichten (einmalig, Gentoo)
+Den **TOTP-Wert** in deiner Authenticator-App (z. B. Aegis, 2FAS, Google Authenticator) als
+neuen Eintrag „manuell eingeben“ – Typ zeitbasiert, 6 Ziffern, 30 Sekunden.
+
+### 4. Build-Rechner einrichten (einmalig)
 
 ```bash
-bash ansible/build_and_deploy.sh --setup-host
+./ansible/build_and_deploy.sh --setup-host     # Gentoo: Docker, QEMU, buildx
+bash ansible/setup-sudo-nopasswd.sh            # optional: Docker-Neustart ohne sudo-Passwort
 ```
 
-Richtet Docker CE, QEMU (aarch64 User-Space) und docker-buildx ein.
+Auf anderen Distributionen Docker, buildx und QEMU (`qemu-user-static`/`binfmt`) über den
+Paketmanager installieren.
 
-### Schritt 4: Image bauen und deployen
+### 5. Erstinstallation
 
 ```bash
-bash ansible/build_and_deploy.sh --build
+./ansible/build_and_deploy.sh --install
 ```
 
-Dieser Befehl:
-1. Baut das Docker-Image für aarch64 via buildx
-2. Überträgt das Image per SSH auf den Pi
-3. Startet den Container als `pi-daemon` (Port 8443)
+Das Skript
+1. baut das Image `vogel-pi:latest` für arm64,
+2. überträgt es per SSH auf den Pi,
+3. installiert Docker, erzeugt das TLS-Zertifikat, richtet die Firewall (UFW) ein,
+4. härtet den Pi (Dateirechte, SSH nur mit Schlüssel – Rolle `hardening`),
+5. startet den Container `pi-daemon` als systemd-Dienst,
+6. richtet das Health-Monitoring ein (Prüfung alle 30 s).
 
-### Schritt 5: Web-GUI öffnen
+### 6. Web-GUI öffnen
 
 ```
-https://<pi-ip>:8443
+https://<pi-host>:8443/
 ```
+
+Anmelden mit deinem Passwort und dem 6-stelligen Code aus der Authenticator-App.
 
 ---
 
-## 🔒 SSL-Zertifikat importieren
+## 🔒 Zertifikat im Browser
 
-Der Container generiert beim ersten Start ein selbst-signiertes Zertifikat. Um die Browser-Warnung permanent zu entfernen:
+Das Zertifikat ist selbst signiert (10 Jahre gültig). Beim ersten Aufruf warnt der Browser.
 
-### Chrome / Chromium
-
-1. `https://<pi-hostname>:8443/cert.pem` aufrufen
-2. Datei `cert.pem` herunterladen
-3. Chrome öffnen: `chrome://settings/certificates` (oder `Einstellungen → Erweitert → Zertifikate verwalten`)
-4. Reiter **„Vertrauenswürdige Stammzertifizierungsstellen"** → **„Importieren"**
-5. `cert.pem` auswählen → bestätigen
-
-### Firefox
-
-1. `https://<pi-hostname>:8443` aufrufen
-2. „Fortfahren" → „Ausnahme hinzufügen" → dauerhaft
+- **Schnell:** Warnung bestätigen („Erweitert“ → „Weiter zu …“).
+- **Dauerhaft (Chrome/Chromium):** `https://<pi-host>:8443/cert.pem` herunterladen →
+  `chrome://settings/certificates` → **Zertifizierungsstellen** → Importieren.
+- **Firefox:** Einstellungen → Datenschutz & Sicherheit → Zertifikate anzeigen →
+  **Zertifizierungsstellen** → Importieren.
 
 ---
 
-## 🔄 Updates deployen
+## 🔄 Updates
 
-### Vollständiger Rebuild (nach Dockerfile-Änderungen)
+| Befehl | Was passiert | Wann |
+|--------|--------------|------|
+| `./ansible/build_and_deploy.sh --update` | Image neu bauen, übertragen, Konfiguration und Härtung aktualisieren, Container neu starten | **Standard** nach jedem `git pull` |
+| `./ansible/build_and_deploy.sh --update --no-cache` | wie oben, Image komplett ohne Cache bauen | bei seltsamen Build-Problemen |
+| `./ansible/build_and_deploy.sh --hotpatch` | nur `pi_daemon_secure.py`, `pi_daemon/` und `web/index.html` in den laufenden Container kopieren | kleine Code-Änderungen, ohne neue Pakete |
+| `./ansible/build_and_deploy.sh --build` | nur Image bauen, **nicht** ausrollen | Build testen |
+| `./ansible/build_and_deploy.sh --update --e2e` | Update + Volltest (Login, 10-s-Aufnahme) | nach größeren Änderungen |
 
-```bash
-bash ansible/build_and_deploy.sh --build
-```
-
-### Update (nur Konfigurationsdateien, kein Image-Rebuild)
-
-```bash
-bash ansible/build_and_deploy.sh --update
-```
-
-### Hotpatch (schnellste Option – Dateien direkt in Container)
-
-```bash
-python3 ansible/build_and_deploy.py --hotpatch
-```
-
-Kopiert geänderte `pi_daemon_secure.py` und `web/index.html` direkt in den laufenden Container und startet ihn neu – ohne Docker-Build.
+Für `--e2e` in `ansible/.env` zusätzlich `E2E_PASSWORD` und `E2E_TOTP_SECRET` setzen.
 
 ---
 
-## 🐳 Docker-Container manuell verwalten
+## 🔍 Installation prüfen
 
-SSH zum Pi, dann:
-
-```bash
-# Container-Status prüfen
-docker ps | grep pi-daemon
-
-# Logs ansehen
-docker logs pi-daemon -f
-
-# Container neu starten
-docker restart pi-daemon
-
-# Container stoppen
-docker stop pi-daemon
-
-# Container starten
-docker start pi-daemon
-```
-
----
-
-## 🔍 Installation überprüfen
-
-```bash
-# Auf dem Pi: Container läuft?
-docker ps | grep pi-daemon
-
-# Web-Interface erreichbar?
-curl -k https://localhost:8443/api/status
-```
-
-Erwartete Antwort:
-```json
-{"status": "idle", "version": "2.2.6", "detection_running": false, ...}
-```
-
----
-
-## 🔐 Sicherheitshinweise
-
-- `.env` und `config.py` sind in `.gitignore` – **nicht im Repository** gespeichert
-- Erstelle `.env` aus `.env.example`: `cp .env.example .env` und befülle mit deinen Werten
-- Setze korrekte Datei-Berechtigungen: `chmod 600 .env`
-- Der Container lauscht nur auf dem lokalen Interface (nicht öffentlich zugänglich)
-
----
-
-## 🆘 Häufige Probleme bei der Installation
-
-### `docker buildx build` schlägt fehl (QEMU)
-```bash
-# QEMU binfmt_misc prüfen
-cat /proc/sys/fs/binfmt_misc/qemu-aarch64
-# → sollte "enabled" enthalten
-
-# Nochmal registrieren
-sudo systemctl restart binfmt-support  # Debian/Ubuntu
-# oder bei Gentoo:
-sudo /etc/local.d/qemu-binfmt.start
-```
-
-### SSH-Verbindung zum Pi schlägt fehl
-```bash
-# Testen
-ssh -i ~/.ssh/id_rsa_pi <your-username>@<pi-host> echo OK
-
-# SSH-Key auf Pi hinterlegen (falls noch nicht)
-ssh-copy-id -i ~/.ssh/id_rsa_pi.pub <your-username>@<pi-host>
-```
-
-### Container startet nicht (Port 8443 belegt)
 ```bash
 # Auf dem Pi
-sudo lsof -i :8443
-# Alten Prozess beenden
-docker rm -f pi-daemon
+docker ps --filter name=pi-daemon          # Status "healthy"?
+docker logs pi-daemon --tail 30
+
+# Von überall (ohne Login)
+curl -k https://<pi-host>:8443/api/health
+# {"status":"ok","version":"2.4.1",...}
 ```
 
----
-
-## 📖 Weitere Dokumentation
-
-- **[[Configuration]]** - Alle Konfigurationsoptionen
-- **[[Usage-Examples]]** - Erste Schritte mit dem Web-Dashboard
-- **[[Troubleshooting]]** - Erweiterte Fehlersuche
+`/api/status` braucht ein Login-Token – siehe [[Command-Reference]].
 
 ---
 
-**Made with ❤️ for Bird Lovers** 🐦  
-Version: 2.2.6 | Docker + Ansible Deployment
+## 🆘 Probleme bei der Installation
+
+| Problem | Lösung |
+|---------|--------|
+| Build bricht mit `exec format error` ab | QEMU fehlt: `cat /proc/sys/fs/binfmt_misc/qemu-aarch64` muss `enabled` zeigen; Gentoo: `--setup-host` |
+| `Permission denied (publickey)` | `PI_SSH_KEY` in `ansible/.env` prüfen, `ssh-copy-id` wiederholen |
+| Vault-Fehler `Decryption failed` | falsches Vault-Passwort in `~/.pi-daemon-vault-pass` |
+| Container startet nicht | `docker logs pi-daemon` – meist fehlen Secrets (`Fehlende Pflicht-Umgebungsvariablen`) |
+| Login schlägt fehl | Uhrzeit auf Pi und Handy prüfen (TOTP braucht ±30 s), max. 5 Versuche pro Minute |
+
+Mehr: [[Troubleshooting]]

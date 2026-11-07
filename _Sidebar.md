@@ -1,29 +1,30 @@
-# 🐦 v2.3.3 Wiki Navigation
+# 🐦 Vogel-Kamera v2.4
 
 ## 🚀 Schnellstart
-- **[[Home]]** - Projektübersicht
-- **[[Installation-Guide]]** - Einrichtung Schritt-für-Schritt
-- **[[Usage-Examples]]** - Web-GUI Workflows & Beispiele (v2.3.x)
+- **[[Home]]** – Projektübersicht
+- **[[Installation-Guide]]** – Einrichtung Schritt für Schritt
+- **[[Usage-Examples]]** – Web-GUI im Alltag
 
 ## 🛠️ Setup & Konfiguration
-- **[[Hardware-Setup]]** - Raspberry Pi 5 & Kamera-Setup
-- **[[Configuration]]** - CLI-Parameter & System-Config
+- **[[Hardware-Setup]]** – Raspberry Pi 5, Kamera, Hailo-8, Powerbank
+- **[[Configuration]]** – `.env`, Ansible-Variablen, Einstellungen
 
-## 🎥 Aufnahme-Modi (v2.3.x)
-- **[[Recording-Modes]]** - Normal, Slowmo, 4K, Hailo-NPU Detection
-- **[[Command-Reference]]** - API-Endpunkte & Befehle
+## 🎥 Funktionen
+- **[[Recording-Modes]]** – Aufnahme-Profile, Detection, Audio
+- **[[Powerbank]]** – Akku-Anzeige & automatischer Shutdown
+- **[[Command-Reference]]** – REST-API & Deploy-Befehle
 
-## 🔧 Support & Troubleshooting
-- **[[Troubleshooting]]** - Häufige Probleme & Lösungen
-- **[[Known-Issues]]** - Bekannte Limitierungen
-
-## 📚 Weitere Dokumentation
-- **[[Changelog]]** - Versionshistorie & Updates
+## 🔧 Betrieb & Support
+- **[[Security]]** – Sicherheit & Härtung
+- **[[Troubleshooting]]** – Probleme & Lösungen
+- **[[Known-Issues]]** – Bekannte Einschränkungen
+- **[[Changelog]]** – Versionshistorie
 
 ---
 
-## 🔗 Externe Links
+## 🔗 Links
 - **[🏠 GitHub Repository](https://github.com/kamera-linux/vogel-kamera-linux)**
+- **[📦 Releases](https://github.com/kamera-linux/vogel-kamera-linux/releases)**
 - **[📺 YouTube Kanal](https://www.youtube.com/@vogel-kamera-linux)**
 - **[💬 Discussions](https://github.com/kamera-linux/vogel-kamera-linux/discussions)**
 - **[🐛 Issues](https://github.com/kamera-linux/vogel-kamera-linux/issues)**

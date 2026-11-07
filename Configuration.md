@@ -1,211 +1,121 @@
-# ⚙️ Configuration v2.2.6
+# ⚙️ Configuration
 
-Konfiguration für vogel-kamera-linux v2.2.6 – Docker-Container + Web-GUI auf dem Raspberry Pi.
+Wo was eingestellt wird – von der Pi-Adresse bis zum Kamera-Fokus.
 
-> ℹ️ **v2.2.x Architektur:** `pi_daemon_secure.py` läuft als Docker-Container auf dem Pi.  
-> Das Web-Interface ist erreichbar unter `https://<pi-hostname>:8443`.  
-> Alle Einstellungen werden über die GUI oder die REST-API gesetzt.
-
----
-
-## 🔐 Erstkonfiguration (Ansible)
-
-Die Zugangsdaten und Ziel-Parameter werden **vor dem Deployment** auf dem Build-Rechner konfiguriert.
-
-### Ansible-Variablen
-
-Datei: `ansible/group_vars/all/vars.yml`
-
-```yaml
-# Pi-Ziel
-pi_host: raspberrypi-5-ai-had        # Hostname oder IP
-pi_user: <your-username>             # SSH-Benutzer auf dem Pi
-pi_ssh_key: ~/.ssh/id_rsa_pi         # Lokaler SSH-Private-Key
-
-# Docker-Container
-pi_container_name: pi-daemon
-pi_daemon_port: 8443
-
-# Detection-Script (Standard: Hailo)
-pi_detection_script: unified-camera-monitor-hailo.py
-
-# Build-Rechner
-build_host_user: "{{ lookup('env', 'USER') }}"
-```
-
-### .env für lokale Config
-
-Datei: `ansible/.env` (aus `ansible/.env.example` erstellen):
-
-```bash
-PI_HOST=raspberrypi-5-ai-had
-PI_USER=<your-username>
-PI_SSH_KEY=~/.ssh/id_rsa_pi
-```
+| Was | Wo | Wird übernommen mit |
+|-----|----|--------------------|
+| Pi-Adresse, SSH, Powerbank-MAC | `ansible/.env` (nicht im Git) | `--update` |
+| Grenzwerte, Pfade, Ports, Härtung | `ansible/group_vars/all/vars.yml` | `--update` |
+| Login-Secrets | `ansible/group_vars/all/vault.yml` (verschlüsselt) | `--update` |
+| Gotify-Alerts | `pi_daemon_gotify_url/_token` in `vars.yml`, siehe [GOTIFY_SETUP.md](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/GOTIFY_SETUP.md) | `--update` |
+| Kamera, Detection, Aufnahme, Sync-Ziele | Web-GUI (gespeichert in `/etc/pi-daemon/`) | sofort |
 
 ---
 
-## 🖥️ Web-GUI Einstellungen
+## 📄 `ansible/.env`
 
-Alle Einstellungen sind über das Dashboard erreichbar (nach Login):
-
-### 📷 Kamera-Einstellungen (`/api/camera-settings`)
-
-| Einstellung | Bereich | Standard | Beschreibung |
-|-------------|---------|----------|--------------|
-| **Fokus** (`lens_position`) | 0.5–10.0 | 3.0 (≈ 33 cm) | Manueller Fokus-Slider |
-| **Belichtung** (`ev`) | −2.0 bis +2.0 | 0.0 | EV-Offset |
-| **Weißabgleich** (`awb`) | auto/daylight/cloudy/tungsten/fluorescent/indoor | auto | AWB-Modus |
-| **Brightness** | −1.0 bis +1.0 | 0.0 | Helligkeit |
-| **Contrast** | 0.5–2.0 | 1.0 | Kontrastverhältnis |
-| **Saturation** | 0.0–2.0 | 1.0 | Farbintensität |
-| **Sharpness** | 0.0–2.0 | 1.0 | Schärfe |
-| **Gain** | 1.0–8.0 | 1.0 | Digitale Verstärkung (ISO-äquivalent) |
-
-Alle Einstellungen werden in `/config/camera-settings.json` im Container persistiert und überleben einen Neustart.
-
-### Fokus-Hilfe: lens_position → Entfernung
-
-| lens_position | ca. Entfernung |
-|---------------|----------------|
-| 0.5 | ~2 m |
-| 1.0 | ~1 m |
-| 2.0 | ~50 cm |
-| 3.0 | ~33 cm |
-| 5.0 | ~20 cm |
-| 10.0 | ~10 cm |
-
-### 📷 Empfohlene Kamera-Profile
-
-**Außen, helles Tageslicht:**
-```
-EV: 0.0, AWB: Daylight, Contrast: 1.2, Saturation: 0.9
-```
-
-**Gegenlicht (Sonne hinter Vogel):**
-```
-EV: +0.5, AWB: Auto, Contrast: 1.0, Brightness: 0.2
-```
-
-**Schattige Futterstelle:**
-```
-EV: +0.5, Gain: 2.0, Saturation: 1.1, Sharpness: 1.2
-```
-
-**Lowlight / Dämmerlicht:**
-```
-EV: +1.0, Gain: 4.0, Brightness: 0.1, Contrast: 1.3
-```
+| Variable | Pflicht | Beispiel | Bedeutung |
+|----------|:------:|----------|-----------|
+| `PI_HOST` | ✅ | `raspberrypi.local` | Hostname oder IP des Pi |
+| `PI_USER` | ✅ | `pi` | SSH-Benutzer |
+| `PI_SSH_KEY` | ✅ | `~/.ssh/id_ed25519_pi` | privater SSH-Schlüssel |
+| `VAULT_PASS_FILE` | ✅ | `~/.pi-daemon-vault-pass` | Datei mit dem Vault-Passwort |
+| `PI_POWERBANK_MAC` | – | `00:7F:1D:6D:F5:00` | Bluetooth-MAC der Anker-Powerbank; leer = aus ([[Powerbank]]) |
+| `E2E_PASSWORD` | – | | Klartext-Passwort für `--e2e` |
+| `E2E_TOTP_SECRET` | – | | TOTP-Secret (wie im Vault) für `--e2e` |
 
 ---
 
-## 🤖 Detection-Einstellungen (`/api/detection-settings`)
+## 📄 `ansible/group_vars/all/vars.yml` (Auszug)
 
-| Parameter | Standard | Beschreibung |
-|-----------|----------|--------------|
-| `threshold` | 0.5 | KI-Confidence-Schwellenwert (0.1–1.0) |
-| `target_class` | bird | Erkennungsziel: `bird`, `person`, `dog`, `cat`, `all4` |
-
-### Detection-Engine (`/api/detection-engine`)
-
-| Engine | Beschreibung |
-|--------|-------------|
-| `hailo` | Hailo-8 NPU, 25 fps, < 5 % CPU (Standard) |
-| `cpu_yolo` | YOLOv8 auf CPU via picamera2 (deaktiviert im Container) |
-
----
-
-## 🎬 Aufnahme-Einstellungen (`/api/rec-settings`)
-
-| Parameter | Standard | Beschreibung |
-|-----------|----------|--------------|
-| `profile` | `normal_hd` | Aufnahmeprofil: `normal_hd`, `slowmo`, `4k` |
-| `duration` | 30 | Aufnahmedauer in Sekunden (1–600) |
-| `cooldown` | 15 | Wartezeit nach Aufnahme in Sekunden |
-
-### Aufnahme-Profile
-
-| Profil | Auflösung | FPS | Codec | Beschreibung |
-|--------|-----------|-----|-------|--------------|
-| `normal_hd` | 1920×1080 | 30 | libav/MP4 | Standard FHD-Aufnahme |
-| `slowmo` | 1536×864 | 60 | H.264 | Zeitlupe |
-| `4k` | 4096×2160 | 25 | H.264 | Cinema 4K |
+| Variable | Standard | Bedeutung |
+|----------|----------|-----------|
+| `pi_daemon_port` | `8443` | HTTPS-Port der Web-GUI |
+| `pi_token_expiry_h` | `8` | Gültigkeit eines Logins in Stunden |
+| `pi_video_dir` | `~/Videos` des Pi-Benutzers | Ablage der Aufnahmen auf dem Pi |
+| `pi_certs_dir` | `/etc/pi-daemon/certs` | TLS-Zertifikat und Schlüssel |
+| `pi_daemon_dir` | `/opt/pi-daemon` | `docker-compose.yml` |
+| `pi_powerbank_interval` | `60` | Sekunden zwischen Powerbank-Abfragen |
+| `pi_powerbank_warn_percent` | `10` | Gotify-Warnung ab diesem Akkustand |
+| `pi_powerbank_shutdown_percent` | `5` | Pi herunterfahren ab diesem Akkustand |
+| `pi_ssh_hardening` | `true` *(nicht gesetzt)* | `false` = SSH-Passwort-Login nicht abschalten |
 
 ---
 
-## 🔧 Ansible Build & Deploy
+## 🖥️ Einstellungen in der Web-GUI
 
-### Befehle
+Alle Werte werden sofort gespeichert und überstehen Container-Neustarts und Updates.
 
-```bash
-# Build-Rechner einrichten (einmalig, Gentoo)
-bash ansible/build_and_deploy.sh --setup-host
+### 📷 Kamera
 
-# Vollständiger Build + Deploy (Image neu bauen, auf Pi kopieren, Container starten)
-bash ansible/build_and_deploy.sh --build
+| Einstellung | Bereich | Standard | Hinweis |
+|-------------|---------|----------|---------|
+| Fokus (`lens_position`) | 0.5 – 10.0 | 3.0 | Dioptrien: 1 / Entfernung in m |
+| Belichtung (`ev`) | −2.0 – +2.0 | 0.0 | |
+| Weißabgleich (`awb`) | auto, daylight, cloudy, tungsten, fluorescent, indoor | auto | |
+| Helligkeit (`brightness`) | −1.0 – +1.0 | 0.0 | |
+| Kontrast (`contrast`) | 0.5 – 2.0 | 1.0 | |
+| Sättigung (`saturation`) | 0.0 – 2.0 | 1.0 | |
+| Schärfe (`sharpness`) | 0.0 – 2.0 | 1.0 | |
+| Verstärkung (`gain`) | 1.0 – 8.0 | 1.0 | höher = heller, mehr Rauschen |
 
-# Update: nur geänderte Konfigurationsdateien deployen (kein Docker-Build)
-bash ansible/build_and_deploy.sh --update
+**Fokus → Entfernung:** 0.5 ≈ 2 m · 1.0 ≈ 1 m · 2.0 ≈ 50 cm · 3.0 ≈ 33 cm · 5.0 ≈ 20 cm · 10.0 ≈ 10 cm
 
-# Hotpatch: Dateien direkt in laufenden Container kopieren (schnellste Option)
-python3 ansible/build_and_deploy.py --hotpatch
-```
+**Bewährte Kombinationen**
 
-### Hotpatch-Details
+| Situation | Einstellungen |
+|-----------|---------------|
+| Helles Tageslicht | EV 0.0 · AWB daylight · Kontrast 1.2 · Sättigung 0.9 |
+| Gegenlicht | EV +0.5 · AWB auto · Helligkeit +0.2 |
+| Schattige Futterstelle | EV +0.5 · Verstärkung 2.0 · Sättigung 1.1 · Schärfe 1.2 |
+| Dämmerung | EV +1.0 · Verstärkung 4.0 · Kontrast 1.3 |
 
-`--hotpatch` kopiert geänderte Dateien direkt in den laufenden Container ohne Rebuild:
+### 🤖 Detection
 
-```bash
-python3 ansible/build_and_deploy.py --hotpatch
-# → Ansible hotpatch.yml Playbook wird ausgeführt
-# → pi_daemon_secure.py und web/index.html werden in Container übertragen
-# → Container-Neustart (schnell, kein Image-Rebuild nötig)
-```
+| Einstellung | Werte | Standard |
+|-------------|-------|----------|
+| Erkennungsziel | 🐦 Vogel · 🧍 Mensch · 🐕 Hund · 🐈 Katze · alle vier | Vogel |
+| Confidence | 0.10 – 0.95 | 0.45 |
+| Engine | Hailo NPU (CPU-YOLO ist im Container deaktiviert) | Hailo |
 
----
+### 🎬 Aufnahme
 
-## 🔒 HTTPS & SSL-Zertifikat
+| Einstellung | Werte | Standard |
+|-------------|-------|----------|
+| Profil | siehe [[Recording-Modes]] | Normal HD |
+| Dauer | 1 – 10 Minuten | 1 Minute |
 
-Der Container generiert beim ersten Start ein selbst-signiertes Zertifikat.
+Profil und Dauer gelten auch für Aufnahmen, die der Detection-Modus auslöst.
 
-### Zertifikat im Browser importieren
+### 📤 Sync-Ziele
 
-1. `https://<pi-hostname>:8443/cert.pem` aufrufen → Zertifikat herunterladen
-2. Chrome: `Einstellungen → Datenschutz → Sicherheit → Zertifikate → Importieren`
-3. Reiter „Vertrauenswürdige Stammzertifizierungsstellen" wählen
-4. Heruntergeladene `cert.pem` importieren
+Fertige MP4s können per rsync über SSH an andere Rechner gehen (Schaltfläche „Alle übertragen“).
+Pro Ziel: Name, Host/IP, SSH-Benutzer, Zielpfad, privater SSH-Schlüssel, aktiv ja/nein.
 
-### SSL SAN (Subject Alternative Names)
-
-Das Zertifikat enthält automatisch:
-- `DNS:localhost`
-- `DNS:<pi-hostname>`
-- `IP:<pi-ip>`
-- `IP:127.0.0.1`
-
----
-
-## 📁 Wichtige Pfade im Container
-
-| Pfad | Beschreibung |
-|------|-------------|
-| `/config/camera-settings.json` | Kamera-Einstellungen (Fokus, EV, AWB, Bildqualität) |
-| `/config/detection-settings.json` | Detection-Parameter (threshold, target_class) |
-| `/config/detection-engine.json` | Aktive Detection-Engine |
-| `/config/rec-settings.json` | Aufnahme-Einstellungen |
-| `/data/videos/` | Aufgenommene MP4-Dateien |
-| `/tmp/det_latest_frame.jpg` | Aktuelles Detection-Frame (Live-Vorschau) |
-| `/tmp/last-detection.json` | Letzte Erkennungsergebnis (Klasse, Konfidenz, Timestamp) |
+- Erlaubt sind Hostnamen/IPs, normale Benutzernamen und Pfade ohne Leer- und Sonderzeichen.
+- Beim ersten Kontakt merkt sich der Pi den Host-Key des Ziels und prüft ihn danach.
+- Mit „🔌 Testen“ lässt sich die Verbindung prüfen.
 
 ---
 
-## 📖 Weitere Dokumentation
+## 📁 Dateien auf dem Pi
 
-- **[[Installation-Guide]]** - Deployment-Anleitung
-- **[[Command-Reference]]** - Vollständige API-Referenz
-- **[[Usage-Examples]]** - Praktische Beispiele
+| Pfad auf dem Pi | im Container | Inhalt |
+|-----------------|--------------|--------|
+| `/etc/pi-daemon/app.env` | (Umgebung) | Secrets und Variablen aus Ansible |
+| `/etc/pi-daemon/camera-settings.json` | `/config/…` | Kamera-Einstellungen |
+| `/etc/pi-daemon/detection-settings.json` | `/config/…` | Erkennungsziel, Confidence |
+| `/etc/pi-daemon/detection-engine.json` | `/config/…` | aktive Engine |
+| `/etc/pi-daemon/rec-settings.json` | `/config/…` | Profil und Dauer |
+| `/etc/pi-daemon/sync-config.json` | `/config/…` | Sync-Ziele |
+| `/etc/pi-daemon/sync_key_<n>` | `/config/…` | SSH-Schlüssel der Sync-Ziele (0600) |
+| `/etc/pi-daemon/known_hosts` | `/config/…` | gemerkte Host-Keys der Sync-Ziele |
+| `/etc/pi-daemon/certs/` | `/certs/` | TLS-Zertifikat |
+| `~/Videos/` | `/videos/` | Aufnahmen (`.h264`, `.mp4`, `.wav`) |
+| `/opt/pi-daemon/docker-compose.yml` | – | Container-Definition |
+| `/var/log/pi-daemon/` | – | Health-Monitoring-Logs |
 
----
+**Dateinamen der Aufnahmen:** `Jahr_KW_Tag_Uhrzeit_Auflösung_fps`, z. B.
+`2026_45_07_190045_1920x1080_30fps.mp4`; Audio: `…_audio_<n>min.wav`.
 
-**Made with ❤️ for Bird Lovers** 🐦  
-Version: 2.2.6 | Konfiguration für pi_daemon_secure.py im Docker-Container
+Weiter: [[Command-Reference]] · [[Usage-Examples]]
