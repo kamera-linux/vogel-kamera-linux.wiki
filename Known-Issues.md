@@ -1,6 +1,6 @@
 # ⚠️ Known Issues
 
-Bekannte Einschränkungen von vogel-kamera-linux (Stand v2.4.x) und kürzlich behobene Fehler.
+Bekannte Einschränkungen von vogel-kamera-linux (Stand v2.4.2) und kürzlich behobene Fehler.
 
 ---
 
@@ -26,8 +26,6 @@ Bekannte Einschränkungen von vogel-kamera-linux (Stand v2.4.x) und kürzlich be
 
 - **„Aufnahmen heute“** zählt nach Änderungszeit der Datei – eine Aufnahme kurz vor Mitternacht
   kann dem nächsten Tag zugerechnet werden.
-- **Online-Hilfe** in der Web-GUI nennt bei den Zeitlupen-Profilen noch ältere Auflösungen;
-  maßgeblich ist die Profil-Auswahl bzw. [[Recording-Modes]].
 - Die API-Namen der Zeitlupen-Profile (`slowmo_720p`, `slowmo_1080p`) passen nicht zu den
   tatsächlichen Auflösungen – historisch, aus Kompatibilitätsgründen beibehalten.
 
@@ -37,7 +35,8 @@ Bekannte Einschränkungen von vogel-kamera-linux (Stand v2.4.x) und kürzlich be
 
 | Version | Fehler |
 |---------|--------|
-| nach v2.4.1 | Erkennungsziel Hund/Katze/alle vier wurde nach Neustart auf „Vogel“ zurückgesetzt (kommt mit der nächsten Version) |
+| v2.4.2 | Erkennungsziel Hund/Katze/alle vier wurde nach Neustart auf „Vogel“ zurückgesetzt |
+| v2.4.2 | Online-Hilfe nannte veraltete Zeitlupen-Profile |
 | v2.4.1 | Sync-Ziele: Befehlsausführung über präparierte Eingaben möglich (mit Login) |
 | v2.4.1 | Keine Host-Key-Prüfung bei Video-Übertragung |
 | v2.4.1 | Konfigurationsverzeichnis für alle beschreibbar, TLS-Schlüssel für alle lesbar |

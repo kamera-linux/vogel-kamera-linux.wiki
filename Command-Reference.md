@@ -30,7 +30,7 @@ curl -sk $H/api/status -H "Authorization: Bearer $TOKEN"
 
 | Methode | Pfad | Beschreibung |
 |---------|------|--------------|
-| GET | `/api/health` | Ohne Login. `{"status":"ok","version":"2.4.1","system":{…}}` – für Docker-Health-Check |
+| GET | `/api/health` | Ohne Login. `{"status":"ok","version":"2.4.2","system":{…}}` – für Docker-Health-Check |
 | GET | `/api/status` | Gesamtstatus: Detection, Aufnahme (Fortschritt), System, Hailo, **Powerbank**, Kamera-Werte, Version |
 | GET | `/api/snapshot` | aktuelles Kamerabild (JPEG); `503`, solange kein Bild vorliegt (z. B. während Hailo-Detection) |
 

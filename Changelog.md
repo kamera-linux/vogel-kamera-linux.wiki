@@ -6,10 +6,15 @@ Versionshistorie von vogel-kamera-linux.
 > [CHANGELOG.md im Repository](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/CHANGELOG.md) ·
 > [Releases](https://github.com/kamera-linux/vogel-kamera-linux/releases)
 
-## 🔜 Nächste Version (in Arbeit)
+## 🐕 v2.4.2 - Erkennungsziele & Online-Hilfe
+
+**Release Date:** 7. November 2026
 
 - **Fix:** Erkennungsziel Hund, Katze oder „alle vier“ wurde nach einem Neustart auf „Vogel“
-  zurückgesetzt.
+  zurückgesetzt
+- **Online-Hilfe** (❓ in der Web-GUI) aktualisiert: richtige Zeitlupen-Profile und ihre vier
+  Wiedergabe-Versionen, alle fünf Erkennungsziele, Gruppe „Powerbank“, Sync-Ziele, Sicherheit
+- Wiki komplett überarbeitet, neue Seiten [[Powerbank]] und [[Security]]
 
 ---
 

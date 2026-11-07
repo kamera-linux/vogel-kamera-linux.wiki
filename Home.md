@@ -7,7 +7,7 @@ Hailo-8-KI-Beschleuniger und einer Web-Oberfläche im Browser.
 
 | | |
 |---|---|
-| **Aktuelle Version** | [v2.4.1](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v2.4.1) 🔒 Security-Audit (7. November 2026) |
+| **Aktuelle Version** | [v2.4.2](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v2.4.2) 🐕 Erkennungsziele & Online-Hilfe (7. November 2026) |
 | **Plattform** | Raspberry Pi 5 · Raspberry Pi OS Trixie (Debian 13) · Docker |
 | **KI** | YOLOv8 auf Hailo-8 NPU (25 fps, < 5 % CPU) |
 | **Bedienung** | Web-GUI über HTTPS, Login mit Passwort + TOTP (2FA) |
@@ -15,6 +15,10 @@ Hailo-8-KI-Beschleuniger und einer Web-Oberfläche im Browser.
 | **Lizenz** | MIT |
 
 ## ✨ Neu in v2.4
+
+### v2.4.2 – Erkennungsziele & Online-Hilfe
+- Erkennungsziel Hund, Katze oder „alle vier“ bleibt nach einem Neustart erhalten
+- Online-Hilfe in der Web-GUI auf aktuellem Stand
 
 ### v2.4.1 – Security-Audit
 - Alle Funde aus dem [Security-Audit](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/docs/SECURITY-AUDIT-2026-11.md) behoben

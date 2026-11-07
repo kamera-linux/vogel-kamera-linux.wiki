@@ -9,7 +9,7 @@ Das Dashboard aktualisiert sich alle 5 Sekunden von selbst.
 
 1. `https://<pi-host>:8443/` öffnen (Zertifikatswarnung: siehe [[Installation-Guide]]).
 2. **Passwort** und **6-stelligen Code** aus der Authenticator-App eingeben.
-3. Oben neben „Vogel-Kamera“ steht die laufende Version (z. B. `v2.4.1`).
+3. Oben neben „Vogel-Kamera“ steht die laufende Version (z. B. `v2.4.2`).
 
 Der Login gilt 8 Stunden und nur für diesen Browser-Tab.
 

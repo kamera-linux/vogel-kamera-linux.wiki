@@ -176,7 +176,7 @@ docker logs pi-daemon --tail 30
 
 # Von überall (ohne Login)
 curl -k https://<pi-host>:8443/api/health
-# {"status":"ok","version":"2.4.1",...}
+# {"status":"ok","version":"2.4.2",...}
 ```
 
 `/api/status` braucht ein Login-Token – siehe [[Command-Reference]].

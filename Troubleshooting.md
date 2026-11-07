@@ -60,7 +60,7 @@ Logs filtern: `docker logs pi-daemon 2>&1 | grep -i -E "rpicam|aufnahme|fehler"`
 | Keine Aufnahmen trotz Vögeln | Confidence zu hoch (→ 0.35–0.45), falsches Ziel gewählt, Fokus unscharf |
 | Ständig Aufnahmen ohne Vogel | Confidence erhöhen (0.55–0.65) |
 | Live-Vorschau schwarz | Normal während Detection – Hailo belegt die Kamera. Detection stoppen |
-| Erkennungsziel nach Neustart wieder „Vogel“ | Fehler bis v2.4.1: Hund/Katze/alle vier wurden beim Laden zurückgesetzt. Behoben im Code, kommt mit der nächsten Version – bis dahin nach Neustart neu wählen |
+| Erkennungsziel nach Neustart wieder „Vogel“ | Fehler bis v2.4.1 – auf v2.4.2 aktualisieren und das Ziel einmal neu wählen |
 
 NPU-Temperatur und Throttle-Level stehen im Dashboard (Gruppe „NPU“). Bei Throttling:
 Belüftung verbessern.
