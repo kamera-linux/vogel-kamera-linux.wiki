@@ -4,7 +4,7 @@ Wo was eingestellt wird – von der Pi-Adresse bis zum Kamera-Fokus.
 
 | Was | Wo | Wird übernommen mit |
 |-----|----|--------------------|
-| Pi-Adresse, SSH, Powerbank-MAC | `ansible/.env` (nicht im Git) | `--update` |
+| Pi-Adresse, SSH, Powerbank-MAC, Monitoring | `ansible/.env` (nicht im Git) | `--update` |
 | Grenzwerte, Pfade, Ports, Härtung | `ansible/group_vars/all/vars.yml` | `--update` |
 | Login-Secrets | `ansible/group_vars/all/vault.yml` (verschlüsselt) | `--update` |
 | Gotify-Alerts | `pi_daemon_gotify_url/_token` in `vars.yml`, siehe [GOTIFY_SETUP.md](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/GOTIFY_SETUP.md) | `--update` |
@@ -21,6 +21,10 @@ Wo was eingestellt wird – von der Pi-Adresse bis zum Kamera-Fokus.
 | `PI_SSH_KEY` | ✅ | `~/.ssh/id_ed25519_pi` | privater SSH-Schlüssel |
 | `VAULT_PASS_FILE` | ✅ | `~/.pi-daemon-vault-pass` | Datei mit dem Vault-Passwort |
 | `PI_POWERBANK_MAC` | – | `00:7F:1D:6D:F5:00` | Bluetooth-MAC der Anker-Powerbank; leer = aus ([[Powerbank]]) |
+| `PI_MONITORING` | – | `true` | Prometheus + Grafana auf dem Pi starten ([[Monitoring]]) |
+| `PI_GRAFANA_ADMIN_PASSWORD` | bei Monitoring | | Passwort für den Grafana-Login `admin`, mindestens 8 Zeichen |
+| `PI_METRICS_TOKEN` | – | | nur für Monitoring auf einem anderen Rechner: Token für `/metrics` |
+| `PI_GRAFANA_URL` | – | `http://server:3002/d/vogel-kamera` | nur für Grafana auf einem anderen Rechner: Ziel des Knopfs „Monitoring“ |
 | `E2E_PASSWORD` | – | | Klartext-Passwort für `--e2e` |
 | `E2E_TOTP_SECRET` | – | | TOTP-Secret (wie im Vault) für `--e2e` |
 
@@ -38,6 +42,8 @@ Wo was eingestellt wird – von der Pi-Adresse bis zum Kamera-Fokus.
 | `pi_powerbank_interval` | `60` | Sekunden zwischen Powerbank-Abfragen |
 | `pi_powerbank_warn_percent` | `10` | Gotify-Warnung ab diesem Akkustand |
 | `pi_powerbank_shutdown_percent` | `5` | Pi herunterfahren ab diesem Akkustand |
+| `pi_min_free_gb` | `0` | Sinkt der freie Speicher unter so viele GB, werden die ältesten Aufnahmen gelöscht. `0` = aus |
+| `pi_grafana_port` | `3000` | Port von Grafana auf dem Pi (nur mit `PI_MONITORING=true`) |
 | `pi_ssh_hardening` | `true` *(nicht gesetzt)* | `false` = SSH-Passwort-Login nicht abschalten |
 
 ---
@@ -83,13 +89,15 @@ Alle Werte werden sofort gespeichert und überstehen Container-Neustarts und Upd
 | Einstellung | Werte | Standard |
 |-------------|-------|----------|
 | Profil | siehe [[Recording-Modes]] | Normal HD |
-| Dauer | 1 – 10 Minuten | 1 Minute |
+| Dauer | 10 Sekunden – 10 Minuten (elf Stufen) | 15 Sekunden |
 
 Profil und Dauer gelten auch für Aufnahmen, die der Detection-Modus auslöst.
 
 ### 📤 Sync-Ziele
 
-Fertige MP4s können per rsync über SSH an andere Rechner gehen (Schaltfläche „Alle übertragen“).
+Fertige Aufnahmen gehen nach jeder Aufnahme automatisch per rsync über SSH an alle aktiven Ziele –
+im Hintergrund, die Erkennung läuft währenddessen weiter. „📤 Übertragen“ schickt die neuesten
+MP4s zusätzlich von Hand.
 Pro Ziel: Name, Host/IP, SSH-Benutzer, Zielpfad, privater SSH-Schlüssel, aktiv ja/nein.
 
 - Erlaubt sind Hostnamen/IPs, normale Benutzernamen und Pfade ohne Leer- und Sonderzeichen.
@@ -113,6 +121,7 @@ Pro Ziel: Name, Host/IP, SSH-Benutzer, Zielpfad, privater SSH-Schlüssel, aktiv 
 | `/etc/pi-daemon/certs/` | `/certs/` | TLS-Zertifikat |
 | `~/Videos/` | `/videos/` | Aufnahmen (`.h264`, `.mp4`, `.wav`) |
 | `/opt/pi-daemon/docker-compose.yml` | – | Container-Definition |
+| `/opt/pi-monitoring/` | – | Prometheus + Grafana (nur mit `PI_MONITORING=true`) |
 | `/var/log/pi-daemon/` | – | Health-Monitoring-Logs |
 
 **Dateinamen der Aufnahmen:** `Jahr_KW_Tag_Uhrzeit_Auflösung_fps`, z. B.

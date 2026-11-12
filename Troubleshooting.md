@@ -33,6 +33,9 @@ flowchart TD
 | „Ungültige Anmeldedaten“ trotz richtigem Passwort | TOTP-Code abgelaufen oder Uhrzeit falsch: `timedatectl` auf dem Pi, Uhrzeit am Handy prüfen |
 | „Zu viele Anfragen“ | Mehr als 5 Login-Versuche pro Minute – eine Minute warten |
 | Nach einiger Zeit wieder Login-Seite | Login ist 8 h gültig und gilt nur für den Tab (`pi_token_expiry_h`) |
+| Gelber Hinweis „Keine Verbindung zur Kamera“ | Pi aus, WLAN weg oder Container gestoppt. Die Seite verbindet sich von selbst wieder |
+| Seite sieht nach Update kaputt aus | Tab mit Strg+F5 neu laden (alte `app.js`/`app.css` im Browser) |
+| ▶ Abspielen zeigt „Wiedergabe nicht möglich“ | Datei mit ⬇ herunterladen und lokal abspielen; bitte als [Issue](https://github.com/kamera-linux/vogel-kamera-linux/issues) melden (Browser, Profil) |
 | Version oben passt nicht zum Update | Tab neu laden; sonst `curl -k https://<pi-host>:8443/api/health` – zeigt die laufende Version |
 
 ---
@@ -46,7 +49,8 @@ flowchart TD
 | Kamera-Fehler / roter Hinweis „Hardware“ | Sensor hängt (IMX708). Der Daemon versucht einen Reset; hilft das nicht: Pi neu starten |
 | Video ohne Ton | Normal-Profile nehmen über `plughw:0,0` auf – USB-Mikrofon muss Karte 0 sein (`arecord -l`). Zeitlupe hat nie Ton |
 | Zeitlupe-Datei fehlt in der Liste | Konvertierung läuft noch; Anzeige „ausstehend“ beachten oder **🔄 Konvertieren** |
-| Speicher voll | „Freier Speicher“ im Dashboard; alte Aufnahmen löschen oder übertragen |
+| Speicher voll | „Freier Speicher“ im Dashboard; alte Aufnahmen löschen oder übertragen. Automatisch: `pi_min_free_gb` in `vars.yml` ([[Configuration]]) |
+| Normale Aufnahmen sind seit v2.5.0 größer oder kleiner | Die Profil-Bitrate wird jetzt angewendet (8 / 12 / 25 Mbit/s) |
 
 Logs filtern: `docker logs pi-daemon 2>&1 | grep -i -E "rpicam|aufnahme|fehler"`
 
@@ -59,8 +63,8 @@ Logs filtern: `docker logs pi-daemon 2>&1 | grep -i -E "rpicam|aufnahme|fehler"`
 | Hailo bleibt „Inaktiv“ | `hailortcli fw-control identify` auf dem Pi. Fehler → `sudo apt install --reinstall hailo-all`, Neustart |
 | Keine Aufnahmen trotz Vögeln | Confidence zu hoch (→ 0.35–0.45), falsches Ziel gewählt, Fokus unscharf |
 | Ständig Aufnahmen ohne Vogel | Confidence erhöhen (0.55–0.65) |
-| Live-Vorschau schwarz | Normal während Detection – Hailo belegt die Kamera. Detection stoppen |
-| Erkennungsziel nach Neustart wieder „Vogel“ | Fehler bis v2.4.1 – auf v2.4.2 aktualisieren und das Ziel einmal neu wählen |
+| Kein Live-Bild | Die Vorschau ist ausgeblendet, weil Hailo die Kamera belegt. Kurze Aufnahme machen und abspielen |
+| Erkennungsziel nach Neustart wieder „Vogel“ | Fehler bis v2.4.1 – aktualisieren und das Ziel einmal neu wählen |
 
 NPU-Temperatur und Throttle-Level stehen im Dashboard (Gruppe „NPU“). Bei Throttling:
 Belüftung verbessern.

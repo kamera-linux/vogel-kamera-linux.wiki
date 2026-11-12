@@ -7,14 +7,24 @@ Hailo-8-KI-Beschleuniger und einer Web-Oberfläche im Browser.
 
 | | |
 |---|---|
-| **Aktuelle Version** | [v2.4.2](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v2.4.2) 🐕 Erkennungsziele & Online-Hilfe (7. November 2026) |
+| **Aktuelle Version** | [v2.5.0](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v2.5.0) 📈 Web-GUI, Player & Monitoring (12. November 2026) |
 | **Plattform** | Raspberry Pi 5 · Raspberry Pi OS Trixie (Debian 13) · Docker |
 | **KI** | YOLOv8 auf Hailo-8 NPU (25 fps, < 5 % CPU) |
 | **Bedienung** | Web-GUI über HTTPS, Login mit Passwort + TOTP (2FA) |
 | **Deployment** | Ein Befehl von deinem Rechner aus (Ansible) |
 | **Lizenz** | MIT |
 
-## ✨ Neu in v2.4
+## ✨ Neu in v2.5
+
+### v2.5.0 – Web-GUI, Player & Monitoring
+- **Erkennung läuft nach einer Aufnahme sofort weiter** – Konvertierung und Übertragung
+  laufen im Hintergrund und blockieren die Kamera nicht mehr
+- **Aufnahmen im Browser abspielen**, Steuerung steht oben, Bedienung auch auf dem Handy
+- **Dauer 10 s bis 10 min** (vorher mindestens 1 Minute)
+- **Verläufe in Grafana:** Akku, Temperaturen, Erkennungen, Speicher – Details: **[[Monitoring]]**
+- Fixes: Profil-Bitrate bei normalen Aufnahmen, halbe Zeitlupen-Videos, Log-Rotation
+
+## Frühere Versionen
 
 ### v2.4.2 – Erkennungsziele & Online-Hilfe
 - Erkennungsziel Hund, Katze oder „alle vier“ bleibt nach einem Neustart erhalten
@@ -38,14 +48,14 @@ Hailo-8-KI-Beschleuniger und einer Web-Oberfläche im Browser.
 | Funktion | Beschreibung |
 |----------|--------------|
 | **Detection-Modus** | Hailo-8 erkennt Vogel, Mensch, Hund, Katze oder alle vier – und startet automatisch eine Aufnahme |
-| **Manuelle Aufnahme** | 1–10 Minuten, fünf Profile von 1080p bis 4K und zwei Zeitlupen |
+| **Manuelle Aufnahme** | 10 Sekunden bis 10 Minuten, fünf Profile von 1080p bis 4K und zwei Zeitlupen |
 | **Audio-Aufnahme** | Vogelgesang ohne Video, 48 kHz WAV |
 | **Kamera-Einstellungen** | Fokus, Belichtung, Weißabgleich, Helligkeit, Kontrast, Sättigung, Schärfe, Verstärkung – dauerhaft gespeichert |
-| **Live-Vorschau** | Kamerabild im Browser (wenn keine Detection läuft) |
-| **Aufnahmen** | Liste, Download, Löschen, H.264 → MP4 |
+| **Aufnahmen** | Liste, im Browser abspielen, Download, Löschen, H.264 → MP4 |
 | **Sync-Ziele** | Videos per rsync/SSH an bis zu 20 Rechner übertragen |
 | **Status** | CPU, RAM, Speicher, Temperaturen, NPU, Netzwerk, Powerbank |
 | **Alerts** | Gotify-Push bei Ausfall oder niedrigem Akku |
+| **Monitoring** | Verläufe in Grafana, optional direkt auf dem Pi ([[Monitoring]]) |
 
 ## 🚀 Schnellstart
 
@@ -64,7 +74,7 @@ Ausführlich: **[[Installation-Guide]]**
 | Thema | Seite |
 |-------|-------|
 | Einrichtung | [[Installation-Guide]] · [[Hardware-Setup]] · [[Configuration]] |
-| Bedienung | [[Usage-Examples]] · [[Recording-Modes]] · [[Powerbank]] |
+| Bedienung | [[Usage-Examples]] · [[Recording-Modes]] · [[Powerbank]] · [[Monitoring]] |
 | Technik | [[Command-Reference]] · [[Security]] |
 | Hilfe | [[Troubleshooting]] · [[Known-Issues]] · [[Changelog]] |
 

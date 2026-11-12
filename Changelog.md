@@ -6,6 +6,27 @@ Versionshistorie von vogel-kamera-linux.
 > [CHANGELOG.md im Repository](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/CHANGELOG.md) ·
 > [Releases](https://github.com/kamera-linux/vogel-kamera-linux/releases)
 
+## 📈 v2.5.0 - Web-GUI, Player & Monitoring
+
+**Release Date:** 12. November 2026
+
+- **Erkennung läuft nach einer Aufnahme sofort weiter:** Zeitlupen-Konvertierung und Übertragung
+  an die Sync-Ziele laufen im Hintergrund. Vorher blieb die Kamera blind, bis der Upload fertig war
+- **Web-GUI:** Aufnahmen im Browser abspielen, Steuerung oben, „System & Hardware“ einklappbar,
+  Aufnahmeliste auf dem Handy als Karten, ein Knopf für Detection-Modus starten/stoppen,
+  Hinweis bei Verbindungsverlust
+- **Dauer** 10 s bis 10 min (vorher mindestens 1 Minute, Anzeige teils falsch)
+- **Monitoring:** Prometheus + Grafana direkt auf dem Pi mit Dashboard „Vogel-Kamera“ –
+  siehe [[Monitoring]]
+- **Fixes:** Profil-Bitrate galt nur für Zeitlupe (Dateigrößen normaler Aufnahmen ändern sich);
+  Auto-Convert konnte laufende Zeitlupen-Aufnahmen erwischen; Logdateien wuchsen unbegrenzt;
+  Einstellungen werden jetzt ausfallsicher gespeichert
+- **Sicherheit:** strikte Content-Security-Policy ohne Inline-Skripte; Abspielen über kurzlebige
+  Download-Tickets – siehe [[Security]]
+- Optional: älteste Aufnahmen automatisch löschen, wenn der Speicher knapp wird (`pi_min_free_gb`)
+
+---
+
 ## 🐕 v2.4.2 - Erkennungsziele & Online-Hilfe
 
 **Release Date:** 7. November 2026

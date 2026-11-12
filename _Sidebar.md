@@ -1,4 +1,4 @@
-# 🐦 Vogel-Kamera v2.4
+# 🐦 Vogel-Kamera v2.5
 
 ## 🚀 Schnellstart
 - **[[Home]]** – Projektübersicht
@@ -12,6 +12,7 @@
 ## 🎥 Funktionen
 - **[[Recording-Modes]]** – Aufnahme-Profile, Detection, Audio
 - **[[Powerbank]]** – Akku-Anzeige & automatischer Shutdown
+- **[[Monitoring]]** – Verläufe in Grafana
 - **[[Command-Reference]]** – REST-API & Deploy-Befehle
 
 ## 🔧 Betrieb & Support

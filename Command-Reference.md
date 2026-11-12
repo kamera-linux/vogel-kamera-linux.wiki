@@ -19,7 +19,8 @@ curl -sk $H/api/status -H "Authorization: Bearer $TOKEN"
 ```
 
 - Max. **5 Login-Versuche pro Minute**, Fehlversuche werden 1 s verzögert.
-- Ohne Login erreichbar: `/`, `/api/login`, `/api/health`, `/cert.pem`.
+- Ohne Login erreichbar: `/`, `/web/…`, `/api/login`, `/api/health`, `/cert.pem`. `/api/file` braucht ein
+  Download-Ticket, `/metrics` ein eigenes Token.
 - Fehler: `401` nicht angemeldet · `400` ungültige Eingabe · `409` Konflikt (z. B. Aufnahme läuft) · `429` zu viele Versuche.
 
 ---
@@ -30,8 +31,9 @@ curl -sk $H/api/status -H "Authorization: Bearer $TOKEN"
 
 | Methode | Pfad | Beschreibung |
 |---------|------|--------------|
-| GET | `/api/health` | Ohne Login. `{"status":"ok","version":"2.4.2","system":{…}}` – für Docker-Health-Check |
-| GET | `/api/status` | Gesamtstatus: Detection, Aufnahme (Fortschritt), System, Hailo, **Powerbank**, Kamera-Werte, Version |
+| GET | `/api/health` | Ohne Login. `{"status":"ok","version":"2.5.0","system":{…}}` – für Docker-Health-Check |
+| GET | `/api/status` | Gesamtstatus: Detection, Aufnahme (Fortschritt), System, Hailo, **Powerbank**, Kamera-Werte, Version, `pending`, `recordings_rev` (ändert sich mit der Aufnahmeliste) |
+| GET | `/metrics` | Messwerte im Prometheus-Format. `Authorization: Bearer <Metrics-Token>`; ohne eingerichtetes Token `404` ([[Monitoring]]) |
 | GET | `/api/snapshot` | aktuelles Kamerabild (JPEG); `503`, solange kein Bild vorliegt (z. B. während Hailo-Detection) |
 
 `/api/status` → `powerbank` (leer `{}`, wenn nicht eingerichtet):
@@ -80,6 +82,8 @@ Bereiche: [[Configuration]].
 |---------|------|--------------|
 | GET | `/api/recordings` | Liste: Name, relativer Pfad, Größe, Datum, Typ (video/audio) |
 | GET | `/api/download?p=<relativer Pfad>` | Datei herunterladen (nur innerhalb des Video-Verzeichnisses) |
+| POST | `/api/download-ticket` | `{"p":"<relativer Pfad>"}` → `{"url":"/api/file?t=…"}` – Link für genau diese Datei, 10 Minuten gültig |
+| GET | `/api/file?t=<ticket>` | Datei zum Ticket, ohne Login-Header, mit Range-Unterstützung (Player); `&dl=1` = als Download |
 | POST | `/api/delete` | `{"p":"<relativer Pfad>"}` – löscht die Datei samt zugehöriger `.h264`/`.wav` |
 
 ### Sync-Ziele
@@ -117,7 +121,8 @@ Bereiche: [[Configuration]].
 | `git pull` mit neuer Version | `--update` |
 | `requirements_daemon.txt`, `Dockerfile` | `--update` |
 | `ansible/.env`, `vars.yml`, Vault | `--update` |
-| nur Python-Code in `pi_daemon/` oder `web/index.html` | `--hotpatch` |
+| nur Python-Code in `pi_daemon/` oder Dateien in `web/` | `--hotpatch` |
+| Detection-Skripte, Monitoring | `--update` |
 
 ---
 

@@ -58,6 +58,8 @@ PI_USER=pi                         # SSH-Benutzer auf dem Pi
 PI_SSH_KEY=~/.ssh/id_ed25519_pi    # privater SSH-Schlüssel für den Pi
 VAULT_PASS_FILE=~/.pi-daemon-vault-pass
 # PI_POWERBANK_MAC=00:7F:1D:xx:xx:xx   # optional, siehe [[Powerbank]]
+# PI_MONITORING=true                    # optional: Grafana auf dem Pi, siehe [[Monitoring]]
+# PI_GRAFANA_ADMIN_PASSWORD=...         # nötig, wenn PI_MONITORING=true
 ```
 
 `ansible/.env` wird nicht ins Git eingecheckt. Alle Variablen: [[Configuration]].
@@ -159,7 +161,7 @@ Das Zertifikat ist selbst signiert (10 Jahre gültig). Beim ersten Aufruf warnt 
 |--------|--------------|------|
 | `./ansible/build_and_deploy.sh --update` | Image neu bauen, übertragen, Konfiguration und Härtung aktualisieren, Container neu starten | **Standard** nach jedem `git pull` |
 | `./ansible/build_and_deploy.sh --update --no-cache` | wie oben, Image komplett ohne Cache bauen | bei seltsamen Build-Problemen |
-| `./ansible/build_and_deploy.sh --hotpatch` | nur `pi_daemon_secure.py`, `pi_daemon/` und `web/index.html` in den laufenden Container kopieren | kleine Code-Änderungen, ohne neue Pakete |
+| `./ansible/build_and_deploy.sh --hotpatch` | nur `pi_daemon_secure.py`, `pi_daemon/` und `web/` in den laufenden Container kopieren | kleine Code-Änderungen, ohne neue Pakete |
 | `./ansible/build_and_deploy.sh --build` | nur Image bauen, **nicht** ausrollen | Build testen |
 | `./ansible/build_and_deploy.sh --update --e2e` | Update + Volltest (Login, 10-s-Aufnahme) | nach größeren Änderungen |
 
@@ -176,7 +178,7 @@ docker logs pi-daemon --tail 30
 
 # Von überall (ohne Login)
 curl -k https://<pi-host>:8443/api/health
-# {"status":"ok","version":"2.4.2",...}
+# {"status":"ok","version":"2.5.0",...}
 ```
 
 `/api/status` braucht ein Login-Token – siehe [[Command-Reference]].

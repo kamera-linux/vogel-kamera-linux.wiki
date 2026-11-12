@@ -1,7 +1,8 @@
 # 🎥 Usage Examples
 
 Typische Abläufe in der Web-GUI unter `https://<pi-host>:8443/`.
-Das Dashboard aktualisiert sich alle 5 Sekunden von selbst.
+Das Dashboard aktualisiert sich alle 5 Sekunden von selbst, solange der Tab sichtbar ist. Ist der
+Pi nicht erreichbar, erscheint oben ein gelber Hinweis und die Werte werden abgedunkelt.
 
 ---
 
@@ -9,7 +10,7 @@ Das Dashboard aktualisiert sich alle 5 Sekunden von selbst.
 
 1. `https://<pi-host>:8443/` öffnen (Zertifikatswarnung: siehe [[Installation-Guide]]).
 2. **Passwort** und **6-stelligen Code** aus der Authenticator-App eingeben.
-3. Oben neben „Vogel-Kamera“ steht die laufende Version (z. B. `v2.4.2`).
+3. Oben neben „Vogel-Kamera“ steht die laufende Version (z. B. `v2.5.0`).
 
 Der Login gilt 8 Stunden und nur für diesen Browser-Tab.
 
@@ -17,14 +18,14 @@ Der Login gilt 8 Stunden und nur für diesen Browser-Tab.
 
 ## 🐦 Vögel automatisch aufnehmen (Dauerbetrieb)
 
-1. **Kamera ausrichten:** Detection aus → Live-Vorschau beobachten.
-2. **Fokus** auf die Futterstelle stellen – Richtwerte: 33 cm → 3.0 · 50 cm → 2.0 · 1 m → 1.0.
+1. **Kamera ausrichten:** kurze manuelle Aufnahme machen und mit ▶ ansehen.
+2. **Fokus** (unter „Bildeinstellungen“) auf die Futterstelle stellen – Richtwerte: 33 cm → 3.0 · 50 cm → 2.0 · 1 m → 1.0.
 3. **Erkennungsziel** 🐦 Vogel, **Confidence** 0.45 lassen.
-4. **Profil** „Normal HD“, **Dauer** 1–2 Minuten.
+4. **Profil** „Normal HD“, **Dauer** 15–30 Sekunden (oder länger, bis 10 Minuten).
 5. **▶ Detection-Modus starten.** Die Kachel „Hailo-8 NPU“ zeigt „Aktiv“.
 
-Ab jetzt nimmt der Pi bei jedem erkannten Vogel auf und startet die Erkennung danach von selbst
-neu. „Objekt erkannt“ zeigt Klasse, Sicherheit und Uhrzeit der letzten Erkennung,
+Ab jetzt nimmt der Pi bei jedem erkannten Vogel auf und startet die Erkennung direkt nach der
+Aufnahme von selbst neu – Konvertierung und Übertragung laufen im Hintergrund weiter. „Objekt erkannt“ zeigt Klasse, Sicherheit und Uhrzeit der letzten Erkennung,
 „Aufnahmen heute“ die Anzahl des Tages.
 
 > Zu viele Fehlalarme (z. B. durch Blätter)? Confidence auf 0.55–0.65 erhöhen.
@@ -36,8 +37,8 @@ neu. „Objekt erkannt“ zeigt Klasse, Sicherheit und Uhrzeit der letzten Erken
 
 1. Detection-Modus **stoppen** (sonst ist die Aufnahme gesperrt).
 2. Profil und Dauer wählen.
-3. **⏺ Aufnehmen** – ein Fortschrittsbalken zeigt die Restzeit.
-4. Die Datei erscheint unter „Letzte Aufnahmen“ (⬇ Download, 🗑 Löschen).
+3. **⏺ Aufnahme** – ein Fortschrittsbalken zeigt die Restzeit.
+4. Die Datei erscheint unter „Letzte Aufnahmen“ (▶ Abspielen, ⬇ Download, 🗑 Löschen).
 
 Zeitlupe: Nach der Aufnahme entstehen automatisch vier Versionen mit unterschiedlichem Tempo –
 siehe [[Recording-Modes]].
@@ -72,12 +73,13 @@ Erkennungsziel 🐕 Hund, 🐈 Katze, 🧍 Mensch oder „alle vier“ wählen, 
 
 ## 📤 Videos automatisch auf den PC/NAS übertragen
 
-1. **⚙ Sync-Ziele** → „＋ Ziel hinzufügen“.
+1. **⚙ Einstellungen** → „＋ Ziel hinzufügen“.
 2. Host/IP, SSH-Benutzer und Zielpfad eintragen (z. B. `/srv/vogel-videos/`).
 3. Privaten SSH-Schlüssel einfügen, dessen öffentlicher Teil auf dem Ziel in
    `~/.ssh/authorized_keys` steht. Tipp: eigenen Schlüssel nur für diesen Zweck anlegen.
 4. **Alle speichern** → **🔌 Testen**.
-5. **📤 Alle übertragen** schickt die neuesten MP4s an alle aktiven Ziele.
+5. Ab jetzt wird jede neue Aufnahme automatisch übertragen. **📤 Übertragen** schickt zusätzlich
+   die neuesten MP4s an alle aktiven Ziele.
 
 Beim ersten Kontakt merkt sich der Pi den Host-Key des Ziels. Wird das Ziel neu installiert,
 die Zeile in `/etc/pi-daemon/known_hosts` auf dem Pi löschen.
@@ -88,6 +90,14 @@ die Zeile in `/etc/pi-daemon/known_hosts` auf dem Pi löschen.
 
 Mit einer Anker Prime 27K/250W zeigt die Gruppe „Powerbank“ Akkustand, Leistung und Temperatur.
 Bei 10 % kommt eine Gotify-Warnung, bei 5 % fährt der Pi sauber herunter. Einrichtung: [[Powerbank]].
+
+---
+
+## 📈 Verläufe ansehen
+
+Mit eingerichtetem Monitoring öffnet der Knopf **📈 Monitoring** oben das Grafana-Dashboard:
+Akkuverlauf mit Restlaufzeit, Aufnahmen über den Tag, Temperaturen, freier Speicher.
+Einrichtung: [[Monitoring]].
 
 ---
 
@@ -103,6 +113,9 @@ Danach den Browser-Tab neu laden.
 ---
 
 ## 📊 Status-Kacheln
+
+Oben steht „Kamera & Erkennung“, darunter die Steuerung und die Aufnahmeliste. NPU, System und
+Netzwerk liegen im einklappbaren Bereich „System & Hardware“ am Ende der Seite.
 
 | Gruppe | Kacheln |
 |--------|---------|

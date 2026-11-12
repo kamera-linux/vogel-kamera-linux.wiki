@@ -1,6 +1,6 @@
 # ⚠️ Known Issues
 
-Bekannte Einschränkungen von vogel-kamera-linux (Stand v2.4.2) und kürzlich behobene Fehler.
+Bekannte Einschränkungen von vogel-kamera-linux (Stand v2.5.0) und kürzlich behobene Fehler.
 
 ---
 
@@ -8,11 +8,14 @@ Bekannte Einschränkungen von vogel-kamera-linux (Stand v2.4.2) und kürzlich be
 
 | Thema | Verhalten | Grund / Umgehung |
 |-------|-----------|------------------|
-| **Live-Vorschau während Detection** | kein Bild („Hailo-NPU Detection läuft“) | Hailo belegt die Kamera exklusiv. Detection stoppen → Vorschau ist sofort da |
+| **Erkennung pausiert während der Aufnahme** | solange `rpicam-vid` aufnimmt, wird nichts erkannt | Kamera und Erkennung teilen sich den Sensor. Kürzere Dauer wählen, wenn viele Vögel kurz hintereinander kommen |
+| **Live-Vorschau** | in der Web-GUI ausgeblendet | Hailo belegt die Kamera exklusiv. Zum Ausrichten eine kurze Aufnahme machen und abspielen |
 | **CPU-YOLO** | im Engine-Menü ausgegraut | Benötigte Bibliotheken sind nicht im Container. Hailo-8 verwenden |
 | **Vogelarten** | nur „Vogel“, keine Arten | Das YOLOv8-Modell kennt nur COCO-Klassen. Arten-Erkennung: [vogel-model-trainer](https://github.com/kamera-linux/vogel-model-trainer) |
 | **Zeitlupe ohne Ton** | Zeitlupen-MP4s haben keine Tonspur | Ton passt bei verlangsamter Wiedergabe nicht |
-| **Aufnahmedauer** | max. 10 Minuten (Video), 60 Minuten (Audio per API) | Grenzwerte im Daemon |
+| **Aufnahmedauer** | 10 s bis 10 Minuten in der Web-GUI; per API 3–600 s (Video), bis 60 Minuten (Audio) | Grenzwerte im Daemon |
+| **Abspielen im Browser** | sehr große 4K-Dateien ruckeln auf schwachen Geräten | Der Browser spielt das Original ohne Umrechnung. Herunterladen und lokal abspielen |
+| **Monitoring bei Akkubetrieb** | Lücke im Verlauf, solange der Pi aus ist | Prometheus läuft auf dem Pi. Für lückenlose Verläufe auf einem anderen Rechner betreiben ([[Monitoring]]) |
 | **Mikrofon** | fest `plughw:0,0` | USB-Mikrofon muss Karte 0 sein |
 | **Powerbank** | nur Anker Prime 27K/250W | Andere Modelle haben ein anderes oder kein Bluetooth-Protokoll |
 | **Powerbank & Anker-App** | App kann sich kurz nicht verbinden | Der Pi verbindet sich alle 60 s für wenige Sekunden |
@@ -35,6 +38,11 @@ Bekannte Einschränkungen von vogel-kamera-linux (Stand v2.4.2) und kürzlich be
 
 | Version | Fehler |
 |---------|--------|
+| v2.5.0 | Erkennung blieb nach jeder Aufnahme blind, bis die Übertragung fertig war |
+| v2.5.0 | Profil-Bitrate galt nur für Zeitlupe, nicht für normale Aufnahmen |
+| v2.5.0 | Auto-Convert konnte eine laufende Zeitlupen-Aufnahme konvertieren und das halbe Video übertragen |
+| v2.5.0 | Dauer-Regler zeigte „1 min“, obwohl 15 s gespeichert waren |
+| v2.5.0 | Logdateien im Arbeitsspeicher wuchsen unbegrenzt |
 | v2.4.2 | Erkennungsziel Hund/Katze/alle vier wurde nach Neustart auf „Vogel“ zurückgesetzt |
 | v2.4.2 | Online-Hilfe nannte veraltete Zeitlupen-Profile |
 | v2.4.1 | Sync-Ziele: Befehlsausführung über präparierte Eingaben möglich (mit Login) |

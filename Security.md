@@ -13,7 +13,7 @@ Kurzüberblick. Verbindlich sind
 - [GitHub Private Vulnerability Report](https://github.com/kamera-linux/vogel-kamera-linux/security/advisories/new)
 - E-Mail laut [SECURITY.md](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/docs/SECURITY.md)
 
-Sicherheits-Updates gibt es für die aktuelle Version (2.4.x).
+Sicherheits-Updates gibt es für die aktuelle Version (2.5.x).
 
 ---
 
@@ -24,11 +24,13 @@ Sicherheits-Updates gibt es für die aktuelle Version (2.4.x).
 | Login | Passwort (bcrypt) **und** TOTP-Code; max. 5 Versuche/Minute |
 | Sitzung | Token (JWT) 8 h gültig, nur im `Authorization`-Header, nie in URLs |
 | Transport | HTTPS (selbst signiertes Zertifikat) |
-| Browser | Content-Security-Policy, kein Einbetten in fremde Seiten, `nosniff` |
+| Abspielen | Download-Ticket statt Login-Token in der URL: nur für eine Datei, 10 Minuten gültig, als Login abgelehnt |
+| Browser | Content-Security-Policy ohne Inline-Skripte (`script-src 'self'`), kein Einbetten in fremde Seiten, `nosniff` |
+| Monitoring | `/metrics` nur mit eigenem Token, das ausschließlich Messwerte lesen kann |
 | Dateien | Download/Löschen nur innerhalb des Video-Verzeichnisses |
 | Sync-Ziele | Eingaben geprüft, Host-Key-Prüfung (`/etc/pi-daemon/known_hosts`) |
 | Secrets | verschlüsselt im Ansible-Vault; auf dem Pi nur für root/Pi-Benutzer lesbar |
-| Pakete | feste Versionen; jede Änderung läuft durch CI (Lint + 60 Tests) |
+| Pakete | feste Versionen; jede Änderung läuft durch CI (Lint + 113 Tests) |
 | Pi | Rolle `hardening`: SSH nur mit Schlüssel, kein root-Login, restriktive Dateirechte, UFW |
 
 ---
@@ -56,6 +58,7 @@ Sicherheits-Updates gibt es für die aktuelle Version (2.4.x).
 | Flask-Entwicklungsserver | Einzelner Nutzer im Heimnetz – nicht ins Internet stellen |
 | Docker umgeht UFW | Docker trägt Ports selbst in iptables ein – Schutz über Router/VPN |
 | Powerbank per Bluetooth lesbar | Fester Schlüssel in der Anker-Firmware, nur Statusdaten |
+| Grafana über HTTP (Port 3000, nur mit Monitoring) | Heimnetz; eigener Login, zeigt nur Messwerte – starkes Passwort wählen |
 
 ---
 
