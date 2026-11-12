@@ -28,6 +28,9 @@ Ab jetzt nimmt der Pi bei jedem erkannten Vogel auf und startet die Erkennung di
 Aufnahme von selbst neu – Konvertierung und Übertragung laufen im Hintergrund weiter. „Objekt erkannt“ zeigt Klasse, Sicherheit und Uhrzeit der letzten Erkennung,
 „Aufnahmen heute“ die Anzahl des Tages.
 
+> Steht unter „Objekt erkannt“ in Gelb **„sieht gerade: … – unter der Schwelle“**, erkennt die
+> Kamera das Ziel, aber nicht sicher genug: Confidence etwas unter den angezeigten Wert senken.
+>
 > Zu viele Fehlalarme (z. B. durch Blätter)? Confidence auf 0.55–0.65 erhöhen.
 > Zu wenige Aufnahmen? Auf 0.35–0.40 senken.
 

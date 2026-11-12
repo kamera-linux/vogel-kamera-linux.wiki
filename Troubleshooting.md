@@ -61,7 +61,8 @@ Logs filtern: `docker logs pi-daemon 2>&1 | grep -i -E "rpicam|aufnahme|fehler"`
 | Problem | Ursache / Lösung |
 |---------|------------------|
 | Hailo bleibt „Inaktiv“ | `hailortcli fw-control identify` auf dem Pi. Fehler → `sudo apt install --reinstall hailo-all`, Neustart |
-| Keine Aufnahmen trotz Vögeln | Confidence zu hoch (→ 0.35–0.45), falsches Ziel gewählt, Fokus unscharf |
+| Keine Aufnahmen trotz Vögeln | Kachel „Objekt erkannt“ ansehen: steht dort „sieht gerade: … – unter der Schwelle“, die Confidence senken. Steht nichts dort, erkennt die Kamera das Ziel nicht – falsches Ziel gewählt, Fokus unscharf, zu dunkel |
+| „Objekt erkannt“ zeigt „–“ nach einem Update | bis v2.4.2 ging die Anzeige bei jedem Neustart verloren; ab v2.5.0 bleibt sie stehen |
 | Ständig Aufnahmen ohne Vogel | Confidence erhöhen (0.55–0.65) |
 | Kein Live-Bild | Die Vorschau ist ausgeblendet, weil Hailo die Kamera belegt. Kurze Aufnahme machen und abspielen |
 | Erkennungsziel nach Neustart wieder „Vogel“ | Fehler bis v2.4.1 – aktualisieren und das Ziel einmal neu wählen |
