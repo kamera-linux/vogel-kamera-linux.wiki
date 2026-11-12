@@ -30,7 +30,7 @@ Sicherheits-Updates gibt es für die aktuelle Version (2.5.x).
 | Dateien | Download/Löschen nur innerhalb des Video-Verzeichnisses |
 | Sync-Ziele | Eingaben geprüft, Host-Key-Prüfung (`/etc/pi-daemon/known_hosts`) |
 | Secrets | verschlüsselt im Ansible-Vault; auf dem Pi nur für root/Pi-Benutzer lesbar |
-| Pakete | feste Versionen; jede Änderung läuft durch CI (Lint + 119 Tests) |
+| Pakete | feste Versionen; jede Änderung läuft durch CI (Lint + 120 Tests) |
 | Pi | Rolle `hardening`: SSH nur mit Schlüssel, kein root-Login, restriktive Dateirechte, UFW |
 
 ---
