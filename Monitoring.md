@@ -44,6 +44,8 @@ Mehr ist nicht nötig. Token, Container, Firewall und Dashboard richtet Ansible 
 
 ## 📊 Das Dashboard
 
+![Grafana-Dashboard „Vogel-Kamera“](https://raw.githubusercontent.com/kamera-linux/vogel-kamera-linux/main/assets/Grafana-Dashboard.png)
+
 | Bereich | Inhalt |
 |---------|--------|
 | **Übersicht** | Kamera online · Erkennung aktiv · Akku · Aufnahmen heute · freier Speicher · Kamera-Hardware |

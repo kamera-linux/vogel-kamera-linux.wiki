@@ -45,6 +45,8 @@ Hailo-8-KI-Beschleuniger und einer Web-Oberfläche im Browser.
 
 ## 🖥️ Funktionen im Überblick
 
+![Web-GUI: Status, Erkennung und Aufnahme](https://raw.githubusercontent.com/kamera-linux/vogel-kamera-linux/main/assets/WebGUI-Status.png)
+
 | Funktion | Beschreibung |
 |----------|--------------|
 | **Detection-Modus** | Hailo-8 erkennt Vogel, Mensch, Hund, Katze oder alle vier – und startet automatisch eine Aufnahme |

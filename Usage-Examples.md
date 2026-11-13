@@ -14,6 +14,8 @@ Pi nicht erreichbar, erscheint oben ein gelber Hinweis und die Werte werden abge
 
 Der Login gilt 8 Stunden und nur für diesen Browser-Tab.
 
+![Web-GUI nach dem Login: Status oben, darunter Erkennung und Aufnahme](https://raw.githubusercontent.com/kamera-linux/vogel-kamera-linux/main/assets/WebGUI-Status.png)
+
 ---
 
 ## 🐦 Vögel automatisch aufnehmen (Dauerbetrieb)
@@ -42,6 +44,8 @@ Aufnahme von selbst neu – Konvertierung und Übertragung laufen im Hintergrund
 2. Profil und Dauer wählen.
 3. **⏺ Aufnahme** – ein Fortschrittsbalken zeigt die Restzeit.
 4. Die Datei erscheint unter „Letzte Aufnahmen“ (▶ Abspielen, ⬇ Download, 🗑 Löschen).
+
+![Aufnahme im Browser abspielen – hier ein Rotkehlchen am Futterhaus](https://raw.githubusercontent.com/kamera-linux/vogel-kamera-linux/main/assets/WebGUI-Player.png)
 
 Zeitlupe: Nach der Aufnahme entstehen automatisch vier Versionen mit unterschiedlichem Tempo –
 siehe [[Recording-Modes]].

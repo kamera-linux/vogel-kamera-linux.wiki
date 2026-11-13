@@ -35,6 +35,8 @@ automatisch **vier MP4-Versionen** mit unterschiedlicher Wiedergabe-Geschwindigk
 
 Steht die Konvertierung noch aus, zeigt die Web-GUI das an; „🔄 Konvertieren“ startet sie von Hand.
 
+![Aufnahme-Bereich mit Profil, Dauer und Bildeinstellungen](https://raw.githubusercontent.com/kamera-linux/vogel-kamera-linux/main/assets/WebGUI-Manuelles-Video.png)
+
 ### Dauer
 10 Sekunden bis 10 Minuten in elf Stufen (Schieberegler): 10, 15, 20, 30, 45 s, 1, 1½, 2, 3, 5,
 10 min. Gilt für manuelle **und** automatische Aufnahmen. Für den Dauerbetrieb reichen meist
