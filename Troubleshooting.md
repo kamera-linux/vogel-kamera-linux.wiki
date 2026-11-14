@@ -33,7 +33,7 @@ flowchart TD
 | „Ungültige Anmeldedaten“ trotz richtigem Passwort | TOTP-Code abgelaufen oder Uhrzeit falsch: `timedatectl` auf dem Pi, Uhrzeit am Handy prüfen |
 | „Zu viele Anfragen“ | Mehr als 5 Login-Versuche pro Minute – eine Minute warten |
 | Nach einiger Zeit wieder Login-Seite | Login ist 8 h gültig und gilt nur für den Tab (`pi_token_expiry_h`) |
-| Gelber Hinweis „Keine Verbindung zur Kamera“ | Pi aus, WLAN weg oder Container gestoppt. Die Seite verbindet sich von selbst wieder |
+| Gelber Hinweis „Keine Verbindung zur Kamera“ | Pi aus, WLAN weg oder Container gestoppt. Die Seite verbindet sich von selbst wieder. Ab v2.5.1 holt der WLAN-Watchdog das WLAN selbst zurück (`journalctl -t wlan-watchdog`) |
 | Seite sieht nach Update kaputt aus | Tab mit Strg+F5 neu laden (alte `app.js`/`app.css` im Browser) |
 | ▶ Abspielen zeigt „Wiedergabe nicht möglich“ | Datei mit ⬇ herunterladen und lokal abspielen; bitte als [Issue](https://github.com/kamera-linux/vogel-kamera-linux/issues) melden (Browser, Profil) |
 | Version oben passt nicht zum Update | Tab neu laden; sonst `curl -k https://<pi-host>:8443/api/health` – zeigt die laufende Version |

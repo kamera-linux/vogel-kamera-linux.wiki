@@ -6,6 +6,20 @@ Versionshistorie von vogel-kamera-linux.
 > [CHANGELOG.md im Repository](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/CHANGELOG.md) ·
 > [Releases](https://github.com/kamera-linux/vogel-kamera-linux/releases)
 
+## 📡 v2.5.1 - WLAN-Watchdog & Auto-Updates
+
+**Release Date:** 14. November 2026
+
+- **WLAN kam nach einem Abbruch nicht wieder:** Hängt der WLAN-Chip, gibt NetworkManager nach
+  wenigen Versuchen auf und sperrt das automatische Verbinden dauerhaft. Der neue Watchdog
+  verbindet neu, lädt notfalls den WLAN-Treiber neu und startet nach 30 Minuten ohne Netz neu
+- **Updates beim Systemstart:** unattended-upgrades für Debian, Raspberry Pi und Docker, vor dem
+  Docker-Start, höchstens alle 6 Stunden; Neustart, wenn ein Update es verlangt
+- **Boot-Prüfung vor Docker:** Paketsystem, Kernel, Hailo, Kamera
+- **Grafana:** Zeile „System-Updates“ (verfügbare Updates, Neustart nötig, Boot-Prüfung, Kernel)
+- Neue Ansible-Rolle `host-maintenance` richtet alles ein
+- Fixes: hängende Bluetooth-Verbindung zur Powerbank, Knöpfe der Aufnahmeliste
+
 ## 📈 v2.5.0 - Web-GUI, Player & Monitoring
 
 **Release Date:** 12. November 2026

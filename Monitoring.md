@@ -53,9 +53,28 @@ Mehr ist nicht nötig. Token, Container, Firewall und Dashboard richtet Ansible 
 | **Erkennungen** | ausgelöste Aufnahmen der letzten Stunde · Tagesverlauf · Zustandsleiste · Rückstau bei Konvertierung/Übertragung |
 | **Temperatur & Last** | CPU, NPU, Powerbank · CPU-Auslastung · Arbeitsspeicher · NPU-Drosselung |
 | **Speicher & Netz** | freier Speicher mit Prognose · Datenrate |
+| **System-Updates** *(ab v2.5.1)* | verfügbare, Sicherheits- und gesperrte Updates · Neustart nötig · Boot-Prüfung · Kernel · letzter Update-Lauf |
 
 Oben rechts lässt sich der Zeitraum wählen – für Akku und Aufnahmen pro Tag lohnen sich 7 oder
 30 Tage.
+
+### System-Updates *(ab v2.5.1)*
+
+![Grafana: Zeile System-Updates](https://raw.githubusercontent.com/kamera-linux/vogel-kamera-linux/main/assets/Grafana-System-Updates.png)
+
+Der Pi installiert Updates **beim Systemstart**, bevor Docker startet (höchstens alle 6 Stunden,
+ohne Netz wird übersprungen). Danach prüft er Paketsystem, Kernel, Hailo und Kamera – erst dann
+startet Docker. Docker und Hailo sind gesperrt (`apt-mark hold`) und werden nur von Hand
+aktualisiert, sie erscheinen unter „Gesperrt (hold)“.
+
+| Kachel | Bedeutung |
+|---|---|
+| Neustart nötig = Ja | Ein Update wird erst nach einem Neustart aktiv – normalerweise startet der Pi direkt neu |
+| Boot-Prüfung = Fehler | Docker ist nicht gestartet; Grund: `journalctl -t boot-health-check` |
+| Paketlisten aktualisiert, Status-Alter orange | Die Update-Automatik hängt: `journalctl -t boot-update` |
+
+Notausgänge auf dem Pi: `sudo touch /etc/vogelkamera/skip-boot-update` (kein Update beim
+nächsten Start) bzw. `/etc/vogelkamera/skip-boot-check` (Docker ohne Prüfung starten).
 
 ---
 

@@ -7,7 +7,7 @@ Hailo-8-KI-Beschleuniger und einer Web-Oberfläche im Browser.
 
 | | |
 |---|---|
-| **Aktuelle Version** | [v2.5.0](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v2.5.0) 📈 Web-GUI, Player & Monitoring (12. November 2026) |
+| **Aktuelle Version** | [v2.5.1](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v2.5.1) 📡 WLAN-Watchdog & Auto-Updates (14. November 2026) |
 | **Plattform** | Raspberry Pi 5 · Raspberry Pi OS Trixie (Debian 13) · Docker |
 | **KI** | YOLOv8 auf Hailo-8 NPU (25 fps, < 5 % CPU) |
 | **Bedienung** | Web-GUI über HTTPS, Login mit Passwort + TOTP (2FA) |
@@ -15,6 +15,14 @@ Hailo-8-KI-Beschleuniger und einer Web-Oberfläche im Browser.
 | **Lizenz** | MIT |
 
 ## ✨ Neu in v2.5
+
+### v2.5.1 – WLAN-Watchdog & Auto-Updates
+- **WLAN kommt nach einem Abbruch selbst wieder:** der Watchdog verbindet neu, lädt notfalls den
+  WLAN-Treiber neu und startet nach 30 Minuten ohne Netz den Pi neu
+- **Automatische Updates beim Systemstart**, bevor Docker startet – mit Boot-Prüfung
+  (Kernel, Hailo, Kamera). Docker und Hailo bleiben gesperrt
+- **Grafana:** neue Zeile „System-Updates“ – Details: **[[Monitoring]]**
+- Fixes: hängende Bluetooth-Verbindung zur Powerbank, Knöpfe der Aufnahmeliste
 
 ### v2.5.0 – Web-GUI, Player & Monitoring
 - **Erkennung läuft nach einer Aufnahme sofort weiter** – Konvertierung und Übertragung
