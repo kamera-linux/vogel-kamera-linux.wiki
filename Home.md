@@ -1,5 +1,7 @@
 # 🐦 Vogel-Kamera-Linux
 
+> 🌐 **Projektseite mit Bildern und Videos:** [kamera-linux.de/vogel-kamera-linux](https://kamera-linux.de/vogel-kamera-linux/)
+
 Willkommen im Wiki von **vogel-kamera-linux** – Vogelbeobachtung mit Raspberry Pi 5,
 Hailo-8-KI-Beschleuniger und einer Web-Oberfläche im Browser.
 
