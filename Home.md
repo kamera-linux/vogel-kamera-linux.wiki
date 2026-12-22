@@ -16,6 +16,15 @@ Hailo-8-KI-Beschleuniger und einer Web-Oberfläche im Browser.
 | **Deployment** | Ein Befehl von deinem Rechner aus (Ansible) |
 | **Lizenz** | MIT |
 
+## ✨ Neu in v2.6
+
+### v2.6.0 – Strom- & WLAN-Monitoring
+- **Stromversorgung im Dashboard:** Spannung am Pi, Unterspannung und Neustarts – zeigt sofort,
+  wenn Kabel oder Powerbank nicht reichen
+- **WLAN:** Signalstärke, Ausfälle und Eingriffe des Watchdogs als Verlauf
+- **Wann kommen die Vögel?** Aktivität nach Uhrzeit und Confidence der Auslösungen (7 Tage)
+- **Restlaufzeit der Powerbank realistischer** und in Stunden – Details: **[[Monitoring]]**
+
 ## ✨ Neu in v2.5
 
 ### v2.5.1 – WLAN-Watchdog & Auto-Updates

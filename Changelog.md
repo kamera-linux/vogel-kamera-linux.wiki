@@ -6,6 +6,21 @@ Versionshistorie von vogel-kamera-linux.
 > [CHANGELOG.md im Repository](https://github.com/kamera-linux/vogel-kamera-linux/blob/main/CHANGELOG.md) ·
 > [Releases](https://github.com/kamera-linux/vogel-kamera-linux/releases)
 
+## 🔌 v2.6.0 - Strom- & WLAN-Monitoring
+
+**Release Date:** 16. November 2026
+
+- **Anlass:** Die WLAN-Abbrüche der Tage davor kamen von Unterspannung durch ein zu schwaches
+  Kabel zur Powerbank. Das Dashboard zeigt so etwas jetzt sofort
+- **Stromversorgung:** Versorgungsspannung des Pi, Unterspannung (jetzt, seit Boot, 24 h),
+  Neustarts (7 Tage), Leistung je Anschluss der Powerbank
+- **Restlaufzeit** in Stunden; Phasen mit 100 % fließen nicht mehr in die Hochrechnung ein
+- **WLAN:** Signal in dBm, Watchdog-Eingriffe pro Stunde, Ausfälle in 24 h
+- **Erkennungen:** Aktivität nach Uhrzeit, Confidence und Anzahl der Auslösungen; Protokoll der
+  letzten 30 Tage in `/etc/pi-daemon/detection-log.jsonl`
+- Außerdem: Lüfter, NPU-Takt und letzter Fehler im Dashboard
+- Neues Host-Skript `host-status.py` liefert Spannung, WLAN und Watchdog-Werte jede Minute
+
 ## 📡 v2.5.1 - WLAN-Watchdog & Auto-Updates
 
 **Release Date:** 14. November 2026
