@@ -9,7 +9,7 @@ Hailo-8-KI-Beschleuniger und einer Web-Oberfläche im Browser.
 
 | | |
 |---|---|
-| **Aktuelle Version** | [v2.5.1](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v2.5.1) 📡 WLAN-Watchdog & Auto-Updates (14. November 2026) |
+| **Aktuelle Version** | [v2.6.0](https://github.com/kamera-linux/vogel-kamera-linux/releases/tag/v2.6.0) 🔌 Strom- & WLAN-Monitoring (16. November 2026) |
 | **Plattform** | Raspberry Pi 5 · Raspberry Pi OS Trixie (Debian 13) · Docker |
 | **KI** | YOLOv8 auf Hailo-8 NPU (25 fps, < 5 % CPU) |
 | **Bedienung** | Web-GUI über HTTPS, Login mit Passwort + TOTP (2FA) |
