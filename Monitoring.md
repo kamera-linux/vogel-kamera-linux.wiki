@@ -1,6 +1,6 @@
 # 📈 Monitoring
 
-Verläufe über Tage und Wochen: Akkustand, Temperaturen, Erkennungen, freier Speicher.
+Verläufe über Tage und Wochen: Akkustand, Stromversorgung, WLAN, Temperaturen, Erkennungen, freier Speicher.
 Prometheus sammelt die Messwerte des Daemons, Grafana zeigt das Dashboard „Vogel-Kamera“.
 Neu in v2.5.0, optional.
 
@@ -49,14 +49,51 @@ Mehr ist nicht nötig. Token, Container, Firewall und Dashboard richtet Ansible 
 | Bereich | Inhalt |
 |---------|--------|
 | **Übersicht** | Kamera online · Erkennung aktiv · Akku · Aufnahmen heute · freier Speicher · Kamera-Hardware |
-| **Strom** | Akkuverlauf · Lade- und Abgabeleistung · geschätzte Restlaufzeit · Verbrauch im Tagesmittel |
-| **Erkennungen** | ausgelöste Aufnahmen der letzten Stunde · Tagesverlauf · Zustandsleiste · Rückstau bei Konvertierung/Übertragung |
-| **Temperatur & Last** | CPU, NPU, Powerbank · CPU-Auslastung · Arbeitsspeicher · NPU-Drosselung |
-| **Speicher & Netz** | freier Speicher mit Prognose · Datenrate |
+| **Strom** | Akkuverlauf · Lade- und Abgabeleistung · geschätzte Restlaufzeit · Verbrauch im Tagesmittel · *ab v2.6.0:* Versorgungsspannung des Pi · Unterspannung · Leistung je Anschluss · Neustarts |
+| **Erkennungen** | ausgelöste Aufnahmen der letzten Stunde · Tagesverlauf · Zustandsleiste · Rückstau bei Konvertierung/Übertragung · *ab v2.6.0:* Aktivität nach Uhrzeit · Confidence und Anzahl der Auslösungen |
+| **Temperatur & Last** | CPU, NPU, Powerbank · CPU-Auslastung · Arbeitsspeicher · NPU-Drosselung · *ab v2.6.0:* Lüfter · NPU-Takt · letzter Fehler |
+| **Speicher, Netz & WLAN** | freier Speicher mit Prognose · Datenrate · *ab v2.6.0:* WLAN-Signal · Watchdog-Eingriffe · WLAN-Ausfälle |
 | **System-Updates** *(ab v2.5.1)* | verfügbare, Sicherheits- und gesperrte Updates · Neustart nötig · Boot-Prüfung · Kernel · letzter Update-Lauf |
 
 Oben rechts lässt sich der Zeitraum wählen – für Akku und Aufnahmen pro Tag lohnen sich 7 oder
 30 Tage.
+
+### Stromversorgung *(ab v2.6.0)*
+
+Zeigt, ob Kabel, Netzteil oder Powerbank den Pi ausreichend versorgen. Unterspannung kann sich
+als WLAN-Abbruch bemerkbar machen, obwohl das WLAN in Ordnung ist.
+
+| Anzeige | 🟢 Grün | 🟠 Orange | 🔴 Rot |
+|---|---|---|---|
+| Versorgungsspannung Pi | ab 4,8 V | 4,63–4,8 V | unter 4,63 V |
+| Unterspannungs-Meldungen 24 h | keine | ab 1 | ab 10 |
+| Neustarts (7 Tage) | bis 2 | ab 3 | ab 7 |
+| Restlaufzeit (geschätzt) | ab 12 h | 6–12 h | unter 6 h |
+
+- **Bei Unterspannung** zuerst ein kürzeres oder kräftigeres USB-C-Kabel probieren
+- **Restlaufzeit:** Die Powerbank meldet nach dem Anstecken eine Weile 100 %, obwohl sie schon
+  entlädt. Diese Phase zählt nicht mit
+
+### WLAN *(ab v2.6.0)*
+
+| Anzeige | 🟢 Grün | 🟠 Orange | 🔴 Rot |
+|---|---|---|---|
+| WLAN-Signal | ab −70 dBm | −80 bis −70 dBm | unter −80 dBm |
+| WLAN-Ausfälle 24 h | keine | ab 1 | ab 5 |
+
+**WLAN-Watchdog-Eingriffe** zeigt pro Stunde, wie oft der Router weg war, neu verbunden oder der
+WLAN-Treiber neu geladen wurde. Einzelheiten auf dem Pi: `journalctl -t wlan-watchdog`
+
+### Erkennungen *(ab v2.6.0)*
+
+| Anzeige | Wozu |
+|---|---|
+| Aktivität nach Uhrzeit (7 Tage) | wann die Vögel kommen |
+| Confidence der Auslösungen (7 Tage) | Liegen viele Werte knapp über der Schwelle, sind vermutlich Fehlauslösungen dabei – dann die Schwelle erhöhen |
+| Auslösungen 24 h / 7 Tage, Schwelle, Letzte Confidence | Kennzahlen |
+
+Vogelarten unterscheidet die Erkennung nicht. Die Anzeigen zu Erkennungen und Watchdog füllen
+sich erst ab dem Update auf v2.6.0.
 
 ### System-Updates *(ab v2.5.1)*
 
